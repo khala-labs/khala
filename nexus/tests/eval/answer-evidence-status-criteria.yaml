@@ -6,9 +6,9 @@
 # 한 번의 채점은 한 배치(prepended_to_user_turn 또는 system_flag)의 3회다. 통과는 두 배치 모두,
 # 모든 회차가 아래를 넘는 것이다 — 가장 나쁜 회차가 정한다.
 version: 1
-status: draft
-confirmed_by: null
-confirmed_at: null
+status: confirmed
+confirmed_by: owner
+confirmed_at: 2026-11-29
 
 # 같은 식별 정보로 이만큼 실행한다(배치마다).
 runs_required: 3
