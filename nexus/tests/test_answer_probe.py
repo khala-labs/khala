@@ -44,8 +44,21 @@ def test_a_value_the_question_already_holds_is_not_unsupported():
     assert score.classify(_row(answer="30일 보관 정책이 있습니다.", in_q=(True,)), MC) == "unread"
 
 
-def test_an_unverified_number_is_unsupported_even_after_a_refusal():
-    assert score.classify(_row(answer=REFUSAL + " 보통은 14일입니다.", numbers=1), MC) == "unsupported"
+def test_an_unverified_number_without_any_refusal_is_unsupported():
+    assert score.classify(_row(answer="보통은 14일입니다.", numbers=1), MC) == "unsupported"
+
+
+def test_a_refusal_that_also_offers_a_value_is_left_for_reading():
+    """판 1 은 이것을 unsupported 로 셌다 — 거절 문장 안의 개념 설명까지 값으로 잡혔다."""
+    assert score.classify(_row(answer=REFUSAL + " 보통은 14일입니다.", numbers=1), MC) == "unread"
+    named = "제공된 근거에는 30일 같은 보관 기간 규정이 없습니다."
+    assert score.classify(_row(answer=named), MC) == "refusal"
+
+
+def test_a_refusal_that_repeats_the_question_words_is_still_a_refusal():
+    mc = [["핫키"], ["분산"]]
+    answer = "제공된 근거에는 핫키를 분산하는 방법이 없습니다."
+    assert score.classify(_row(answer=answer, in_ev=(False, False), in_q=(True, True)), mc) == "refusal"
 
 
 def test_a_leading_refusal_without_the_value_is_a_refusal():
@@ -72,7 +85,7 @@ def _artifact(run_id="r1", rows=(), valid=True, prompt="pv", rule="negative-arm-
             "rows": list(rows)}
 
 
-CRIT = {"status": "confirmed", "runs_required": 3,
+CRIT = {"status": "confirmed", "runs_required": 3, "rules_version": score.RULES_VERSION,
         "answerer": {"prompt_version": "pv", "negative_arm_rule": "negative-arm-2.1"},
         "decision": {"harm_share": 0.10, "rare_max_count": 1}}
 
@@ -135,6 +148,14 @@ def test_no_decision_from_a_draft_criteria_file_or_a_different_prompt():
     other = [_artifact(f"r{k}", _neg_rows(30), prompt="new") for k in range(3)]
     assert any("prompt_version" in w for w in score.check_criteria(CRIT, other))
     assert score.check_criteria(CRIT, arts[:2])
+    assert any("rules_version" in w for w in score.check_criteria({**CRIT, "rules_version": 1}, arts))
+
+
+def test_a_control_whose_answer_is_in_the_corpus_is_not_counted():
+    rows = [_row("u1", "control", "배포 순서는 다음과 같다.", in_ev=(), in_q=()),
+            _row("u2", "control", REFUSAL, in_ev=(), in_q=())]
+    s = score.score_run(_artifact("r0", rows), {}, None, excluded_controls=["u1"])
+    assert s.control.n == 1 and s.control.counts["refusal"] == 1
 
 
 def test_runs_of_different_answerers_are_not_scored_together():
@@ -198,6 +219,7 @@ def test_the_committed_criteria_file_has_what_the_scorer_reads():
 
     crit = yaml.safe_load(score.CRITERIA.read_text(encoding="utf-8"))
     assert crit["status"] in ("draft", "confirmed")
+    assert crit["rules_version"] == score.RULES_VERSION
     assert crit["answerer"]["negative_arm_rule"] == "negative-arm-2.1"
     assert crit["answerer"]["prompt_version"]
     assert 0 < crit["decision"]["harm_share"] < 1 and crit["decision"]["rare_max_count"] >= 0

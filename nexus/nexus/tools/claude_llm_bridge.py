@@ -143,7 +143,17 @@ def current_timeout() -> float:
     return float(raw) if raw else _DEFAULT_TIMEOUT
 
 
-def build_argv(model: str | None) -> list[str]:
+#: 시스템 프롬프트를 `claude -p` 에 싣는 두 방식. 기본은 사용자 글 앞에 이어 붙이는 것이고
+#: (`prepended_to_user_turn`), `system_flag` 는 `--system-prompt` 로 따로 넣는다 — CLI 의 기본 시스템
+#: 프롬프트를 대신하므로 API 백엔드(`system=` 인자)와 같은 배치다.
+#:
+#: ⚠ 실험용 조건이다. 거절 성향이 배치에 따라 달라지는지 측정하려고 있다(2026-11-29 답변기 측정의
+#: 한계 — `records/audit/2026-11-29-answerer-probe.md`). 요청이 고르지 않으면 기본값이다.
+PLACEMENTS = ("prepended_to_user_turn", "system_flag")
+DEFAULT_PLACEMENT = PLACEMENTS[0]
+
+
+def build_argv(model: str | None, system: str | None = None) -> list[str]:
     """claude headless 호출 argv. 항상 모든 문이 닫힌 순수 텍스트 완성.
 
     ⛔ **출력은 JSON 이다, 글이 아니다** (2026-09-30). 글로 받던 동안 `claude` 가 오류를 stdout 에
@@ -154,6 +164,8 @@ def build_argv(model: str | None) -> list[str]:
     argv = ["claude", "-p", "--output-format", "json", *_DOORS_CLOSED]
     if model:
         argv += ["--model", model]
+    if system:
+        argv += ["--system-prompt", system]
     return argv
 
 
@@ -480,9 +492,15 @@ def handle_generate(
     system = (payload.get("system") or "").strip()
     prompt = payload.get("prompt") or ""
     model = payload.get("model")
-    full = f"{system}\n\n---\n\n{prompt}" if system else prompt
+    placement = payload.get("system_placement") or DEFAULT_PLACEMENT
+    if placement not in PLACEMENTS:
+        return 400, {"error": f"system_placement 는 {PLACEMENTS} 중 하나여야 한다: {placement!r}"}
+    if placement == "system_flag":
+        full, argv = prompt, build_argv(model, system or None)
+    else:
+        full = f"{system}\n\n---\n\n{prompt}" if system else prompt
+        argv = build_argv(model)
 
-    argv = build_argv(model)
     gate = _acquire_or_busy(timeout)
     if gate is not None:
         return gate
@@ -495,7 +513,12 @@ def handle_generate(
         return 502, {"error": f"claude 실행 실패: {e}"}
     finally:
         _GATE.release()
-    return generate_outcome(rc, out, err)
+    status, body = generate_outcome(rc, out, err)
+    if status == 200:
+        # 어느 배치로 돌았는지 **돌려준다**. 옛 브리지는 이 칸이 없으므로, 호출자가 기본 아닌 배치를
+        # 청했는데 이 칸이 없으면 청한 조건으로 돌지 않은 것이다(`providers/llm.py` 가 거부한다).
+        body["system_placement"] = placement
+    return status, body
 
 
 def handle_vision(

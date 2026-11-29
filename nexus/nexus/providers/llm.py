@@ -221,18 +221,28 @@ class _ClaudeCodeBackend:
         self.bridge_url = (os.getenv("NEXUS_LLM_BRIDGE_URL") or _DEFAULT_BRIDGE_URL).rstrip("/")
         self._token = os.getenv("NEXUS_LLM_BRIDGE_TOKEN", "")
         self.configured = bool(self.bridge_url)
+        #: 시스템 프롬프트 배치 — 실험용(`tools/claude_llm_bridge.py` 의 `PLACEMENTS`). 비면 브리지 기본값.
+        self.system_placement = (os.getenv("NEXUS_LLM_BRIDGE_SYSTEM_PLACEMENT") or "").strip() or None
 
     async def generate_full(
         self, system_prompt: str, user_message: str, max_tokens: int
     ) -> LLMResult:
+        payload = {"system": system_prompt, "prompt": user_message, "model": self.model}
+        if self.system_placement:
+            payload["system_placement"] = self.system_placement
         async with httpx.AsyncClient(timeout=_bridge_timeout(), transport=_bridge_transport()) as c:
             resp = await c.post(
                 f"{self.bridge_url}/v1/generate",
                 headers={"X-Bridge-Token": self._token},
-                json={"system": system_prompt, "prompt": user_message, "model": self.model},
+                json=payload,
             )
         # 브리지 502/504 → 예외 → 호출부의 API-error 폴백. **본문을 들고 간다.**
         _raise_with_bridge_body(resp)
+        if self.system_placement and resp.json().get("system_placement") != self.system_placement:
+            # 옛 브리지는 칸을 모르고 기본 배치로 돈다 — 그 답을 청한 조건의 답으로 기록하면 안 된다.
+            raise RuntimeError(
+                f"브리지가 system_placement={self.system_placement!r} 로 돌았다고 확인하지 않았다"
+                f" (응답: {resp.json().get('system_placement')!r}) — 브리지를 새 코드로 다시 띄워라")
         # 브리지는 오늘 text 만 준다 → usage 미상(None). 지어내지 않는다(Unit C 에서 브리지 확장).
         return LLMResult(text=resp.json()["text"], usage=Usage(None, None, None, self.model))
 

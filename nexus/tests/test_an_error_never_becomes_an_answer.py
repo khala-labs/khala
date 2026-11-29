@@ -53,7 +53,9 @@ def test_the_bridge_asks_for_structured_output():
 
 def test_a_success_result_is_the_answer():
     status, body = _generate(0, _result(result="결제 서비스는 payment.completed 를 발행합니다"))
-    assert (status, body) == (200, {"text": "결제 서비스는 payment.completed 를 발행합니다"})
+    # 성공 본문은 답과, 시스템 프롬프트를 어느 배치로 실었는지뿐이다.
+    assert (status, body) == (200, {"text": "결제 서비스는 payment.completed 를 발행합니다",
+                                    "system_placement": "prepended_to_user_turn"})
 
 
 def test_an_error_result_is_never_an_answer_even_when_claude_exits_zero():
