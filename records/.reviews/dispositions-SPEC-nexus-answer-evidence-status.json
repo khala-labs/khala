@@ -1,0 +1,82 @@
+[
+  {
+    "issue_id": "I-001",
+    "disposition": "accepted",
+    "reason": "Consumers are now the web chat label, the response fields and the offline probe scorer; the search_log column is removed."
+  },
+  {
+    "issue_id": "I-002",
+    "disposition": "accepted",
+    "reason": "No search_log column is added; a column needs its own successor SPEC with a named reader."
+  },
+  {
+    "issue_id": "I-003",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-004",
+    "disposition": "accepted",
+    "reason": "The ADR-0010 precedent is dropped. The remark that ADR-0010 is Draft is false (front matter: status accepted) and was not acted on."
+  },
+  {
+    "issue_id": "I-005",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-006",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-007",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-008",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-009",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-010",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-011",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-012",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-013",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-014",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-015",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-016",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-017",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-018",
+    "disposition": "accepted"
+  },
+  {
+    "issue_id": "I-019",
+    "disposition": "rejected",
+    "reason": "ADR-0012 front matter is status: accepted, not Proposed."
+  }
+]
