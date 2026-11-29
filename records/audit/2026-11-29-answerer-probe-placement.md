@@ -2,8 +2,8 @@
 
 ## 질문
 - 첫 답변기 측정(records/audit/2026-11-29-answerer-probe.md)은 keyless bridge 가 시스템 프롬프트를 사용자 글 앞에 이어 붙인 조건(prepended_to_user_turn)에서만 돌았다.
-- 공개 답변 경로의 API 키 backend 는 시스템 프롬프트를 system 인자로 넣는다.
-- 배치가 거절 성향을 바꾸는지가 그 결과를 공개 경로로 옮길 때 가장 큰 미확인 지점이었다.
+- 설계상 공개 principal 이 쓸 API 키 backend(SPEC-nexus-per-principal-answer-backend)는 시스템 프롬프트를 system 인자로 넣는다. 2026-11-29 현재 운영 중인 공개 답변 경로는 없다.
+- 배치가 거절 성향을 바꾸는지가 그 결과를 API 키 backend 로 옮길 때 가장 큰 미확인 지점이었다.
 
 ## 방법
 - keyless bridge 에 system_flag 조건을 더했다. 시스템 프롬프트를 `--system-prompt` 로 따로 넣었다.
@@ -57,7 +57,7 @@
 - 비교 규칙과 판 2 채점 규칙은 실행자의 초안이었고 소유자 확정 전이었다.
 - 두 조건을 판독자 한 명이 읽었고, 판독자 사이의 차이가 비교 기준과 같은 크기였다.
 - 음성 33건이면 0건이어도 95% Wilson 상한이 약 10%였다.
-- 공개 답변 경로의 실제 코퍼스와 질의 분포가 아니었다.
+- 실제 사용자의 코퍼스와 질의 분포가 아니었다.
 
 ## 산출물
 - system_flag 실행 파일 3건은 nexus/tests/eval/local/ 에 두었다(Pack B 는 gitignore 대상이다):

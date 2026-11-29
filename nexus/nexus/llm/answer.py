@@ -15,7 +15,6 @@ import structlog
 from nexus.documents.staleness import annotate_staleness
 from nexus.llm.failure import classify as classify_failure
 from nexus.llm.citations import validate_citations
-from nexus.llm.evidence_status import parse as parse_evidence_status
 from nexus.llm.numbers import number_items, validate_numbers
 from nexus.labels import SYNTHETIC_LABEL
 from nexus.llm.prompts import build_prompts, effective_context
@@ -87,10 +86,6 @@ class AnswerResult:
     # 내리고 있던 판단 하나뿐이다.
     abstained: bool = False
     abstain_reason: str = ""        # "" | "no_evidence"
-    #: 답변 LLM 이 첫 줄에 적은 근거 상태 — **자기 보고이고 판정이 아니다**
-    #: (SPEC-nexus-answer-evidence-status). 상태 줄을 청하지 않았거나 LLM 을 안 불렀으면 None.
-    #: 아직 어느 API 표면도 내보내지 않는다(Unit 2).
-    evidence_status: str | None = None
     #: 답변 근거는 있었지만 **잘 맞지 않았다**. 기권이 아니다 — 답은 나가되 짧게 물러난다.
     #: API 표면이 사용자에게 알릴 수 있도록 결과에 남긴다(`search/confidence.py`).
     weak_evidence: bool = False
@@ -218,7 +213,6 @@ async def generate_answer(
     spans: "SpanSet | None" = None,
     answer_context: str | None = None,
     narrate: bool = True,
-    evidence_status_line: bool = False,
 ) -> AnswerResult:
     """답변 근거 기반 답변 생성.
 
@@ -238,9 +232,6 @@ async def generate_answer(
             들어가고 검색에는 안 닿는다. 없으면 프롬프트는 오늘과 바이트 단위로 같다.
         narrate: False 면 **근거까지만** 만들고 모델을 안 부른다(`evidence_only` 요청).
             근거 필드는 생성하는 버전과 같은 코드가 만든다 — 그래서 이 함수 안에서 갈린다.
-        evidence_status_line: True 면 첫 줄 근거 상태 규칙을 붙이고, 답에서 그 줄을 읽어 지운 뒤
-            `evidence_status` 에 남긴다(SPEC-nexus-answer-evidence-status). **Unit 1 은 답변기
-            측정만 켠다** — 답변 경로는 Unit 2 전까지 이 인자를 넘기지 않는다.
 
     Returns:
         AnswerResult
@@ -290,17 +281,13 @@ async def generate_answer(
     result.weak_evidence = bool(confidence is not None and confidence.weak)
     system_prompt, user_prompt = build_prompts(query, evidence_text, user_query,
                                                weak_evidence=result.weak_evidence,
-                                               answer_context=answer_context,
-                                               evidence_status_line=evidence_status_line)
+                                               answer_context=answer_context)
 
     try:
         import time
         llm_start = time.time()
         llm_result = await llm_svc.generate_full(system_prompt, user_prompt)
         result.answer = llm_result.text
-        if evidence_status_line:
-            # 상태 줄은 인용·숫자 검증 **전에** 지운다 — 검증은 독자가 보는 글에 건다.
-            result.evidence_status, result.answer = parse_evidence_status(result.answer)
         _u = llm_result.usage
         result.usage = {"input_tokens": _u.input_tokens, "output_tokens": _u.output_tokens,
                         "cost_usd": _u.cost_usd, "model": _u.model}

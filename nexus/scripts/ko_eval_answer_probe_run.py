@@ -54,7 +54,7 @@ ARTIFACT_VERSION = 1
 POSITIVE, NEGATIVE, CONTROL = "positive", "negative", "control"
 
 
-def answerer_identity(llm, model_setting: str | None, evidence_status_line: bool = False) -> dict:
+def answerer_identity(llm, model_setting: str | None) -> dict:
     """답변자 식별 정보. 프롬프트 버전은 답변 프롬프트와 근거 직렬화 코드에서 파생된다
     (`llm/prompt_version.py`) — 사람이 번호를 올리지 않는다.
 
@@ -78,9 +78,6 @@ def answerer_identity(llm, model_setting: str | None, evidence_status_line: bool
         "prompt_version": prompt_version(),
         "system_prompt_placement": placement,
         "negative_arm_rule": negative_arm.RULE_ID,
-        # 첫 줄 근거 상태 규칙을 붙였는가(SPEC-nexus-answer-evidence-status). `prompt_version` 은
-        # 코드에서 파생되므로 이 켜짐/꺼짐을 담지 못한다 — 그래서 따로 적는다.
-        "evidence_status_line": bool(evidence_status_line),
     }
 
 
@@ -99,7 +96,6 @@ def answer_row(qid: str, arm: str, result, *, latency_ms: int, must_contain, que
         "numbers": len(result.numbers or []),
         "unverified_citations": int(result.unverified_citations or 0),
         "weak_evidence": weak,
-        "evidence_status": getattr(result, "evidence_status", None),
         "latency_ms": latency_ms,
         "snippets": snippets, "graph_edges": edges,
         "must_contain_groups": len(must_contain or []),
@@ -158,8 +154,7 @@ async def _run(args) -> int:
     if args.model:
         llm.model = args.model
     require_free(llm, allow_paid=args.paid, what="답변기 측정")
-    identity = answerer_identity(llm, args.model or os.getenv("NEXUS_LLM_MODEL"),
-                                 args.evidence_status_line)
+    identity = answerer_identity(llm, args.model or os.getenv("NEXUS_LLM_MODEL"))
     run_id = new_run_id()
     out = artifact_path(args.labels, run_id, args.out_dir)
     if out.exists():
@@ -184,8 +179,7 @@ async def _run(args) -> int:
         confidence = getattr(search_result, "confidence", None)
         result = await generate_answer(query, packet, llm_svc=llm, user_query=query,
                                        confidence=confidence,
-                                       spans=getattr(search_result, "spans", None),
-                                       evidence_status_line=args.evidence_status_line)
+                                       spans=getattr(search_result, "spans", None))
         latency = int((time.perf_counter() - t0) * 1000)
         if not result.abstained:
             spend.add(result.usage, kind="answer")
@@ -281,8 +275,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--clearance", default="INTERNAL", help="검색 등급")
     ap.add_argument("--model", default="", help="답변자에 쓸 모델(명시 설정으로 기록된다)")
     ap.add_argument("--controls", action="store_true", help="답할 수 없는 라벨도 돌린다(따로 보고)")
-    ap.add_argument("--evidence-status-line", action="store_true",
-                    help="첫 줄 근거 상태 규칙을 붙이고 상태를 행마다 적는다(SPEC-nexus-answer-evidence-status)")
     ap.add_argument("--paid", action="store_true", help=paid_flag_help())
     ap.add_argument("--out-dir", type=Path, default=None, help="실행 파일을 쓸 자리(기본: 라벨 옆)")
     args = ap.parse_args(argv)

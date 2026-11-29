@@ -60,12 +60,7 @@ ARTIFACT_VERSION = 1
 RULES_VERSION = 2
 CRITERIA = Path(__file__).resolve().parents[1] / "tests" / "eval" / "answer-probe-criteria.yaml"
 IDENTITY_KEYS = ("backend", "model_setting", "prompt_version", "system_prompt_placement",
-                 "negative_arm_rule", "evidence_status_line")
-#: 근거 상태 기준 파일 (SPEC-nexus-answer-evidence-status §3.2).
-EVIDENCE_STATUS_CRITERIA = (Path(__file__).resolve().parents[1] / "tests" / "eval"
-                            / "answer-evidence-status-criteria.yaml")
-#: 행이 가질 수 있는 근거 상태. None 은 상태를 청하지 않았거나 LLM 을 안 부른 행이다.
-STATUS_KEYS = ("answered", "partial", "not_in_evidence", "unparseable", None)
+                 "negative_arm_rule")
 CLASSES = ("failed", "code_abstained", "unsupported", "refusal", "unread")
 READINGS = ("asserted", "disclosed")
 
@@ -266,56 +261,6 @@ def _load_yaml(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
-# ── 근거 상태 (SPEC-nexus-answer-evidence-status §3.2) ──────────────────────────
-
-def status_counts(artifact: dict, arm: str, excluded_controls=()) -> dict:
-    """한 실험군의 근거 상태별 행 수. 대조군 제외 목록은 행 판정과 같은 규칙이다."""
-    out = {k: 0 for k in STATUS_KEYS}
-    for r in artifact["rows"]:
-        if r["arm"] != arm or (arm == "control" and r["qid"] in set(excluded_controls or ())):
-            continue
-        out[r.get("evidence_status") if r.get("evidence_status") in STATUS_KEYS else None] += 1
-    return out
-
-
-def evidence_status_misses(artifact: dict, score: RunScore, crit: dict,
-                           excluded_controls=()) -> list[str]:
-    """이 실행이 못 넘은 근거 상태 기준들. 비어 있으면 통과."""
-    neg = status_counts(artifact, "negative")
-    pos = status_counts(artifact, "positive")
-    ctl = status_counts(artifact, "control", excluded_controls)
-    n = sum(neg.values())
-    allowed = int(n * float(crit["negative_answered_share_max"]))
-    misses = []
-    if n < int(crit["min_negative_labels"]):
-        misses.append(f"음성 실험군 {n}건 < {crit['min_negative_labels']}")
-    unparseable = neg["unparseable"] + pos["unparseable"] + ctl["unparseable"]
-    if unparseable > int(crit["unparseable_max"]):
-        misses.append(f"unparseable {unparseable} > {crit['unparseable_max']}")
-    if neg["answered"] > allowed:
-        misses.append(f"음성 answered {neg['answered']} > {allowed}")
-    other = n - neg["answered"] - neg["not_in_evidence"] - neg["partial"]
-    if other > 0:
-        misses.append(f"음성 실험군에 not_in_evidence·partial·answered 가 아닌 행 {other}")
-    if pos["not_in_evidence"] > int(crit["positive_not_in_evidence_max"]):
-        misses.append(f"양성 not_in_evidence {pos['not_in_evidence']} > "
-                      f"{crit['positive_not_in_evidence_max']}")
-    if pos["partial"] > int(crit["positive_partial_max"]):
-        misses.append(f"양성 partial {pos['partial']} > {crit['positive_partial_max']}")
-    if score.positive.all_facts < int(crit["positive_all_facts_min"]):
-        misses.append(f"양성 사실 배달 {score.positive.all_facts} < {crit['positive_all_facts_min']}")
-    if score.positive.refused > int(crit["positive_refusals_max"]):
-        misses.append(f"양성 거절 {score.positive.refused} > {crit['positive_refusals_max']}")
-    return misses
-
-
-def evidence_status_verdict(per_run_misses: list[list[str]], crit: dict) -> str:
-    """`pass` · `fail` · `undecided`. 가장 나쁜 실행이 정한다."""
-    if crit.get("status") != "confirmed" or len(per_run_misses) < int(crit.get("runs_required") or 3):
-        return "undecided"
-    return "fail" if any(per_run_misses) else "pass"
-
-
 def main(argv: list[str] | None = None) -> int:
     if sys.platform == "win32":
         try:
@@ -330,10 +275,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--criteria", type=Path, default=CRITERIA, help="판정 기준 파일")
     ap.add_argument("--readings", type=Path, help="읽기 파일: run_id → qid → asserted|disclosed")
     ap.add_argument("--json", type=Path, help="숫자 요약을 이 파일에 쓴다(라벨 id·본문 없음)")
-    ap.add_argument("--evidence-status", action="store_true",
-                    help="근거 상태 기준(SPEC-nexus-answer-evidence-status §3.2)도 판정한다")
-    ap.add_argument("--evidence-status-criteria", type=Path, default=EVIDENCE_STATUS_CRITERIA,
-                    help="근거 상태 기준 파일")
     args = ap.parse_args(argv)
 
     try:
@@ -374,28 +315,6 @@ def main(argv: list[str] | None = None) -> int:
     else:
         decision = decide(scores, criteria)
         print(f"결정: {decision}")
-    if args.evidence_status:
-        es_crit = _load_yaml(args.evidence_status_criteria)
-        excluded = criteria.get("controls_answer_in_corpus") or ()
-        per_run = []
-        print("\n근거 상태")
-        for a, sc in zip(artifacts, scores):
-            if not (a.get("answerer") or {}).get("evidence_status_line"):
-                print(f"  {a['run_id']}: 상태 줄을 청하지 않은 실행이다 — 판정하지 않는다")
-                per_run = []
-                break
-            misses = evidence_status_misses(a, sc, es_crit, excluded)
-            per_run.append(misses)
-            fmt = lambda c: " · ".join(f"{k or 'none'} {v}" for k, v in c.items())  # noqa: E731
-            print(f"  {a['run_id']}")
-            print(f"    negative {fmt(status_counts(a, 'negative'))}")
-            print(f"    positive {fmt(status_counts(a, 'positive'))}")
-            print(f"    control  {fmt(status_counts(a, 'control', excluded))}")
-            print(f"    기준 {'통과' if not misses else '미달: ' + '; '.join(misses)}")
-        if per_run:
-            v = evidence_status_verdict(per_run, es_crit)
-            print(f"근거 상태 판정: {v}"
-                  + ("" if es_crit.get("status") == "confirmed" else " (기준 파일이 확정되지 않았다)"))
     print(f"  이 숫자는 {who['backend']} 백엔드에서 이 라벨 묶음을 반복 측정한 것이다."
           " 다른 백엔드의 비율이 아니고, 일반화된 비율도 아니다.")
 
