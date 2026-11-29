@@ -99,7 +99,7 @@
 - abstention-never-fires(records/governance/open-items.yaml)는 열린 채로 둔다. 코드의 기권 플래그는 여전히 근거 0건일 때만 켜진다.
 
 ## 한계
-- keyless bridge 결과다. 공개 답변 경로가 쓰는 API 키 backend는 시스템 프롬프트를 system 인자로 넣는다. 그쪽 비율은 측정하지 않았다.
+- keyless bridge 결과다. 설계상 공개 principal 이 쓸 API 키 backend(SPEC-nexus-per-principal-answer-backend)는 시스템 프롬프트를 system 인자로 넣는다. 그쪽 비율은 측정하지 않았다. 2026-11-29 현재 운영 중인 공개 답변 경로는 없다.
 - 판독자는 한 명이다.
 - 음성 33건이면 0건이어도 95% Wilson 상한이 약 10%다. 드묾과 흔함 정도만 가른다.
 - 문서를 뺀 패킷은 그 문서가 처음부터 없던 코퍼스의 검색 결과와 다르다. 음성 패킷의 confidence는 원래 검색의 값이다.

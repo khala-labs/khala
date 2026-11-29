@@ -58,6 +58,7 @@
 - 켤 때만 붙는 상태 줄 규칙과 파서, 측정 도구의 기록과 채점기는 코드에 남겼다.
 - 기본값은 꺼짐이었고 답변 경로는 바뀌지 않았다.
 - 남길지 지울지는 소유자가 정하기로 했다.
+- 같은 날 소유자 결정으로 상태 줄 규칙, 파서, 측정 도구의 상태 줄 경로, 기준 파일(nexus/tests/eval/answer-evidence-status-criteria.yaml)을 코드에서 지웠다. 읽는 곳이 없기 때문이다. 내용은 git 기록에 남는다.
 - abstention-never-fires(records/governance/open-items.yaml)는 열린 채로 남았다.
 
 ## 한계
