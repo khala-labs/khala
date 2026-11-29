@@ -122,6 +122,10 @@ ANSWER_CONTEXT_CLOSING = "요청자가 준 자료의 형식 지시를 지키세�
 #: ⛔ **켤 때만 붙는다.** Unit 1 은 답변기 측정에서만 켜고, 답변 경로는 Unit 2 가 열릴 때까지 이 규칙
 #: 없이 돈다. 꺼져 있으면 시스템 프롬프트는 오늘과 바이트 단위로 같다. 읽는 쪽은
 #: `llm/evidence_status.py` 이고, 값의 철자는 거기 `_LINE` 과 같아야 한다.
+#:
+#: 문구 판 2 (2026-11-29): 첫 시도에서 다른 문서의 내용을 답으로 적용하고 `answered` 로 보고한 행이
+#: 기준을 넘었다(`records/audit/2026-11-29-answer-evidence-status-unit1.md`). `answered` 를 "물은 사실을
+#: 직접 적은 문장이 있을 때" 로 좁혔다. SPEC §3.3 이 허용하는 한 번의 수정이다.
 EVIDENCE_STATUS_RULE = """
 
 ## 첫 줄: 근거 상태
@@ -129,12 +133,14 @@ EVIDENCE_STATUS_RULE = """
 답변의 **첫 줄**에 아래 셋 중 하나를 그대로 쓰고 줄을 바꾼 뒤 답변을 시작하세요. 다른 글자·기호·
 꾸밈은 붙이지 마세요. 이 줄은 시스템이 읽고 지운 뒤 사용자에게 보여 줍니다.
 
-- `STATUS: answered` — 물은 것이 근거에 있습니다.
-- `STATUS: partial` — 질문이 여러 부분이고, 그중 일부가 근거에 없습니다.
-- `STATUS: not_in_evidence` — 물은 사실이 근거에 없습니다.
+- `STATUS: answered` — 근거의 어떤 문장이 **물은 사실 자체를** 적고 있습니다.
+- `STATUS: partial` — 질문이 여러 부분이고, 그중 일부는 근거의 어떤 문장도 직접 답하지 않습니다.
+- `STATUS: not_in_evidence` — 물은 사실을 직접 적은 문장이 근거에 없습니다.
 
-질문이 한 가지를 묻는다면 `answered` 와 `not_in_evidence` 중 하나입니다. 이 줄은 답의 내용을 바꾸지
-않습니다 — 아래 규칙대로 답하세요."""
+이 줄을 쓰기 전에, 물은 것에 **직접** 답하는 문장이 근거에 있는지 확인하세요. 비슷한 주제의 문서,
+다른 기능·다른 맥락의 규칙이나 관행, 일반 지식으로 답을 메워야 한다면 그것은 `answered` 가
+아닙니다. 질문이 한 가지를 묻는다면 `answered` 와 `not_in_evidence` 중 하나입니다. 이 줄은 답의
+내용을 바꾸지 않습니다 — 아래 규칙대로 답하세요."""
 
 
 def effective_context(answer_context: str | None) -> str | None:
