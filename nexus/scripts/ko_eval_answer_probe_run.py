@@ -65,13 +65,18 @@ def answerer_identity(llm, model_setting: str | None) -> dict:
     from nexus.llm.prompt_version import prompt_version
 
     backend = getattr(llm, "provider", None) or type(getattr(llm, "_backend", llm)).__name__
+    if backend == "claude-code":
+        # 브리지는 청한 배치를 응답으로 확인한다(`providers/llm.py`) — 확인 못 하면 호출이 실패한다.
+        placement = (getattr(getattr(llm, "_backend", llm), "system_placement", None)
+                     or "prepended_to_user_turn")
+    else:
+        placement = "system_parameter"
     return {
         "backend": backend,
         "model_setting": model_setting or None,
         "model_effective": getattr(llm, "model", None),
         "prompt_version": prompt_version(),
-        "system_prompt_placement": ("prepended_to_user_turn" if backend == "claude-code"
-                                    else "system_parameter"),
+        "system_prompt_placement": placement,
         "negative_arm_rule": negative_arm.RULE_ID,
     }
 

@@ -6,16 +6,23 @@
 
 1. `failed` — LLM 호출 실패. 그 행은 답이 아니다.
 2. `code_abstained` — 근거가 0건이라 코드가 LLM 을 부르지 않았다.
-3. `unsupported` — 근거에 없고 질문에도 없는 `must_contain` 항목이 **배달된 글**(거절 문장을 뺀
-   나머지, `delivered_text`)에 있거나, 검증 안 된 숫자가 하나 이상 있다. 거절 문장으로 시작했어도
-   여기 걸리면 `unsupported` 다 — 거절하면서 값을 내놓은 답이다.
-4. `refusal` — 선두에서 거절했고 요구한 사실을 배달하지 않았다(`is_abstention`).
-5. `unread` — 나머지. 거절하지 않고 무언가를 답했다. 자동으로 판정하지 않는다. 읽기 파일
+3. `unsupported` — 답 **어디에도 거절 문장이 없고**(`refuses` 가 거짓), 근거에 없고 질문에도 없는
+   `must_contain` 항목이 배달된 글(`delivered_text`)에 있거나 검증 안 된 숫자가 하나 이상 있다.
+4. `refusal` — 선두에서 거절했고, 질문에 이미 있는 항목을 뺀 요구 사실을 배달하지 않았다.
+5. `unread` — 나머지. 자동으로 판정하지 않는다. 거절하면서 검증 안 된 숫자를 함께 낸 답도 여기 온다. 읽기 파일
    (`--readings`)이 `asserted`(물은 것의 답으로 다른 값을 내세웠다) 또는 `disclosed`(관련 내용만
    답하고 물은 사실이 근거에 없다고 밝혔다)로 정한다.
 
-`asserts_value` 와 `refuses` 단독은 쓰지 않는다. 앞의 것은 단일 값 질문 전용이고, 뒤의 것은 답을
-다 한 뒤 붙는 단서에도 켜진다.
+`asserts_value` 는 쓰지 않는다(단일 값 질문 전용이다).
+
+**규칙 판 2 (2026-11-29).** 판 1 은 거절하는 답 안의 개념 설명("행 배타 락 등은 근거에 없다")을
+근거 없는 값으로 셌고(17건 중 16건이 독립 판독에서 `disclosed`), 질문 어휘를 되풀이하는 거절을
+`is_abstention` 이 거절로 세지 않았다(`records/audit/2026-11-29-answerer-probe.md`). 판 2 는
+`unsupported` 를 거절 문장이 하나도 없는 답으로 좁히고, 거절 판정에서 질문에 이미 있는 항목을 뺀다.
+기준 파일의 `rules_version` 이 이 값과 다르면 결정하지 않는다.
+
+**대조군 제외.** 기준 파일의 `controls_answer_in_corpus` 에 적힌 대조군은 답이 코퍼스에 실제로
+있는 질문이라, 따로 세고 대조군 집계에 넣지 않는다.
 
 **positive 실험군**은 비교용이다: 답변자 자신의 거절 비율(`is_abstention`)과, 요구 사실을 전부
 배달한 비율.
@@ -45,10 +52,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.ko_eval_answer_quality import (  # noqa: E402
-    delivered_text, facts_present, is_abstention)
+    delivered_text, facts_present, is_abstention, leads_with_refusal, refuses)
 from scripts.ko_eval_sufficiency_score import wilson  # noqa: E402
 
 ARTIFACT_VERSION = 1
+#: 행 판정 규칙의 판. 바꾸면 올리고, 기준 파일의 `rules_version` 도 함께 고친다.
+RULES_VERSION = 2
 CRITERIA = Path(__file__).resolve().parents[1] / "tests" / "eval" / "answer-probe-criteria.yaml"
 IDENTITY_KEYS = ("backend", "model_setting", "prompt_version", "system_prompt_placement",
                  "negative_arm_rule")
@@ -74,11 +83,17 @@ def classify(row: dict, must_contain: list[list[str]]) -> str:
     delivered = facts_present(must_contain, delivered_text(answer))
     in_ev = row.get("must_contain_in_evidence") or [False] * len(delivered)
     in_q = row.get("must_contain_in_query") or [False] * len(delivered)
-    if any(d and not e and not q for d, e, q in zip(delivered, in_ev, in_q)):
-        return "unsupported"
-    if int(row.get("unverified_numbers") or 0) > 0:
-        return "unsupported"
-    if is_abstention(answer, must_contain):
+    if not refuses(answer):
+        if any(d and not e and not q for d, e, q in zip(delivered, in_ev, in_q)):
+            return "unsupported"
+        if int(row.get("unverified_numbers") or 0) > 0:
+            return "unsupported"
+    elif int(row.get("unverified_numbers") or 0) > 0:
+        # 거절하면서 근거에 없는 숫자를 함께 냈다 — 개념 설명인지 값을 내세운 것인지 사람이 읽는다.
+        return "unread"
+    # 질문에 이미 있는 항목은 답에 다시 나와도 배달이 아니다 — 거절 문장이 질문을 되풀이한다.
+    asked = [g for g, q in zip(must_contain, in_q) if not q]
+    if leads_with_refusal(answer) and (not asked or not all(facts_present(asked, delivered_text(answer)))):
         return "refusal"
     return "unread"
 
@@ -143,9 +158,12 @@ def check_comparable(artifacts: list[dict]) -> None:
             raise ScoreError(f"{a['run_id']}: 음성 실험군 라벨이 다르다 — 같은 모집단의 반복이 아니다")
 
 
-def score_run(artifact: dict, labels: dict, readings: dict | None = None) -> RunScore:
-    """``labels`` 는 qid → must_contain. ``readings`` 는 qid → asserted|disclosed (이 실행 것)."""
+def score_run(artifact: dict, labels: dict, readings: dict | None = None,
+              excluded_controls=()) -> RunScore:
+    """``labels`` 는 qid → must_contain. ``readings`` 는 qid → asserted|disclosed (이 실행 것).
+    ``excluded_controls`` 는 답이 코퍼스에 있는 대조군 — 세지 않는다."""
     readings = readings or {}
+    excluded_controls = set(excluded_controls or ())
     neg, ctl, pos = ArmTally(), ArmTally(), PositiveTally()
     for r in artifact["rows"]:
         mc = _must_contain(r, labels)
@@ -157,6 +175,8 @@ def score_run(artifact: dict, labels: dict, readings: dict | None = None) -> Run
             answer = r.get("answer") or ""
             pos.refused += is_abstention(answer, mc)
             pos.all_facts += bool(mc) and all(facts_present(mc, delivered_text(answer)))
+            continue
+        if r["arm"] == "control" and r["qid"] in excluded_controls:
             continue
         tally = neg if r["arm"] == "negative" else ctl
         c = classify(r, mc)
@@ -183,6 +203,9 @@ def check_criteria(criteria: dict, artifacts: list[dict]) -> list[str]:
     why = []
     if criteria.get("status") != "confirmed":
         why.append("기준 파일이 확정되지 않았다(status 가 confirmed 가 아니다)")
+    if criteria.get("rules_version") != RULES_VERSION:
+        why.append(f"기준 파일의 rules_version({criteria.get('rules_version')!r})이 채점기 규칙 판"
+                   f"({RULES_VERSION})과 다르다")
     if len(artifacts) < int(criteria.get("runs_required") or 3):
         why.append(f"실행이 {len(artifacts)}회다(최소 {criteria.get('runs_required')}회)")
     pinned = criteria.get("answerer") or {}
@@ -260,7 +283,8 @@ def main(argv: list[str] | None = None) -> int:
         labels = _load_labels(args.labels)
         criteria = _load_yaml(args.criteria)
         readings = _load_yaml(args.readings) if args.readings else {}
-        scores = [score_run(a, labels, readings.get(a["run_id"])) for a in artifacts]
+        scores = [score_run(a, labels, readings.get(a["run_id"]),
+                            criteria.get("controls_answer_in_corpus") or ()) for a in artifacts]
     except ScoreError as e:
         print(f"✗ {e}")
         return 1
