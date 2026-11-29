@@ -1,9 +1,10 @@
 # Arbiter Index
 
-## 🔴 미검토 (1)
+## 🔴 미검토 (2)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
+| SPEC-nexus-answer-evidence-status | Make the answer's own "not in the evidence" machine-readable — a leading status line the code parses, measured offline before it reaches the answer path |  |  | ADR-0002, ADR-0010, ADR-0012 |
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 
 ## 🟡 검토중 (2)
