@@ -117,19 +117,42 @@ ANSWER_CONTEXT_RULE = (
 ANSWER_CONTEXT_CLOSING = "요청자가 준 자료의 형식 지시를 지키세요. 고르는 이유는 근거에서만 대세요."
 
 
+#: 답변 첫 줄에 근거 상태를 쓰게 하는 규칙 (SPEC-nexus-answer-evidence-status §2.1).
+#:
+#: ⛔ **켤 때만 붙는다.** Unit 1 은 답변기 측정에서만 켜고, 답변 경로는 Unit 2 가 열릴 때까지 이 규칙
+#: 없이 돈다. 꺼져 있으면 시스템 프롬프트는 오늘과 바이트 단위로 같다. 읽는 쪽은
+#: `llm/evidence_status.py` 이고, 값의 철자는 거기 `_LINE` 과 같아야 한다.
+EVIDENCE_STATUS_RULE = """
+
+## 첫 줄: 근거 상태
+
+답변의 **첫 줄**에 아래 셋 중 하나를 그대로 쓰고 줄을 바꾼 뒤 답변을 시작하세요. 다른 글자·기호·
+꾸밈은 붙이지 마세요. 이 줄은 시스템이 읽고 지운 뒤 사용자에게 보여 줍니다.
+
+- `STATUS: answered` — 물은 것이 근거에 있습니다.
+- `STATUS: partial` — 질문이 여러 부분이고, 그중 일부가 근거에 없습니다.
+- `STATUS: not_in_evidence` — 물은 사실이 근거에 없습니다.
+
+질문이 한 가지를 묻는다면 `answered` 와 `not_in_evidence` 중 하나입니다. 이 줄은 답의 내용을 바꾸지
+않습니다 — 아래 규칙대로 답하세요."""
+
+
 def effective_context(answer_context: str | None) -> str | None:
     """실제로 쓰이는 자료. **비었거나 공백뿐이면 안 준 것이다** — 프롬프트·응답·기록이 이 한
     규칙을 같이 쓴다. 자리마다 따로 판정하면 「받았다」고 말하면서 안 넣는 판이 생긴다."""
     return answer_context if answer_context and answer_context.strip() else None
 
 
-def build_system_prompt(with_user_request: bool = False, weak_evidence: bool = False) -> str:
-    """시스템 프롬프트. 두 문장이 갈 때 역할 구분 규칙이, 답변 근거가 약할 때 물러남 규칙이 붙는다.
+def build_system_prompt(with_user_request: bool = False, weak_evidence: bool = False,
+                        evidence_status_line: bool = False) -> str:
+    """시스템 프롬프트. 두 문장이 갈 때 역할 구분 규칙이, 답변 근거가 약할 때 물러남 규칙이,
+    근거 상태 줄을 청할 때 첫 줄 규칙이 붙는다.
 
-    **둘 다 기본은 꺼짐이고, 꺼져 있으면 문자열은 오늘과 바이트 단위로 같다.**
+    **셋 다 기본은 꺼짐이고, 꺼져 있으면 문자열은 오늘과 바이트 단위로 같다.**
     """
     out = SYSTEM_PROMPT + USER_REQUEST_RULE if with_user_request else SYSTEM_PROMPT
-    return out + WEAK_EVIDENCE_RULE if weak_evidence else out
+    out = out + WEAK_EVIDENCE_RULE if weak_evidence else out
+    return out + EVIDENCE_STATUS_RULE if evidence_status_line else out
 
 
 def build_user_prompt(query: str, evidence_text: str, user_query: str | None = None,
@@ -171,6 +194,7 @@ def build_user_prompt(query: str, evidence_text: str, user_query: str | None = N
 def build_prompts(
     query: str, evidence_text: str, user_query: str | None = None,
     weak_evidence: bool = False, answer_context: str | None = None,
+    evidence_status_line: bool = False,
 ) -> tuple[str, str]:
     """(시스템, 사용자) 프롬프트 한 쌍.
 
@@ -181,6 +205,7 @@ def build_prompts(
     바꾸면 자료가 없는 요청까지 바뀐다.
     """
     return (
-        build_system_prompt(user_query is not None and user_query != query, weak_evidence),
+        build_system_prompt(user_query is not None and user_query != query, weak_evidence,
+                            evidence_status_line),
         build_user_prompt(query, evidence_text, user_query, answer_context),
     )
