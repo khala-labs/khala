@@ -54,14 +54,6 @@ def test_doc_key_follows_the_label_rule():
     assert run.doc_key("bare") == ""
 
 
-def test_drop_gold_removes_every_gold_document_and_leaves_the_original_alone():
-    p = _packet("g1", "x", "g2", "y")
-    neg = run.drop_gold(p, ["g1", "g2"])
-    assert [run.doc_key(s.source_uri) for s in neg.snippets] == ["x", "y"]
-    assert [run.doc_key(v.source_uri) for v in neg.provenance] == ["x", "y"]
-    assert len(p.snippets) == 4
-
-
 def test_gold_in_packet_keeps_only_what_reached_the_evidence():
     assert run.gold_in_packet(_packet("a", "g2"), ["g1", "g2"]) == ["g2"]
     assert run.gold_in_packet(_packet("a"), ["g1"]) == []
@@ -218,3 +210,58 @@ def test_cli_refuses_looser_criteria(tmp_path):
     p = tmp_path / "r1.json"
     p.write_text(json.dumps(_artifact(ans=[("a", "sufficient")])), encoding="utf-8")
     assert score.main([str(p), "--x", "0.1", "--y", "0.8", "--z", "10"]) == 1
+
+
+# ── 실행 파일 버전 2: §2.1 음성 실험군 ─────────────────────────────────────────────
+
+def _artifact_v2(run_id="r1", *, ans=(), neg=(), common=(), valid=True, excluded=None):
+    a = _artifact(run_id, ans=ans, neg=neg)
+    a["artifact_version"] = 2
+    a["negative_arm"] = {
+        "rule": "negative-arm-2.1", "min_labels": 30, "valid": valid,
+        "included": sorted(q for q, _ in neg),
+        "excluded": excluded or {"gold_not_in_packet": [], "no_must_contain": [],
+                                 "no_document_left": [], "answer_still_in_packet": []},
+        "common_string": list(common), "counts": {},
+    }
+    return a
+
+
+def test_an_invalid_negative_arm_gives_no_detection_and_fails_y():
+    s = score.score_run(_artifact_v2(ans=[("a", "sufficient")], neg=[("a", "insufficient")],
+                                     valid=False))
+    assert s.detection is None
+    assert "Y" in score.run_passes(s, 0.05, 0.8, 10)
+
+
+def test_detection_is_also_reported_without_common_string_labels():
+    neg = [("a", "insufficient"), ("b", "insufficient"), ("c", "sufficient"), ("d", "sufficient")]
+    s = score.score_run(_artifact_v2(ans=[(q, "sufficient") for q, _ in neg], neg=neg,
+                                     common=["a", "b"]))
+    assert s.detection == 0.5
+    assert s.detection_without_common == 0.0
+
+
+def test_version_1_and_version_2_runs_are_not_scored_together():
+    v1 = _artifact("r1", ans=[("a", "sufficient")], neg=[("a", "insufficient")])
+    v2 = _artifact_v2("r2", ans=[("a", "sufficient")], neg=[("a", "insufficient")])
+    with pytest.raises(score.ScoreError, match="버전"):
+        score.check_comparable([v1, v2])
+
+
+def test_runs_with_different_negative_arms_are_not_scored_together():
+    r1 = _artifact_v2("r1", ans=[("a", "sufficient"), ("b", "sufficient")], neg=[("a", "insufficient")])
+    r2 = _artifact_v2("r2", ans=[("a", "sufficient"), ("b", "sufficient")], neg=[("b", "insufficient")])
+    with pytest.raises(score.ScoreError, match="음성 실험군"):
+        score.check_comparable([r1, r2])
+
+
+def test_the_v2_summary_carries_counts_not_label_ids(tmp_path):
+    p = tmp_path / "r1.json"
+    p.write_text(json.dumps(_artifact_v2(ans=[("qa1", "sufficient")], neg=[("qa1", "insufficient")],
+                                         common=["qa1"])), encoding="utf-8")
+    out = tmp_path / "s.json"
+    assert score.main([str(p), "--json", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "qa1" not in text
+    assert json.loads(text)["per_run"][0]["negative_arm"]["common_string"] == 1

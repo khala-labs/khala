@@ -8,9 +8,10 @@
 
 1. 실행마다 자기 파일에 쓴다. 이름은 실행 id 이고, 같은 이름이 있으면 **쓰기를 거부한다**.
    2026-08-12 와 그 뒤 측정은 고정 파일명 때문에 앞 실행을 덮어 비교를 잃었다.
-2. 두 실험군. 답할 수 있는 라벨의 패킷 그대로(answerable)와, 같은 패킷에서 gold 문서를 뺀 것
-   (negative). 대상 라벨은 **실행 전에 규칙으로 정해진다**: gold 문서가 패킷에 하나라도 들어온
-   답할 수 있는 라벨 전부. gold 가 패킷에 없던 라벨은 두 실험군 모두에서 빠지고, 그 id 가 파일에 남는다.
+2. 두 실험군. 답할 수 있는 라벨의 패킷 그대로(answerable)와, 같은 패킷에서 답을 뺀 것
+   (negative). 대상 라벨은 **실행 전에 규칙으로 정해진다**: answerable 은 gold 문서가 패킷에 하나라도
+   들어온 답할 수 있는 라벨 전부. negative 는 그중 `ko_eval_negative_arm.py` 의 규칙
+   (SPEC-nexus-abstention-gate-negative-arm §2.1)을 통과한 라벨이다. 빠진 라벨은 이유별 id 로 파일에 남는다.
 3. 판정기 호출 실패(`error`)와 형식 불일치(`unparseable`)를 따로 센다. `judge_raw` 를 부르므로
    호출 실패가 `unparseable` 로 접히지 않는다.
 4. 판정기에 가는 근거는 답변 경로와 같은 함수로 만든다 (`retrieve_for_answer` → `format_for_llm`).
@@ -18,9 +19,11 @@
 6. 판정 호출마다 지연(ms)을 적는다.
 7. 유료 백엔드는 `--paid` 없이 거부한다.
 
-**negative 실험군의 한계.** gold 를 빼도 다른 문서가 답을 담고 있을 수 있다. 그래서 탐지율은
-하한이고, 그 실험군에서 `sufficient` 로 판정된 라벨은 채점기가 id 로 나열한다. 그래프 간선은
-문서 단위로 뺄 수 없어 그대로 두고, 남은 간선 수를 행마다 적는다.
+**negative 실험군의 한계.** gold 만 빼던 때(실행 파일 버전 1)는 39건 중 16건의 패킷에 답이 그대로
+남아 있었다(2026-11-28 기준선). 지금 규칙은 `must_contain` 이 든 문서도 빼고, 직렬화한 패킷에 답이
+남으면 그 라벨을 뺀다. 문자열 대조라 바꿔 쓴 답은 남을 수 있으므로, 그 실험군에서 `sufficient` 로
+판정된 라벨은 채점기가 여전히 id 로 나열한다. 그래프 간선은 문서 단위로 뺄 수 없어 그대로 두고,
+남은 간선 수를 행마다 적는다.
 
 리포트는 기본으로 라벨 파일 옆(Pack B 는 gitignore 된 `tests/eval/local/`)에 쓴다. 판정 사유가
 코퍼스 문장을 담을 수 있기 때문이다.
@@ -40,7 +43,7 @@ import os
 import secrets
 import sys
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from nexus.llm import sufficiency  # noqa: E402
 from nexus.llm.dev_spend import Spend, paid_flag_help, require_free  # noqa: E402
+from scripts import ko_eval_negative_arm as negative_arm  # noqa: E402
 from scripts.ko_eval_labels import ManifestPack, check, load  # noqa: E402
 from scripts.ko_eval_packb import MANIFEST  # noqa: E402
 
@@ -56,7 +60,8 @@ DEFAULT_LABELS = LOCAL_DIR / "packb-labels.yaml"
 #: 판정 한 번의 시간 제한. 초과는 `error`(kind=timeout)로 기록하고 실행은 계속한다.
 DEFAULT_TIMEOUT_SECONDS = 120.0
 #: 이 파일 형식의 버전. 채점기가 모르는 버전을 거부한다.
-ARTIFACT_VERSION = 1
+#: 2 = 음성 실험군이 §2.1 규칙을 따른다(1 은 gold 만 뺐다).
+ARTIFACT_VERSION = 2
 
 ANSWERABLE, NEGATIVE, CONTROL = "answerable", "negative", "control"
 STATUSES = ("sufficient", "insufficient", "unparseable", "error")
@@ -97,31 +102,14 @@ def judge_fingerprint(llm, model_setting: str | None) -> dict:
 
 # ── 패킷 조작 ───────────────────────────────────────────────────────────────────
 
-def doc_key(source_uri: str) -> str:
-    """`source_uri` → 라벨의 문서 키. 라벨 게이트·`unreadable_gold` 와 같은 규칙
-    (`split_part(source_uri, ':', 2)`)."""
-    parts = (source_uri or "").split(":")
-    return parts[1] if len(parts) > 1 else ""
+#: 라벨의 문서 키 규칙. 정본은 음성 실험군 규칙 모듈에 있다.
+doc_key = negative_arm.doc_key
 
 
 def gold_in_packet(packet, gold: list[str]) -> list[str]:
     """패킷에 실제로 들어온 gold 키들(라벨 순서 유지)."""
     present = {doc_key(s.source_uri) for s in packet.snippets}
     return [g for g in gold if g in present]
-
-
-def drop_gold(packet, gold: list[str]):
-    """gold 문서의 스니펫과 출처를 뺀 **새** 패킷. 원래 패킷은 건드리지 않는다.
-
-    gold 가 여럿이면 전부 뺀다. 하나만 빼면 남은 gold 가 답을 담아 탐지 실패처럼 보인다
-    (2026-08 측정의 `pb-comp-04` 가 gold 두 개였다).
-    """
-    drop = set(gold)
-    return replace(
-        packet,
-        snippets=[s for s in packet.snippets if doc_key(s.source_uri) not in drop],
-        provenance=[p for p in packet.provenance if doc_key(p.source_uri) not in drop],
-    )
 
 
 def graph_edges(packet) -> int:
@@ -154,10 +142,15 @@ async def judge_once(query: str, evidence: str, llm, *, timeout: float,
     return Judged(v.label.value, int((clock() - t0) * 1000), reason=v.reason)
 
 
-def row(qid: str, arm: str, j: Judged, *, snippets: int, dropped: int = 0, edges: int = 0) -> dict:
-    return {"qid": qid, "arm": arm, "status": j.status, "error_kind": j.error_kind or None,
-            "latency_ms": j.latency_ms, "reason": j.reason, "snippets": snippets,
-            "dropped_snippets": dropped, "graph_edges": edges}
+def row(qid: str, arm: str, j: Judged, *, snippets: int, edges: int = 0,
+        negative: dict | None = None) -> dict:
+    """``negative`` 는 음성 행의 문서 수 — gold 로 뺀 것, `must_contain` 으로 뺀 것, 남은 것."""
+    r = {"qid": qid, "arm": arm, "status": j.status, "error_kind": j.error_kind or None,
+         "latency_ms": j.latency_ms, "reason": j.reason, "snippets": snippets,
+         "graph_edges": edges}
+    if negative is not None:
+        r["negative"] = negative
+    return r
 
 
 # ── 실행 파일 ───────────────────────────────────────────────────────────────────
@@ -231,6 +224,7 @@ async def _run(args) -> int:
 
     rows: list[dict] = []
     excluded: list[str] = []
+    cases: list = []
     spend = Spend()
     try:
         pool = await db.get_pool()
@@ -264,12 +258,16 @@ async def _run(args) -> int:
             spend.add(None, kind="sufficiency")
             rows.append(row(q["id"], ANSWERABLE, j, snippets=len(packet.snippets),
                             edges=graph_edges(packet)))
-            neg = drop_gold(packet, gold)
+            case = negative_arm.build(q["id"], packet, gold, q.get("must_contain"), format_for_llm)
+            cases.append(case)
+            if not case.included:
+                print(f"   {q['id']:12s} answerable={j.status:12s} negative 제외({case.reason})")
+                continue
+            neg = case.packet
             jn = await judge_once(q["query"], format_for_llm(neg), llm, timeout=args.timeout)
             spend.add(None, kind="sufficiency")
             rows.append(row(q["id"], NEGATIVE, jn, snippets=len(neg.snippets),
-                            dropped=len(packet.snippets) - len(neg.snippets),
-                            edges=graph_edges(neg)))
+                            edges=graph_edges(neg), negative=case.counts()))
             print(f"   {q['id']:12s} answerable={j.status:12s} negative={jn.status}")
 
         for q in controls:
@@ -292,9 +290,16 @@ async def _run(args) -> int:
         "population": {"rule": "answerable labels with at least one gold document in the packet",
                        "included": sorted({r["qid"] for r in rows if r["arm"] == ANSWERABLE}),
                        "excluded_gold_not_in_packet": excluded},
+        "negative_arm": negative_arm.arm_report(cases),
         "rows": rows,
     })
-    print(f"\n기록: {out}")
+    arm = negative_arm.arm_report(cases)
+    print(f"\n음성 실험군 {len(arm['included'])}건"
+          + ("" if arm["valid"] else f" — 최소 {arm['min_labels']}건 미만이라 무효다(§2.1)"))
+    for reason, ids in arm["excluded"].items():
+        if ids:
+            print(f"  제외 {reason}: {len(ids)}건")
+    print(f"기록: {out}")
     print(f"  채점: python scripts/ko_eval_sufficiency_score.py {out.name} …")
     print(f"  {spend.summary()}")
     return 0
