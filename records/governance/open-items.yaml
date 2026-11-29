@@ -258,6 +258,19 @@
 
     So this is no longer only a measurement gap. It gates ADR-0010 and
     SPEC-nexus-screenshot-text-extraction, both of which stay draft until the signal can move.
+
+    **2026-11-29: the judge path is closed; this item is not.** On 2026-11-29 the answer model was
+    measured without the sufficiency judge on Pack B, keyless bridge, across three runs: on 33
+    answer-free packets per run it said the asked fact was not in the evidence in all 99 answers, an
+    independent reading found 2-3 of 33 per run that presented a claim from another remaining document
+    as the answer, none produced a value absent from the packet, and it refused 0 of 39 answerable
+    packets, where the judge blocks 10.3-20.5% (record: records/audit/2026-11-29-answerer-probe.md). The
+    owner decided the same day to close the judge path: no judge revision under
+    SPEC-nexus-abstention-gate-negative-arm, no Unit 2 under SPEC-nexus-abstention-gate. The measurement
+    was on the keyless bridge only, which places the system prompt differently from the API-key
+    backend. This item stays open: the machine-readable flag still fires only on zero evidence, so
+    `abstained` stays false on answers whose text declines, and the image-gap numerator is still
+    structurally zero.
   trigger: >
     The first change to the answer path's evidence handling, or any approved SPEC or accepted ADR
     whose linked_adrs contains ADR-0002 (grounded answers only). Note that the answer path's

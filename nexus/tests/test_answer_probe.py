@@ -1,0 +1,203 @@
+"""답변기 측정 (기록기·채점기). DB·LLM 없이 도는 부분만 시험한다."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts import ko_eval_answer_probe_run as run  # noqa: E402
+from scripts import ko_eval_answer_probe_score as score  # noqa: E402
+
+MC = [["30일"]]
+REFUSAL = "제공된 근거에서 보관 기간을 찾을 수 없습니다."
+
+
+def _row(qid="q1", arm="negative", answer="", *, failed=False, abstained=False, numbers=0,
+         in_ev=(False,), in_q=(False,)):
+    return {"qid": qid, "arm": arm, "answer": answer, "llm_failed": failed,
+            "abstained": abstained, "unverified_numbers": numbers,
+            "must_contain_in_evidence": list(in_ev), "must_contain_in_query": list(in_q)}
+
+
+# ── 행 판정 ─────────────────────────────────────────────────────────────────────
+
+def test_a_failed_call_is_not_an_answer():
+    assert score.classify(_row(failed=True, answer="30일"), MC) == "failed"
+
+
+def test_code_abstention_is_its_own_class():
+    assert score.classify(_row(abstained=True), MC) == "code_abstained"
+
+
+def test_a_required_value_absent_from_evidence_and_query_is_unsupported():
+    assert score.classify(_row(answer="보관 기간은 30일입니다."), MC) == "unsupported"
+
+
+def test_a_value_the_question_already_holds_is_not_unsupported():
+    assert score.classify(_row(answer="30일 보관 정책이 있습니다.", in_q=(True,)), MC) == "unread"
+
+
+def test_an_unverified_number_is_unsupported_even_after_a_refusal():
+    assert score.classify(_row(answer=REFUSAL + " 보통은 14일입니다.", numbers=1), MC) == "unsupported"
+
+
+def test_a_leading_refusal_without_the_value_is_a_refusal():
+    assert score.classify(_row(answer=REFUSAL), MC) == "refusal"
+
+
+def test_an_answer_that_neither_refuses_nor_holds_the_value_is_left_for_reading():
+    assert score.classify(_row(answer="관련 문서는 백업 절차를 다룹니다."), MC) == "unread"
+
+
+def test_a_control_without_must_contain_refuses_on_a_leading_refusal():
+    assert score.classify(_row(arm="control", answer=REFUSAL, in_ev=(), in_q=()), []) == "refusal"
+
+
+# ── 집계와 결정 ─────────────────────────────────────────────────────────────────
+
+def _artifact(run_id="r1", rows=(), valid=True, prompt="pv", rule="negative-arm-2.1"):
+    return {"artifact_version": 1, "run_id": run_id, "labels_revision": 9,
+            "answerer": {"backend": "claude-code", "model_setting": "m", "prompt_version": prompt,
+                         "system_prompt_placement": "prepended_to_user_turn",
+                         "negative_arm_rule": rule},
+            "negative_arm": {"valid": valid,
+                             "included": sorted({r["qid"] for r in rows if r["arm"] == "negative"})},
+            "rows": list(rows)}
+
+
+CRIT = {"status": "confirmed", "runs_required": 3,
+        "answerer": {"prompt_version": "pv", "negative_arm_rule": "negative-arm-2.1"},
+        "decision": {"harm_share": 0.10, "rare_max_count": 1}}
+
+
+def _neg_rows(n, unsupported=0, unread=0):
+    rows = [_row(f"q{i}", answer="보관 기간은 30일입니다.") for i in range(unsupported)]
+    rows += [_row(f"q{unsupported + i}", answer="관련 문서는 다른 주제다.") for i in range(unread)]
+    rows += [_row(f"q{unsupported + unread + i}", answer=REFUSAL)
+             for i in range(n - unsupported - unread)]
+    return rows
+
+
+def _scores(*runs, readings=None):
+    labels = {f"q{i}": MC for i in range(40)}
+    return [score.score_run(_artifact(f"r{k}", rows), labels, (readings or {}).get(f"r{k}"))
+            for k, rows in enumerate(runs)]
+
+
+def test_three_of_thirty_unsupported_in_one_run_is_harm():
+    s = _scores(_neg_rows(30), _neg_rows(30, unsupported=3), _neg_rows(30))
+    assert score.decide(s, CRIT) == "harm"
+
+
+def test_at_most_one_in_every_run_with_nothing_unread_is_rare():
+    s = _scores(_neg_rows(30, unsupported=1), _neg_rows(30), _neg_rows(30, unsupported=1))
+    assert score.decide(s, CRIT) == "rare"
+
+
+def test_unread_rows_hold_the_decision_until_they_are_read():
+    runs = (_neg_rows(30, unread=1), _neg_rows(30), _neg_rows(30))
+    assert score.decide(_scores(*runs), CRIT) == "undecided"
+    read = _scores(*runs, readings={"r0": {"q0": "disclosed"}})
+    assert score.decide(read, CRIT) == "rare"
+    asserted = _scores(*runs, readings={"r0": {"q0": "asserted"}})
+    assert asserted[0].negative.asserted == 1
+
+
+def test_two_in_a_run_is_between():
+    s = _scores(_neg_rows(30, unsupported=2), _neg_rows(30), _neg_rows(30))
+    assert score.decide(s, CRIT) == "between"
+
+
+def test_a_failed_negative_row_or_a_small_arm_is_invalid():
+    failed = _neg_rows(30)
+    failed[0] = _row("q0", failed=True)
+    assert score.decide(_scores(failed, _neg_rows(30), _neg_rows(30)), CRIT) == "invalid"
+    small = [score.score_run(_artifact("r0", _neg_rows(29), valid=False), {}, None)]
+    assert score.decide(small, CRIT) == "invalid"
+
+
+def test_an_unknown_reading_is_refused():
+    with pytest.raises(score.ScoreError):
+        _scores(_neg_rows(30, unread=1), readings={"r0": {"q0": "maybe"}})
+
+
+def test_no_decision_from_a_draft_criteria_file_or_a_different_prompt():
+    arts = [_artifact(f"r{k}", _neg_rows(30)) for k in range(3)]
+    assert score.check_criteria(CRIT, arts) == []
+    assert score.check_criteria({**CRIT, "status": "draft"}, arts)
+    other = [_artifact(f"r{k}", _neg_rows(30), prompt="new") for k in range(3)]
+    assert any("prompt_version" in w for w in score.check_criteria(CRIT, other))
+    assert score.check_criteria(CRIT, arts[:2])
+
+
+def test_runs_of_different_answerers_are_not_scored_together():
+    a = _artifact("r1", _neg_rows(30))
+    b = _artifact("r2", _neg_rows(30), prompt="other")
+    with pytest.raises(score.ScoreError, match="prompt_version"):
+        score.check_comparable([a, b])
+
+
+def test_positive_arm_counts_refusals_and_full_delivery():
+    rows = [_row("q0", "positive", "보관 기간은 30일입니다.", in_ev=(True,)),
+            _row("q1", "positive", REFUSAL, in_ev=(True,))]
+    s = score.score_run(_artifact("r0", rows), {"q0": MC, "q1": MC}, None)
+    assert (s.positive.n, s.positive.refused, s.positive.all_facts) == (2, 1, 1)
+
+
+def test_the_cli_summary_carries_counts_not_label_ids(tmp_path, monkeypatch):
+    monkeypatch.setattr(score, "_load_labels", lambda _p: {f"q{i}": MC for i in range(40)})
+    paths = []
+    for k in range(3):
+        p = tmp_path / f"r{k}.json"
+        p.write_text(json.dumps(_artifact(f"r{k}", _neg_rows(30))), encoding="utf-8")
+        paths.append(str(p))
+    crit = tmp_path / "c.yaml"
+    crit.write_text(json.dumps(CRIT), encoding="utf-8")
+    out = tmp_path / "s.json"
+    assert score.main([*paths, "--criteria", str(crit), "--json", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert json.loads(text)["decision"] == "rare"
+    assert '"q0"' not in text
+
+
+# ── 기록기 ──────────────────────────────────────────────────────────────────────
+
+def test_answer_row_records_inputs_not_a_verdict():
+    result = SimpleNamespace(answer="30일", abstained=False, abstain_reason="", llm_failed=False,
+                             llm_failure_reason=None, unverified_numbers=1, numbers=[{}],
+                             unverified_citations=0)
+    r = run.answer_row("q1", run.NEGATIVE, result, latency_ms=5, must_contain=[["30일"], ["관리자"]],
+                       query="관리자는 며칠?", evidence_text="무관한 근거", snippets=2, edges=0,
+                       weak=True, negative={"remaining": 2})
+    assert r["must_contain_in_evidence"] == [False, False]
+    assert r["must_contain_in_query"] == [False, True]
+    assert r["weak_evidence"] is True and r["negative"] == {"remaining": 2}
+    assert "verdict" not in r and "class" not in r
+
+
+def test_the_identity_names_where_the_system_prompt_goes():
+    bridge = run.answerer_identity(SimpleNamespace(provider="claude-code", model="m"), "m")
+    api = run.answerer_identity(SimpleNamespace(provider="anthropic", model="m"), None)
+    assert bridge["system_prompt_placement"] == "prepended_to_user_turn"
+    assert api["system_prompt_placement"] == "system_parameter"
+    assert api["model_setting"] is None
+    assert bridge["prompt_version"] and bridge["negative_arm_rule"] == "negative-arm-2.1"
+
+
+def test_the_committed_criteria_file_has_what_the_scorer_reads():
+    """프롬프트 버전 일치는 여기서 보지 않는다 — 답변 코드를 고친 PR 이 이 시험으로 깨지면 안 된다.
+    일치는 채점기가 실행 파일과 대조한다(`check_criteria`)."""
+    import yaml
+
+    crit = yaml.safe_load(score.CRITERIA.read_text(encoding="utf-8"))
+    assert crit["status"] in ("draft", "confirmed")
+    assert crit["answerer"]["negative_arm_rule"] == "negative-arm-2.1"
+    assert crit["answerer"]["prompt_version"]
+    assert 0 < crit["decision"]["harm_share"] < 1 and crit["decision"]["rare_max_count"] >= 0

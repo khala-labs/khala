@@ -7,8 +7,11 @@
 - **과잉 기권** — answerable 실험군에서 `insufficient` 비율. 관문은 이것만큼 답을 막는다.
   `unparseable`·`error` 는 관문이 막지 않으므로(SPEC §4.2) 따로 센다.
 - **탐지** — negative 실험군에서 `insufficient` 비율. `unparseable`·`error` 는 분모에 남고
-  분자에는 들지 않는다(SPEC §3.2.3). gold 를 빼도 다른 문서가 답할 수 있으니 하한이다.
-  `sufficient` 로 판정된 라벨은 id 로 나열한다 — 사람이 읽을 대상이다.
+  분자에는 들지 않는다(SPEC §3.2.3). `sufficient` 로 판정된 라벨은 id 로 나열한다 — 판정하지
+  않고 공개한다(SPEC-nexus-abstention-gate-negative-arm §2.1).
+  - 실행 파일 버전 2 는 음성 실험군이 §2.1 규칙을 따른다. 실험군이 30건 미만이면 **무효**이고
+    탐지율을 내지 않는다. 흔한 말 때문에 문서를 많이 뺀 라벨(`common_string`)을 뺀 탐지율도 함께 낸다.
+  - 버전 1(gold 만 뺀 실험군)은 읽기는 하지만, 패킷에 답이 남은 라벨이 섞여 있다.
 - 판정 호출 지연 p50·p95 (모든 실험군).
 - 비율마다 95% Wilson 구간. 40건이면 라벨 하나가 2.5% 다.
 
@@ -32,7 +35,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ARTIFACT_VERSION = 1
+ARTIFACT_VERSION = 2
+KNOWN_VERSIONS = (1, 2)
 IDENTITY_KEYS = ("backend", "model_setting", "prompt_sha256", "parser_sha256")
 
 #: SPEC §3.3 단계 0 — 서명된 SPEC 이 정한 하한. 고른 값은 이보다 엄격할 수만 있다.
@@ -87,6 +91,10 @@ class RunScore:
     latency_p50_ms: int | None
     latency_p95_ms: int | None
     excluded: list[str]
+    #: 버전 2 의 음성 실험군 요약(`ko_eval_negative_arm.arm_report`). 버전 1 은 None.
+    negative_arm: dict | None = None
+    #: 흔한 말 라벨을 뺀 negative 집계(버전 2 만).
+    negative_without_common: ArmCount | None = None
 
     @property
     def over_abstention(self) -> float | None:
@@ -94,9 +102,19 @@ class RunScore:
         return a.insufficient / a.n if a.n else None
 
     @property
+    def negative_valid(self) -> bool:
+        return self.negative_arm is None or bool(self.negative_arm.get("valid"))
+
+    @property
     def detection(self) -> float | None:
+        """무효인 실험군(§2.1 최소 크기 미만)에서는 내지 않는다."""
         g = self.negative
-        return g.insufficient / g.n if g.n else None
+        return g.insufficient / g.n if g.n and self.negative_valid else None
+
+    @property
+    def detection_without_common(self) -> float | None:
+        g = self.negative_without_common
+        return g.insufficient / g.n if g and g.n and self.negative_valid else None
 
 
 class ScoreError(ValueError):
@@ -105,7 +123,7 @@ class ScoreError(ValueError):
 
 def load_artifact(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("artifact_version") != ARTIFACT_VERSION:
+    if data.get("artifact_version") not in KNOWN_VERSIONS:
         raise ScoreError(f"{path.name}: 모르는 실행 파일 버전 {data.get('artifact_version')!r}")
     return data
 
@@ -128,15 +146,26 @@ def check_comparable(artifacts: list[dict]) -> None:
             raise ScoreError(f"{a['run_id']}: 대상 라벨이 다르다 — 같은 모집단의 반복이 아니다")
         if a.get("labels_revision") != first.get("labels_revision"):
             raise ScoreError(f"{a['run_id']}: 라벨 revision 이 다르다")
+        if a.get("artifact_version") != first.get("artifact_version"):
+            raise ScoreError(f"{a['run_id']}: 실행 파일 버전이 다르다 — 음성 실험군 규칙이 다르다")
+        if ((a.get("negative_arm") or {}).get("included")
+                != (first.get("negative_arm") or {}).get("included")):
+            raise ScoreError(f"{a['run_id']}: 음성 실험군 라벨이 다르다 — 같은 모집단의 반복이 아니다")
 
 
 def score_run(artifact: dict) -> RunScore:
     arms = {"answerable": ArmCount(), "negative": ArmCount(), "control": ArmCount()}
+    neg_arm = artifact.get("negative_arm")
+    common = set((neg_arm or {}).get("common_string") or [])
+    without = ArmCount() if neg_arm is not None else None
     latencies: list[int] = []
     for r in artifact["rows"]:
         arms[r["arm"]].add(r)
+        if without is not None and r["arm"] == "negative" and r["qid"] not in common:
+            without.add(r)
         latencies.append(int(r["latency_ms"]))
-    return RunScore(
+    return RunScore(negative_arm=neg_arm, negative_without_common=without,
+
         run_id=artifact["run_id"], answerable=arms["answerable"], negative=arms["negative"],
         control=arms["control"], latency_p50_ms=percentile(latencies, 0.50),
         latency_p95_ms=percentile(latencies, 0.95),
@@ -208,6 +237,12 @@ def summary(scores: list[RunScore]) -> dict:
                         for k in ("n", "sufficient", "insufficient", "unparseable", "error")},
             "latency_p50_ms": s.latency_p50_ms, "latency_p95_ms": s.latency_p95_ms,
             "excluded": len(s.excluded),
+            "negative_arm": None if s.negative_arm is None else {
+                "valid": s.negative_valid,
+                "excluded": {k: len(v) for k, v in s.negative_arm["excluded"].items()},
+                "common_string": len(s.negative_arm.get("common_string") or []),
+                "detection_without_common_string": s.detection_without_common,
+            },
         } for s in scores],
     }
 
@@ -251,8 +286,19 @@ def main(argv: list[str] | None = None) -> int:
               f"   (unparseable {a.unparseable} · error {a.error})")
         print(f"  탐지      {g.insufficient}/{g.n} = {_pct(s.detection)} {_ci(g.insufficient, g.n)}"
               f"   (unparseable {g.unparseable} · error {g.error})")
+        if not s.negative_valid:
+            print(f"    음성 실험군이 {g.n}건으로 최소 {s.negative_arm['min_labels']}건 미만이다"
+                  " — 무효, 탐지율을 내지 않는다")
+        if s.negative_arm is not None:
+            w = s.negative_without_common
+            n_common = len(s.negative_arm.get("common_string") or [])
+            print(f"    흔한 말 라벨 {n_common}건을 뺀 탐지 {w.insufficient}/{w.n}"
+                  f" = {_pct(s.detection_without_common)}")
+            ex = {k: len(v) for k, v in s.negative_arm["excluded"].items() if v}
+            if ex:
+                print("    음성 실험군 제외: " + " · ".join(f"{k} {n}" for k, n in ex.items()))
         if g.sufficient_qids:
-            print(f"    gold 를 뺐는데 sufficient — 읽을 대상: {', '.join(g.sufficient_qids)}")
+            print(f"    답을 뺐는데 sufficient — 공개 대상(판정하지 않음): {', '.join(g.sufficient_qids)}")
         if s.control.n:
             c = s.control
             print(f"  대조      insufficient {c.insufficient}/{c.n}"
