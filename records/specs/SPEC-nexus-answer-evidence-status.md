@@ -3,7 +3,7 @@ id: SPEC-nexus-answer-evidence-status
 type: spec
 title: Make the answer's own "not in the evidence" machine-readable — a leading status
   line the code parses, measured offline before it reaches the answer path
-status: in_review
+status: approved
 linked_adrs:
 - ADR-0002
 - ADR-0004
@@ -13,6 +13,9 @@ tags:
 - llm
 - grounding
 - abstention
+approved_by: LivingLikeKrillin
+reviewed_at: '2026-11-29T05:51:24Z'
+content_hash: sha256:9af1f9632321e49fa20dcf251ea70eac1842bf91bba4725c7dc55abfdaadcae3
 ---
 
 ## 0. Gate declaration

@@ -13,8 +13,9 @@ issues:
     is explicitly deferred to the owner (§8 Q3), so it is not yet a consumer. The
     §0 claim that 'This SPEC names three consumers' therefore does not satisfy the
     successor condition.
-  status: open
-  disposition_reason: null
+  status: accepted
+  disposition_reason: Consumers are now the web chat label, the response fields and
+    the offline probe scorer; the search_log column is removed.
 - issue_id: I-002
   category: adr-contradiction
   severity: high
@@ -25,8 +26,9 @@ issues:
     The SPEC does not explain why a self-reported sufficiency column in `search_log`
     will not become the same unconsumed maintenance surface, with no review date and
     no reversal arm like the old §2.2h.'
-  status: open
-  disposition_reason: null
+  status: accepted
+  disposition_reason: No search_log column is added; a column needs its own successor
+    SPEC with a named reader.
 - issue_id: I-003
   category: adr-contradiction
   severity: medium
@@ -36,7 +38,7 @@ issues:
     at a Nexus-controlled surface (the web client, ADR-0010 hop 5). It conflicts with
     ADR-0002's 'system decides, LLM narrates'. Under that reading the LLM, not the
     system, decides whether the answer is presented as found.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-004
   category: risky-assumption
@@ -47,8 +49,9 @@ issues:
     a stored enum that must survive six named hops, each with a test. This SPEC defines
     no tier field, no tier values and no per-hop test for `evidence_status`, so 'recorded
     and shown as that, a lower tier' is a label with no mechanism behind it.
-  status: open
-  disposition_reason: null
+  status: accepted
+  disposition_reason: 'The ADR-0010 precedent is dropped. The remark that ADR-0010
+    is Draft is false (front matter: status accepted) and was not acted on.'
 - issue_id: I-005
   category: missing-invariant
   severity: medium
@@ -56,7 +59,7 @@ issues:
     without the model's name'. The new `search_log.evidence_status` column is not
     required to be stored with the model identity and `prompt_version` that produced
     it. Once the prompt or backend changes, older values cannot be told apart or audited.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-006
   category: adr-contradiction
@@ -66,7 +69,7 @@ issues:
     `abstained` is true. That puts a code fact into the field defined as the LLM's
     report, the same mixing in the other direction. A reader of `evidence_status`
     cannot tell an LLM statement from a code short-circuit.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-007
   category: untestable-requirement
@@ -76,7 +79,7 @@ issues:
     runs. Its latency cost and its parse parity with the non-streaming path therefore
     can never be measured under this SPEC, yet Unit 2 ships it. The 'fixed character
     budget' is also never given a value or chosen by any criterion.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-008
   category: undefined
@@ -86,7 +89,7 @@ issues:
     or Korean text are tolerated. On `unparseable` the text is returned unchanged,
     so a near-miss status line reaches the reader verbatim. Nothing requires the streaming
     and JSON parsers to give identical results on the same output.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-009
   category: missing-invariant
@@ -96,7 +99,7 @@ issues:
     answers). The LLM could therefore label most full-packet answers `partial` and
     still pass every criterion, which makes the field uninformative. On the negative
     arm, `partial` counts as success even though the answer was removed entirely.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-010
   category: undefined
@@ -106,7 +109,7 @@ issues:
     owner decision. §3.2 says 'A failure ends the attempt' but also allows 'one revision
     of the prompt wording'. It is unclear whether the revision resets the six runs,
     and whether it changes which pre-registered criteria apply.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-011
   category: risky-assumption
@@ -115,7 +118,7 @@ issues:
     any run'. But owner acceptance (§8 Q2) is not a step in §3.3, which goes from
     committing the criteria straight to running. Criteria could be committed and the
     runs made before the owner accepts them, which weakens the pre-registration.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-012
   category: unverifiable-claim
@@ -125,7 +128,7 @@ issues:
     answering LLM answers'. Requiring a self-classification first can change what
     the model generates. The claim is only bounded by the 'within 1' delivery criterion,
     which allows a regression from 39 to 37 or 38.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-013
   category: undefined
@@ -135,7 +138,7 @@ issues:
     or something else. Nor is it stated which prompt, placement or run the baseline
     comes from. Given the run-to-run variance, ''within 1 of the current prompt''s
     count'' is ambiguous.'
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-014
   category: undefined
@@ -144,7 +147,7 @@ issues:
     not fixed. With 33 rows, '95% of rows' means at least 32, which allows only one
     miss, but this is not stated. If the label count drifts between runs, the threshold
     changes after registration.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-015
   category: missing-invariant
@@ -153,7 +156,7 @@ issues:
     rows (NULL?), for search-only rows with no answer, or for rows written by `cli.py`
     and `a2a/server.py`. ADR-0012 shows the cost of exactly this ambiguity: 012''s
     ''NULL means older'' invariant broke during the apply window.'
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-016
   category: scope-creep
@@ -161,7 +164,7 @@ issues:
   description: It is not stated whether the A2A answer path emits `evidence_status`.
     ADR-0004 and ADR-0010 §4 forbid extending the A2A payload without a pulling consumer,
     so the SPEC should exclude A2A explicitly.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-017
   category: undefined
@@ -170,7 +173,7 @@ issues:
     but the SPEC does not say what counts as an asked part in a single-fact question.
     §8 Q4 leaves two versus three values open, yet the §3.2 criteria and the parser
     depend on the three-value set being fixed before the runs.'
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-018
   category: risky-assumption
@@ -179,7 +182,7 @@ issues:
     with existing answer-quality harness baselines (Pack B, the 2026-11-29 probes).
     The SPEC does not say whether those baselines are re-run or whether the change
     is recorded as a boundary.
-  status: open
+  status: accepted
   disposition_reason: null
 - issue_id: I-019
   category: risky-assumption
@@ -187,9 +190,9 @@ issues:
   description: '§0 treats ADR-0012''s successor condition as binding, but ADR-0012
     is still Proposed (status: Proposed). The gate declaration rests on an unapproved
     record and does not say what happens if ADR-0012''s wording changes on approval.'
-  status: open
-  disposition_reason: null
-approved_by: null
-approved_at: null
+  status: rejected
+  disposition_reason: 'ADR-0012 front matter is status: accepted, not Proposed.'
+approved_by: LivingLikeKrillin
+approved_at: '2026-11-29T05:51:24Z'
 ---
 
