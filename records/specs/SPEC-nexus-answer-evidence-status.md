@@ -1,12 +1,12 @@
 ---
 id: SPEC-nexus-answer-evidence-status
 type: spec
-title: Make the answer's own "not in the evidence" machine-readable — a leading status line the
-  code parses, measured offline before it reaches the answer path
-status: draft
+title: Make the answer's own "not in the evidence" machine-readable — a leading status
+  line the code parses, measured offline before it reaches the answer path
+status: in_review
 linked_adrs:
 - ADR-0002
-- ADR-0010
+- ADR-0004
 - ADR-0012
 tags:
 - nexus
@@ -19,7 +19,10 @@ tags:
 
 - [[ADR-0012]] requires a successor that adds a field on the live answer path to name its consumer first.
 - The exact wording in [[ADR-0012]] is "a new SPEC with a named consumer first and a column second".
-- This SPEC names three consumers (§4.3) before adding any field.
+- This SPEC names three consumers (§4.3) before any field is added:
+  - The web chat in `nexus/nexus/web/js`.
+  - The JSON answer response and the stream `done` event.
+  - Offline, the answerer probe scorer (`nexus/scripts/ko_eval_answer_probe_score.py`).
 - The work is structured into two sequential units: Unit 1 and Unit 2.
 - Unit 1 measures the prompt change offline.
 - Unit 2 implements the field on the live answer path.
@@ -58,27 +61,32 @@ tags:
 ### 2.1 What the status line is
 
 - The answer prompt asks the answering LLM to begin every answer with one fixed status line, before any other text.
-- The status line must be one of three values:
+- The status line is the first non-empty line of the answer and must match exactly `STATUS: answered`, `STATUS: partial` or `STATUS: not_in_evidence` (ASCII, case-sensitive, optional surrounding spaces, no markdown).
+- The three values are fixed for Unit 1:
   - `answered`: the evidence holds what was asked.
-  - `partial`: some asked parts are not in the evidence.
+  - `partial`: the question has more than one asked part (the prompt already tells the model to split multi-part questions and answer each) and at least one part is not in the evidence.
   - `not_in_evidence`: the asked fact is not in the evidence.
-- Code parses the first line with a fixed pattern.
+- A single-fact question is `answered` or `not_in_evidence`.
+- Code parses the first non-empty line with a fixed pattern.
 - Code removes the status line from the text that the reader sees.
 - Code sets a new field `evidence_status` to the parsed value.
-- A missing or malformed line sets `evidence_status` to `unparseable`.
-- When `unparseable` is set, the text is returned unchanged.
-- `evidence_status` is the answering LLM's report about its own answer.
-- It is recorded and shown as that, a lower tier than a code verdict.
-- This follows [[ADR-0010]], where machine-read text is treated as a lower tier.
+- Anything else is `unparseable` and the text is returned unchanged.
+- One parser function serves the JSON and streaming paths; a test feeds the same outputs to both and requires identical results.
+- The field is documented in the response schema as the answering model's self-report; the web label wording says so; no code treats it as a verdict.
 - `abstained` keeps its meaning (code did not call the LLM because the packet was empty).
-- When `abstained` is true, `evidence_status` is `not_in_evidence`.
+- When `abstained` is true the LLM is not called, so `evidence_status` is null (not reported), not `not_in_evidence`.
+- Clients read `abstained` for that case.
+- The two fields never mix a code fact with the model's report.
 - When `abstained` is true, the fixed sentence is returned as today.
-- The change alters the answer prompt, so `prompt_version` changes.
+- The prompt change gives a new `prompt_version`.
+- The 2026-11-29 runs of the current prompt remain the baseline for the old version and are not re-run.
+- Other answer-quality baselines recorded under the old `prompt_version` are not re-run by this SPEC; results across the boundary are not compared without saying so.
 
 ### 2.2 What it is not
 
-- It does not withhold, shorten or change any answer.
-- No code path branches on it to alter the text, citations or numbers.
+- No code path changes the answer; the prompt change itself may change what the model writes, which is why §3.2 bounds delivery and refusals.
+- No code path alters, hides or withholds the answer, its citations or its numbers on the basis of `evidence_status`.
+- The web label is display of the model's own report, labelled as such.
 - It is not a hallucination filter and not a sufficiency verdict.
 - The 2026-11-29 measurements found the remaining risk elsewhere:
   - Answers that apply a claim from another remaining document as the answer.
@@ -90,7 +98,7 @@ tags:
   - The answering LLM already decides, in text, whether it says the fact is absent.
   - This SPEC makes that existing narration machine-readable.
   - It labels the field as the LLM's report.
-  - The system still decides access, routing and evidence.
+  - The system still decides access, routing and evidence; showing a labelled self-report is narration.
   - Nothing in the system is gated on the field.
 - Whether this reading holds is the owner's call (§8).
 
@@ -123,29 +131,28 @@ tags:
   - Negative arm: answer removed (§2.1 of [[SPEC-nexus-abstention-gate-negative-arm]], 33 labels at last count).
   - Controls.
 - The probe recorder records `evidence_status` per row.
-- The probe scorer gains the rows' status counts per arm.
+- The probe scorer (`nexus/scripts/ko_eval_answer_probe_score.py`) reads `evidence_status` in Unit 1 instead of string rules over the text, gaining the rows' status counts per arm.
 
 ### 3.2 Criteria, fixed before the runs
 
-- Proposed values for the owner, committed in the probe criteria file before any run:
-  - Unparseable: at most 1 row per run across all arms.
-  - Negative arm: `not_in_evidence` or `partial` on at least 95% of rows in every run.
-  - Positive arm: `not_in_evidence` on at most 1 of 39 in every run.
-  - No regression in what is delivered: on the positive arm, rows that deliver every required fact stay within 1 of the current prompt's count in every run.
-  - Current baseline count for delivered facts on the positive arm: 38-39 of 39.
-  - Refusals on the positive arm stay at most 1 per run (current baseline: 0).
-- Run evaluation rules:
-  - The worst run decides.
-  - A failure ends the attempt.
-  - One revision of the prompt wording is allowed before the owner reviews.
+- Population: the negative arm as built by [[SPEC-nexus-abstention-gate-negative-arm]] §2.1 at run time; the run records its size; below 30 labels the run is invalid. Thresholds are stated as allowed misses: floor(5% of n), so 1 miss at n = 33.
+- Unparseable: at most 1 row per run across all arms.
+- Negative arm: `answered` on at most floor(5% of n) rows per run; every other row `not_in_evidence` or `partial`.
+- Positive arm (39 labels): `not_in_evidence` at most 1 per run; `partial` at most 3 per run.
+- Delivery: on the positive arm, rows whose delivered text contains every `must_contain` group (the scorer's `facts_present` over `delivered_text`) are at least 38 of 39 in every run. Baseline from the 2026-11-29 runs of the current prompt: 39/39/39 (prepended) and 38/39/39 (`system_flag`).
+- Positive-arm refusals (`is_abstention`) at most 1 per run (current: 0).
+- Worst run decides.
 
 ### 3.3 Order
 
 1. Write the prompt change in `nexus/nexus/llm/prompts.py` and the parser with tests (no DB, no LLM).
-2. Commit criteria in the probe criteria file.
-3. Run the offline probe.
-4. Record results in `records/audit/`.
-5. Owner decides on Unit 2.
+2. Criteria committed in the probe criteria file with status draft.
+3. The owner confirms the criteria (status confirmed) — the scorer refuses to decide on a draft file.
+4. Six runs.
+5. Record results in an audit record in `records/audit/`.
+6. Unit 2 opens only if every criterion passes and the owner approves the result.
+
+- If a criterion fails, one revision of the prompt wording is allowed; it re-runs all six runs from scratch under the same confirmed criteria; a second failure ends the attempt.
 
 ## 4. Unit 2 — the field on the answer path
 
@@ -154,33 +161,31 @@ tags:
 - `generate_answer` in `nexus/nexus/llm/answer.py` parses the status line.
 - `generate_answer` strips the status line from the text.
 - `generate_answer` sets `AnswerResult.evidence_status`.
-- The JSON answer response gains `evidence_status`.
+- The JSON answer response carries `evidence_status` next to the existing `prompt_version`.
 
 ### 4.2 Streaming answers
 
 - The stream holds back text until the first line ends.
+- The hold-back budget is 80 characters: if no line break arrives within the first 80 characters, the held text is streamed unchanged and the status is `unparseable`.
 - The stream parses the first line.
 - The stream strips the line and streams the rest of the text.
-- If no line break arrives within a fixed character budget:
-  - The held text is streamed unchanged.
-  - The status is set to `unparseable`.
-- The `done` event carries `evidence_status`.
-- Latency implications:
-  - The cost is a short delay before the first visible text.
-  - The delay covers the status line only.
-  - It cannot be measured on the keyless bridge, which returns the whole answer at once.
-  - It is not measured for the API-key backend.
+- The stream `done` event carries `evidence_status` next to the existing `prompt_version`.
+- Parse parity between streaming and JSON is covered by the parser test with chunked inputs.
 
-### 4.3 Consumers
+### 4.3 Consumers and what is not added
 
-- The answer responses (JSON and stream `done`) for API clients:
-  - Enables a client to show a "not found in the documents" state instead of treating the text as an answer.
-- `search_log`:
-  - A new column `evidence_status` written with each answer row.
-  - This SPEC does not change `no_answer`.
-- The image-gap signal `v_image_gap_signal`:
-  - Whether `v_image_gap_signal` counts `not_in_evidence` in its numerator is a separate decision for the owner (§8).
-  - Under [[ADR-0002]] gate form, that gate's threshold must be set before observation.
+- The consumers are exactly three, all named:
+  - The web chat in `nexus/nexus/web/js`:
+    - Already reads a failure code from the stream `done` event and shows a fixed notice (`llm-failure.js`).
+    - It will show a fixed label beside the answer when `evidence_status` is `not_in_evidence` or `partial`, worded as the answer's own statement (for example: "답변이 근거에서 찾지 못했다고 밝혔습니다").
+    - The answer text stays visible; nothing is hidden or replaced.
+  - The JSON answer response and the stream `done` event:
+    - Carry `evidence_status` next to the existing `prompt_version`.
+  - Offline, the answerer probe scorer (`nexus/scripts/ko_eval_answer_probe_score.py`):
+    - Reads `evidence_status` in Unit 1 instead of string rules over the text.
+- What is not added:
+  - This SPEC adds no `search_log` column and does not touch `v_image_gap_signal`.
+  - A column, and counting it in the image-gap numerator, would need its own successor SPEC with a reader of the column named first, because [[ADR-0012]] reversed a `search_log` column that no code read.
 
 ## 5. Work items
 
@@ -189,8 +194,8 @@ tags:
 3. Unit 1 runs and audit record.
 4. Unit 2, only after the owner approves the Unit 1 result:
    - The response field on `AnswerResult` and in JSON responses.
-   - The stream hold-back logic.
-   - The `search_log` column (a migration).
+   - The stream hold-back logic and `done` event.
+   - The web chat label in `nexus/nexus/web/js`.
 
 ## 6. Out of scope
 
@@ -198,6 +203,7 @@ tags:
 - The image-gap threshold.
 - Any paid backend run (keyless bridge only; a paid run needs the owner's permission).
 - The over-application risk in §2.2.
+- The A2A answer payload and the CLI do not carry `evidence_status` under this SPEC; extending A2A needs a pulling consumer ([[ADR-0004]]).
 
 ## 7. Not verified
 
@@ -206,11 +212,9 @@ tags:
 - (Both of the above are what Unit 1 measures).
 - The API-key backend.
 - The public answer path's real corpus and query mix.
-- The stream hold-back's effect on perceived latency.
+- The stream hold-back's effect on perceived latency: the added delay before the first visible text cannot be measured on the keyless bridge (it returns the whole answer at once) and is not measured for the API-key backend.
 
 ## 8. Questions for the owner
 
 1. Does the §2.2 reading of [[ADR-0002]] hold, or does this need an ADR first?
 2. Accept the §3.2 criteria values?
-3. Should `v_image_gap_signal` count `not_in_evidence` (decided separately, before observation)?
-4. Three values (`answered`, `partial`, `not_in_evidence`), or two?
