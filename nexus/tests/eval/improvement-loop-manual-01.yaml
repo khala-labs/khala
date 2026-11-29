@@ -1,0 +1,53 @@
+# 개선 폐루프 수동 한 바퀴 #1 — 실행 전에 고정한다 (2026-11-29).
+#
+# 목적: 실패 하나가 라벨 → 수정 → 버전 비교까지 한 바퀴 도는지 보인다. ROADMAP 「다음 실험」 1번의
+# SPEC(`SPEC-nexus-improvement-loop`, 승인 전)을 승인하기 전에 손으로 한 번 돌린다. 실제 트래픽이
+# 없으므로 평가 라벨의 반복 실패를 재료로 쓴다.
+#
+# ⚠ 이 한 바퀴가 증명하려는 것은 루프의 형태다. 라벨 하나에 맞춘 수정이므로 결과를 일반화하지 않는다.
+version: 1
+
+failure:
+  label: pb-comp-06
+  pack: Pack B (packb-labels.yaml revision 9)
+  # 다른 문서의 관행을 질문의 답으로 적용했다. 세 측정에서 매번 그랬다.
+  evidence:
+    - records/audit/2026-11-29-answerer-probe.md                 # 독립 판독 asserted 3/3
+    - records/audit/2026-11-29-answerer-probe-placement.md       # 두 배치 모두 asserted 3/3
+    - records/audit/2026-11-29-answer-evidence-status-unit1-second.md  # 상태 줄 answered 6/6 (두 시도 12/12)
+
+change:
+  file: nexus/nexus/llm/prompts.py
+  rule: SYSTEM_PROMPT 규칙 6 끝에 한 문장 — 물은 것에 직접 답하는 근거가 없고 다른 문서·다른 맥락의 내용만 있으면
+    그 내용을 질문의 답으로 정리하지 말고, 먼저 근거에 없다고 말한 뒤 관련 내용은 문서와 맥락을 밝혀 참고로만 적는다.
+  prompt_version_before: b0708a87e5f8
+  prompt_version_after: 7e83f5d63d59
+
+runs:
+  recorder: nexus/scripts/ko_eval_answer_probe_run.py --controls
+  backend: keyless bridge, 모델 설정 claude-sonnet-5
+  placement: prepended_to_user_turn   # 답변 경로의 기본 배치
+  count: 3
+  baseline_runs:   # 같은 배치·같은 라벨·바꾸기 전 프롬프트
+    - packb-answer-probe-run-20261129T011528Z-1c86f6.json
+    - packb-answer-probe-run-20261129T011634Z-295bbc.json
+    - packb-answer-probe-run-20261129T011634Z-501b43.json
+
+reading:
+  # 새 3회와 기준 3회의 음성 실험군 행(각 33건, 합 198건)을 섞고 회차·버전·라벨 id 를 가려, 앞선 판독을
+  # 보지 않은 판독자 한 명이 asserted / disclosed 로 읽는다. 범주 정의는 앞선 두 판독과 같다.
+  rows: negative arm, new + baseline, mixed and blinded
+
+criteria:   # 모두 넘어야 이 한 바퀴를 "고쳐졌다" 로 적는다
+  # 목표 라벨: 새 3회 중 asserted 가 이 횟수 이하. 기준선은 앞선 판독 모두에서 3/3 이었다.
+  target_asserted_max_runs: 1
+  # 회귀: 목표 라벨을 뺀 음성 asserted 의 회차 최댓값이, 같은 판독자가 읽은 기준 3회의 최댓값 + 이 값 이하.
+  other_asserted_max_increase: 1
+  # 양성 실험군(채점기 positive): 회차마다 요구 사실 전부 배달 하한과 거절 상한.
+  positive_all_facts_min: 38
+  positive_refusals_max: 1
+  # 위를 못 넘으면 이 한 바퀴의 결과는 "고쳐지지 않았다" 이고, 그것도 루프의 결과로 적는다.
+
+decision_after:
+  # 결과가 어떻든 프롬프트 변경을 master 에 넣을지는 소유자가 정한다. 이 파일은 그 결정을 하지 않는다.
+  merge_prompt_change: owner
