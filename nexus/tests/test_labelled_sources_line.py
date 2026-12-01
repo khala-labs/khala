@@ -259,3 +259,33 @@ async def test_a_deletion_that_changes_an_unverified_title_is_rejected():
     body = split_sources(text)[0]
     r = await _shorten(text, visible_chars(body) - 1, _keep_all_but(body, "Remove this line"), "A")
     assert r.outcome == "rejected_citation" and r.text == text
+
+
+@pytest.mark.asyncio
+async def test_a_middle_labelled_line_that_becomes_the_tail_is_counted_as_the_block():
+    filler = "설명" * 60
+    text = f"결론입니다.\n\n출처: [A]\n\n지울 문장 {filler}."
+    assert split_sources(text)[1] == "", "중간에 있을 때는 본문이다"
+    body = split_sources(text)[0]
+    r = await _shorten(text, visible_chars(body) - 10, _keep_all_but(body, "지울 문장"), "A")
+    assert r.outcome == "shortened"
+    assert r.text.rstrip().endswith("출처: [A]")
+    fmt = F.format_report(r.text, P.AnswerProfile("t", visible_chars(body) - 10), shortened=True,
+                          outcome=r.outcome)
+    assert fmt["sources_line"] is True and fmt["visible_chars"] == visible_chars("결론입니다.")
+    assert [(c.title, c.verified) for c in validate_citations(r.text, _packet("A")).citations] == [("A", True)]
+
+
+@pytest.mark.asyncio
+async def test_a_span_cut_by_the_splitter_never_changes_the_report():
+    text = "결론입니다 " + "설명" * 40 + ".\n\n앞 [출처: A `[`] X. Y] 뒤 " + "설명" * 40 + "."
+    body = split_sources(text)[0]
+    units = P.split_units(body)
+    for drop in range(len(units)):
+        keep = [i + 1 for i in range(len(units)) if i != drop]
+        reply = '{"keep": [' + ", ".join(map(str, keep)) + "]}"
+        r = await _shorten(text, visible_chars(body) - 1, reply, "A")
+        if r.outcome == "shortened":
+            assert F._full_report_kept(text, r.text, _packet("A"))
+        else:
+            assert r.text == text

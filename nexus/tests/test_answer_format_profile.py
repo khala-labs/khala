@@ -627,6 +627,43 @@ def test_the_streaming_surface_sends_the_profile_to_the_model(client):
         "스트림과 비스트림은 같은 함수로 format 을 만든다")
 
 
+def test_a_labelled_tail_line_reads_the_same_on_both_surfaces(client, monkeypatch):
+    """SPEC-nexus-citation-shape-tolerance I7 — 라벨 줄을 가르는 청크로 흘려도 done 은 비스트림과 같다."""
+    import json
+    from nexus import api
+    c, _ = client
+    answer = "결론입니다.\n\n출처: [A] [없는 문서]"
+
+    class _Chunked:
+        configured = True
+        model = "fake"
+
+        async def generate_full(self, system, user, *a, **k):
+            return _Res(answer)
+
+        async def stream(self, system, user, usage_out=None):
+            cut = answer.index("[A]") + 2           # `출처: [A` | `] [없는 문서]`
+            yield answer[:cut]
+            yield answer[cut:]
+
+    monkeypatch.setattr(api, "LLMService", lambda *a, **k: _Chunked())
+    body = {"query": "q", "route": "keyword_only", "answer_profile": "brief"}
+    data = c.post("/search/answer", json=body, headers=_AUTH).json()["data"]
+    done, event = None, None
+    with c.stream("POST", "/search/answer/stream", json=body, headers=_AUTH) as r:
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                event = line[7:]
+            elif line.startswith("data: ") and event == "done":
+                done = json.loads(line[6:])
+    key = lambda cs: [(x["title"], x["section"], x["verified"]) for x in cs]  # noqa: E731
+    assert key(data["citations"]) == key(done["citations"]) == [("A", "", True), ("없는 문서", "", False)]
+    assert data["unverified_citations"] == done["unverified_citations"] == 1
+    assert data["format"] == done["format"]
+    assert done["format"]["sources_line"] is True
+    assert done["format"]["visible_chars"] == visible_chars("결론입니다.")
+
+
 def test_without_a_profile_the_response_keys_are_unchanged(client):
     c, seen = client
     data = c.post("/search/answer", json={"query": "q", "route": "keyword_only"},
