@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import re
 import sys
 from pathlib import Path
 
@@ -463,6 +464,18 @@ def test_profile_text_version_tracks_the_text_and_the_cap():
     a = P.AnswerProfile("x", 1800).text_version
     b = P.AnswerProfile("x", 1801).text_version
     assert a != b
+
+
+def test_sources_rule_names_square_brackets_and_shows_no_round_bracket_form():
+    """§6 측정 2026-12-01: "괄호" 와 `(근거 3)` 예시 아래에서 `(출처: …)` 가 나왔다."""
+    rule = P.RULE2_SOURCES_AT_END
+    assert "대괄호" in rule
+    assert "괄호 안은" not in rule.replace("대괄호 안은", "")
+    assert "(근거" not in rule and "(출처" not in rule
+    # 규칙이 보여 주는 예시는 출처 줄 판정이 블록으로 읽는 모양이어야 한다.
+    example = re.search(r"예: `([^`]+)`", rule).group(1)
+    body, sources = split_sources("결론입니다.\n\n" + example)
+    assert body.strip() == "결론입니다." and F.has_sources_line(sources)
 
 
 # ── I12 — 기록 ────────────────────────────────────────────────────────────────────────────
