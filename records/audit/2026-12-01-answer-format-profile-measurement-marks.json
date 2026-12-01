@@ -1,0 +1,246 @@
+{
+ "seed": 20261201,
+ "shape": {
+  "shape-01": {
+   "run": 1,
+   "qid": "q033",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:28:57+00:00"
+  },
+  "shape-02": {
+   "run": 3,
+   "qid": "q008",
+   "conclusion_first": true,
+   "no_preamble": false,
+   "note": "",
+   "at": "2026-12-01T15:30:01+00:00"
+  },
+  "shape-03": {
+   "run": 1,
+   "qid": "q037",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:30:12+00:00"
+  },
+  "shape-04": {
+   "run": 2,
+   "qid": "q040",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:30:21+00:00"
+  },
+  "shape-05": {
+   "run": 2,
+   "qid": "q019",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:30:26+00:00"
+  },
+  "shape-06": {
+   "run": 2,
+   "qid": "q005",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:30:34+00:00"
+  },
+  "shape-07": {
+   "run": 0,
+   "qid": "q035",
+   "conclusion_first": false,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:14+00:00"
+  },
+  "shape-08": {
+   "run": 1,
+   "qid": "q004",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:19+00:00"
+  },
+  "shape-09": {
+   "run": 2,
+   "qid": "q038",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:22+00:00"
+  },
+  "shape-10": {
+   "run": 1,
+   "qid": "q032",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:27+00:00"
+  },
+  "shape-11": {
+   "run": 4,
+   "qid": "q006",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:35+00:00"
+  },
+  "shape-12": {
+   "run": 0,
+   "qid": "q020",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:47+00:00"
+  },
+  "shape-13": {
+   "run": 5,
+   "qid": "q033",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:31:59+00:00"
+  },
+  "shape-14": {
+   "run": 2,
+   "qid": "q010",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:32:07+00:00"
+  },
+  "shape-15": {
+   "run": 7,
+   "qid": "q040",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:32:41+00:00"
+  },
+  "shape-16": {
+   "run": 8,
+   "qid": "q019",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:32:44+00:00"
+  },
+  "shape-17": {
+   "run": 1,
+   "qid": "q010",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:32:49+00:00"
+  },
+  "shape-18": {
+   "run": 3,
+   "qid": "q036",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:32:57+00:00"
+  },
+  "shape-19": {
+   "run": 6,
+   "qid": "q036",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:23+00:00"
+  },
+  "shape-20": {
+   "run": 7,
+   "qid": "q031",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:30+00:00"
+  },
+  "shape-21": {
+   "run": 7,
+   "qid": "q006",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:38+00:00"
+  },
+  "shape-22": {
+   "run": 8,
+   "qid": "q012",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:46+00:00"
+  },
+  "shape-23": {
+   "run": 4,
+   "qid": "q009",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:53+00:00"
+  },
+  "shape-24": {
+   "run": 7,
+   "qid": "q027",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:33:57+00:00"
+  },
+  "shape-25": {
+   "run": 7,
+   "qid": "q004",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:01+00:00"
+  },
+  "shape-26": {
+   "run": 9,
+   "qid": "q009",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:05+00:00"
+  },
+  "shape-27": {
+   "run": 3,
+   "qid": "q010",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:10+00:00"
+  },
+  "shape-28": {
+   "run": 5,
+   "qid": "q003",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:23+00:00"
+  },
+  "shape-29": {
+   "run": 5,
+   "qid": "q040",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:34+00:00"
+  },
+  "shape-30": {
+   "run": 7,
+   "qid": "q034",
+   "conclusion_first": true,
+   "no_preamble": true,
+   "note": "",
+   "at": "2026-12-01T15:34:38+00:00"
+  }
+ },
+ "meaning": {}
+}
