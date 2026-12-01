@@ -22,6 +22,7 @@ SPEC-nexus-abstention-gate-negative-arm
 SPEC-nexus-access-jwt-auth
 SPEC-nexus-answer-evidence-status
 SPEC-nexus-answer-feedback
+SPEC-nexus-answer-format-profile
 SPEC-nexus-answer-number-verification
 SPEC-nexus-answer-quality-ruler
 SPEC-nexus-answer-staleness-warning
