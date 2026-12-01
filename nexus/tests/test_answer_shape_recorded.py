@@ -114,7 +114,7 @@ async def test_a_real_answer_records_its_shape():
     spans = SpanSet(max_candidates=100)
     await generate_answer("질의", _Packet([_Snip()]),
                           _FakeLLM("한 문장이다. 두 문장이다. 세 문장이다."),
-                          spans=spans)                      # type: ignore[arg-type]
+                          spans=spans, profile=None)                      # type: ignore[arg-type]
     d = _answer_span(spans).detail
     assert d["n_sentences"] == 3
     assert d["n_chars"] > 0
@@ -125,7 +125,7 @@ async def test_a_real_answer_records_its_shape():
 async def test_abstention_leaves_the_keys_but_measures_nothing():
     """⛔ 기권 안내문은 **고정 문자열**이다. 그 문장 수를 세면 측정이 아니라 상수를 센 것이다."""
     spans = SpanSet(max_candidates=100)
-    await generate_answer("질의", _Packet([]), llm_svc=None, spans=spans)
+    await generate_answer("질의", _Packet([]), llm_svc=None, spans=spans, profile=None)
     d = _answer_span(spans).detail
     assert d["abstained"] is True
     assert all(d[k] is None for k in SHAPE_KEYS), d
@@ -136,7 +136,7 @@ async def test_a_failed_generation_measures_nothing_either():
     """생성 실패 시 답변 자리에는 안내문 + 답변 근거 원문이 들어간다 — 그 모양은 답변의 모양이 아니다."""
     spans = SpanSet(max_candidates=100)
     await generate_answer("질의", _Packet([_Snip()]), _BrokenLLM(),  # type: ignore[arg-type]
-                          spans=spans)
+                          spans=spans, profile=None)
     d = _answer_span(spans).detail
     assert d["llm_failed"] is True
     assert all(d[k] is None for k in SHAPE_KEYS), d
@@ -146,7 +146,7 @@ async def test_a_failed_generation_measures_nothing_either():
 async def test_capture_off_still_records_nothing_at_all():
     """대조군 — `spans=None` 이면 이 변경이 오늘 경로를 한 바이트도 안 건드린다."""
     res = await generate_answer("질의", _Packet([_Snip()]),
-                                _FakeLLM("문장."), spans=None)  # type: ignore[arg-type]
+                                _FakeLLM("문장."), spans=None, profile=None)  # type: ignore[arg-type]
     assert res.answer == "문장."
 
 

@@ -10,6 +10,9 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+
+from nexus.search.citation_syntax import CITATION_OPEN, bracket_spans
 
 #: 문장 끝. 한국어는 마침표를 자주 생략하므로 개행도 경계로 친다.
 _SENTENCE_END = re.compile(r"[.!?。]+\s|\n+")
@@ -124,3 +127,100 @@ def shape_if_measured(answer: str | None, *, measured: bool) -> dict:
     조건 자체는 API 표면마다 다르므로 호출부에 남고, **하위 범주는 여기 하나**다.
     """
     return shape(answer) if measured else shape_unmeasured()
+
+
+# ── 보이는 글자 수와 출처 블록 (SPEC-nexus-answer-format-profile §3.4) ─────────────────────────
+
+_FENCE = re.compile(r"^[ \t]*(```|~~~)")
+_HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]+")
+_LIST_HEAD = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+_QUOTE_HEAD = re.compile(r"^[ \t]*>[ \t]?")
+_INLINE_CODE = re.compile(r"(`+)(.+?)\1")
+#: 출처 줄 앞의 라벨 — `출처:`, `**출처:**`, `**출처**:`. 마크업을 벗긴 뒤 본다.
+_SOURCES_LABEL = re.compile(r"^(?:출처|참고|Sources?)\s*:\s*")
+
+
+def _strip_markup_outside_code(segment: str) -> str:
+    """인라인 코드 **밖**의 마크다운 기호만 벗긴다. 강조(`**` `__`)와 표의 파이프."""
+    return segment.replace("**", "").replace("__", "").replace("|", " ")
+
+
+def visible_chars(text: str | None) -> int:
+    """화면에 보이는 글자 수. **렌더러 없이** 문자열 규칙으로 센다.
+
+    - 제목 표시(`#`), 목록 머리, 인용 머리(`>`), 강조(`**` `__`), 표의 파이프와 구분선, 코드 울타리 줄을
+      벗긴다. 코드 블록 안과 인라인 코드 안의 `#` `|` 는 **글자**다 — 벗기지 않는다.
+    - 본문에 남은 `[출처: …]` 는 보이는 글이므로 센다. 출처 **블록**은 부르는 쪽이 먼저 떼어 낸다
+      (`split_sources`).
+    - NFC 로 맞춘 뒤 코드 포인트로 세고, 공백 덩어리는 한 칸으로 센다.
+
+    ⚠ `n_chars`(`shape`) 와 다르다 — 그것은 마크다운 원문 길이이고, 이것은 사람이 보는 길이다.
+    """
+    out_lines: list[str] = []
+    in_fence = False
+    for line in (text or "").splitlines():
+        if _FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            out_lines.append(line)
+            continue
+        if _TABLE_SEP.match(line):
+            continue
+        line = _HEADING.sub("", line)
+        line = _QUOTE_HEAD.sub("", line)
+        line = _LIST_HEAD.sub("", line)
+        parts, last = [], 0
+        for m in _INLINE_CODE.finditer(line):
+            parts.append(_strip_markup_outside_code(line[last:m.start()]))
+            parts.append(m.group(2))
+            last = m.end()
+        parts.append(_strip_markup_outside_code(line[last:]))
+        out_lines.append("".join(parts))
+    flat = unicodedata.normalize("NFC", "\n".join(out_lines))
+    return len(re.sub(r"\s+", " ", flat).strip())
+
+
+def _only_citations(line: str) -> bool:
+    """마크업과 라벨을 벗긴 줄이 **접두 인용만으로** 이루어졌는가. 사이의 공백·쉼표·가운뎃점은 허용."""
+    body = _LIST_HEAD.sub("", line.strip())
+    body = body.replace("**", "").replace("__", "").strip()
+    body = _SOURCES_LABEL.sub("", body).strip()
+    if not body:
+        return False
+    spans = bracket_spans(body)
+    if not spans:
+        return False
+    rest, last = [], 0
+    for a, b in spans:
+        if not body[a:b].startswith(CITATION_OPEN):
+            return False
+        rest.append(body[last:a])
+        last = b
+    rest.append(body[last:])
+    return re.fullmatch(r"[\s,·;]*", "".join(rest)) is not None
+
+
+def split_sources(text: str | None) -> tuple[str, str]:
+    """(본문, 출처 블록). 끝에서 거슬러 오르며 **접두 인용만으로 된 연속 줄**을 출처 블록으로 뗀다.
+
+    `출처: [출처: A] [출처: B]` · `[출처: A] [출처: B]` · `**출처:** …` · `- 출처: …` · 한 줄에 하나씩 —
+    다섯 모양을 다 잡는다. 블록이 없으면 출처는 빈 문자열이다. `본문 + 출처 == text` 가 늘 성립한다.
+    """
+    text = text or ""
+    lines = text.splitlines(keepends=True)
+    i = len(lines)
+    while i > 0 and not lines[i - 1].strip():
+        i -= 1
+    end = i
+    while i > 0 and _only_citations(lines[i - 1]):
+        i -= 1
+    if i == end:
+        return text, ""
+    cut = sum(len(x) for x in lines[:i])
+    # 본문 끝의 빈 줄은 출처 블록의 앞 구분자로 넘긴다 — 본문은 내용으로 끝난다.
+    k = cut
+    while k > 0 and text[k - 1] in " \t\r\n":
+        k -= 1
+    return text[:k], text[k:]
+

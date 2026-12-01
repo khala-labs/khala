@@ -94,7 +94,7 @@ async def main(limit: int, budget: float) -> int:
             return 1
         packet = await assemble_packet(r.hits, r.graph, TENANT, fill=r.fill)
         system, user = build_prompts(q["q"], format_for_llm(packet),
-                                     weak_evidence=r.confidence.weak)
+                                     weak_evidence=r.confidence.weak, profile=None)
 
         resp = await client.messages.create(
             model=model, max_tokens=2048, system=system,

@@ -72,8 +72,8 @@ def test_the_two_sentence_turn_keeps_its_order_too():
 
 def test_the_system_prompt_is_not_touched():
     """규칙은 절 머리말에 있다 — 시스템 프롬프트를 바꾸면 자료가 없는 요청까지 바뀐다."""
-    sys_with, _ = P.build_prompts("질문", _EVIDENCE, answer_context=_CONTEXT)
-    sys_without, _ = P.build_prompts("질문", _EVIDENCE)
+    sys_with, _ = P.build_prompts("질문", _EVIDENCE, answer_context=_CONTEXT, profile=None)
+    sys_without, _ = P.build_prompts("질문", _EVIDENCE, profile=None)
     assert sys_with == sys_without
 
 

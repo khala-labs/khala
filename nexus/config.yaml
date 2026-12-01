@@ -172,6 +172,14 @@ llm:
       input_per_mtok: 3.0
       output_per_mtok: 15.0
 
+# 답 형식 프로필(SPEC-nexus-answer-format-profile) — **운영 스위치만** 여기 둔다. 프로필의 글과 상한은
+# 코드(`nexus/llm/prompts.py` PROFILES)에 산다: 모델이 받는 글이 config 에 있으면 `prompt_version` 이 못 본다.
+# shorten_enabled=false 면 넘친 답을 재고 기록하되 줄이는 두 번째 호출을 하지 않는다.
+# shorten_timeout_s 는 출발값이다(측정값이 아니다) — 첫 생성·줄이기 지연을 잰 뒤 정한다.
+answer:
+  shorten_enabled: true
+  shorten_timeout_s: 20
+
 # 근거 신선도(SPEC-nexus-answer-staleness-warning) — doc_type 별 TTL(일). 나이 > TTL → stale 경고.
 # updated_at(적재시각) 기준(적재≠검토, 보수적 하한). null = 무제한(never stale). default = 미분류(wiki/markdown 등).
 staleness:

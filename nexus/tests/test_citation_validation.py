@@ -104,7 +104,7 @@ async def test_generate_answer_attaches_citation_report():
 
     packet = _pkt("결제 설계 문서")
     llm = _FakeLLM("결제는 Kafka [출처: 결제 설계 문서]. 그리고 [출처: 지어낸 문서].")
-    res = await generate_answer("결제 토픽?", packet, llm)   # type: ignore[arg-type]
+    res = await generate_answer("결제 토픽?", packet, llm, profile=None)   # type: ignore[arg-type]
     assert res.unverified_citations == 1
     assert any(c["verified"] for c in res.citations)
     assert any(not c["verified"] for c in res.citations)

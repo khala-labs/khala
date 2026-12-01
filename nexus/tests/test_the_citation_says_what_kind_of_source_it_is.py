@@ -63,7 +63,9 @@ def test_the_citation_payload_carries_the_rendered_mark():
     from nexus import api
     from nexus.llm import answer
 
-    for src in (inspect.getsource(answer.generate_answer), inspect.getsource(api)):
+    # 비스트림의 인용 조립은 `_verify` 에 산다 — 형식 프로필이 줄인 답에도 같은 검증을 다시 돌리려고
+    # `generate_answer` 에서 떼어 냈다(SPEC-nexus-answer-format-profile §3.5).
+    for src in (inspect.getsource(answer._verify), inspect.getsource(api)):
         assert '"provenance_mark"' in src, "인용에 렌더된 표시가 안 실린다"
 
 

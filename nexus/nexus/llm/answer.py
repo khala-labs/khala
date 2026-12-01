@@ -17,8 +17,9 @@ from nexus.llm.failure import classify as classify_failure
 from nexus.llm.citations import validate_citations
 from nexus.llm.numbers import number_items, validate_numbers
 from nexus.labels import SYNTHETIC_LABEL
-from nexus.llm.prompts import build_prompts, effective_context
-from nexus.search.format_compliance import shape_if_measured
+from nexus.llm.prompts import AnswerProfile, build_prompts, effective_context
+from nexus.search.format_compliance import shape_if_measured, split_sources, visible_chars
+from nexus.llm.answer_format import format_report, shorten, unmeasured as unmeasured_format
 from nexus.providers.llm import LLMService
 from nexus.search.anchor_status import summarize
 from nexus.search.provenance import mark as tier_mark
@@ -95,6 +96,12 @@ class AnswerResult:
     #: 코퍼스의 버전과 검색 핑거프린트 (`search/versions.py`). 같은 이유로 근거 묶음에서 옮긴다.
     corpus_version: str = ""
     search_fingerprint: str = ""
+    #: 답 형식 프로필의 측정과 줄이기(SPEC-nexus-answer-format-profile §3.7). 프로필이 없으면 None —
+    #: 응답에서 키 자체가 빠진다. 기권·실패면 키는 있고 값은 `None`(측정 안 함).
+    format: dict | None = None
+    #: 줄이기 호출의 토큰·비용·시간. `usage` 는 첫 생성만 뜻한다(기존 의미 그대로).
+    shorten_usage: dict | None = None
+    shorten_ms: int | None = None
 
 
 @dataclass
@@ -202,6 +209,37 @@ def _shown_query(query: str, user_query: str | None) -> str:
     return f"{query}\n{user_query}"
 
 
+def _verify(result: AnswerResult, packet, evidence_text: str, query: str,
+            user_query: str | None, answer_context: str | None) -> None:
+    """인용·숫자 검증을 `result.answer` 에 대해 한다. 줄인 답에도 같은 함수가 다시 돈다."""
+    # 인용 검증 — LLM 이 준 답을 packet 과 대조(코드가 판정, LLM 을 신뢰하지 않음).
+    report = validate_citations(result.answer, packet)
+    result.citations = [
+        {"title": c.title, "section": c.section, "verified": c.verified,
+         "provenance_tier": getattr(c, "provenance_tier", "authored"),
+         # ⛔ **등급만 주면 소비자가 문자열을 지어낸다** (실측 2026-09-23). 답변 근거 스니펫은
+         #    위에서 `provenance_mark` 를 받는데 인용은 등급 값만 받고 있었다 — 그런데
+         #    **읽는 사람이 보는 것은 인용 목록**이다.
+         #
+         #    `provenance.py` 머리말이 그 자리를 이미 적어 뒀다: *"각자 문자열을 지어내면
+         #    API 표면마다 다른 말을 하게 되고, 그러면 등급은 API 표면마다 다른 뜻이 된다."*
+         #
+         # ⚠ **이제 더 문다.** 첫 운영자 질의에서는 모델이 산문에 *"이 설명들은 이전 LLM
+         #    판정이 만든 것"* 이라고 **스스로** 적었는데, 재확인 버전에서는 안 적었다.
+         #    산문은 버전마다 흔들린다 — 그것이 유일한 신호면 신호가 아니다.
+         #    ⇒ **결정성으로 나가는 쪽을 완성한다** (핵심 원칙 2: 시스템이 정하고 LLM 은
+         #    서술한다). 모델이 말하기를 바라는 대신 시스템이 말한다.
+         "provenance_mark": tier_mark(getattr(c, "provenance_tier", "authored"))}
+        for c in report.citations
+    ]
+    result.unverified_citations = report.unverified_count
+    # 숫자 근거검증 — 답변의 유의미 숫자가 LLM 이 본 것(evidence_text + query + 자료)에 실재하는가.
+    nreport = validate_numbers(result.answer, evidence_text, _shown_query(query, user_query),
+                               context=effective_context(answer_context) or "")
+    result.numbers = number_items(nreport)
+    result.unverified_numbers = nreport.unverified_count
+
+
 async def generate_answer(
     query: str,
     packet: EvidencePacket,
@@ -213,6 +251,8 @@ async def generate_answer(
     spans: "SpanSet | None" = None,
     answer_context: str | None = None,
     narrate: bool = True,
+    *,
+    profile: AnswerProfile | None,
 ) -> AnswerResult:
     """답변 근거 기반 답변 생성.
 
@@ -232,6 +272,9 @@ async def generate_answer(
             들어가고 검색에는 안 닿는다. 없으면 프롬프트는 오늘과 바이트 단위로 같다.
         narrate: False 면 **근거까지만** 만들고 모델을 안 부른다(`evidence_only` 요청).
             근거 필드는 생성하는 버전과 같은 코드가 만든다 — 그래서 이 함수 안에서 갈린다.
+        profile: 답 형식 프로필(SPEC-nexus-answer-format-profile). **기본값이 없다** — 빠뜨린
+            호출부는 TypeError 로 드러난다. 없으면 `profile=None` 을 명시한다. 근거만 받는 요청에서는
+            쓰이지 않는다(`answer_context` 와 같은 규칙).
 
     Returns:
         AnswerResult
@@ -266,6 +309,8 @@ async def generate_answer(
     if not packet.snippets:
         result.answer = "제공된 문서에서 해당 정보를 찾을 수 없습니다."
         result.abstained, result.abstain_reason = abstention(packet)
+        if profile is not None:
+            result.format = unmeasured_format(profile)
         if spans is not None:
             # 모양은 **답변일 때만** 잰다 — 여기 문자열은 고정 안내문이라 세면 상수를 센다.
             spans.add_answer(
@@ -281,7 +326,7 @@ async def generate_answer(
     result.weak_evidence = bool(confidence is not None and confidence.weak)
     system_prompt, user_prompt = build_prompts(query, evidence_text, user_query,
                                                weak_evidence=result.weak_evidence,
-                                               answer_context=answer_context)
+                                               answer_context=answer_context, profile=profile)
 
     try:
         import time
@@ -292,32 +337,20 @@ async def generate_answer(
         result.usage = {"input_tokens": _u.input_tokens, "output_tokens": _u.output_tokens,
                         "cost_usd": _u.cost_usd, "model": _u.model}
         result.timing_ms["llm_ms"] = int((time.time() - llm_start) * 1000)
-        # 인용 검증 — LLM 이 준 답을 packet 과 대조(코드가 판정, LLM 을 신뢰하지 않음).
-        report = validate_citations(result.answer, packet)
-        result.citations = [
-            {"title": c.title, "section": c.section, "verified": c.verified,
-             "provenance_tier": getattr(c, "provenance_tier", "authored"),
-             # ⛔ **등급만 주면 소비자가 문자열을 지어낸다** (실측 2026-09-23). 답변 근거 스니펫은
-             #    위에서 `provenance_mark` 를 받는데 인용은 등급 값만 받고 있었다 — 그런데
-             #    **읽는 사람이 보는 것은 인용 목록**이다.
-             #
-             #    `provenance.py` 머리말이 그 자리를 이미 적어 뒀다: *"각자 문자열을 지어내면
-             #    API 표면마다 다른 말을 하게 되고, 그러면 등급은 API 표면마다 다른 뜻이 된다."*
-             #
-             # ⚠ **이제 더 문다.** 첫 운영자 질의에서는 모델이 산문에 *"이 설명들은 이전 LLM
-             #    판정이 만든 것"* 이라고 **스스로** 적었는데, 재확인 버전에서는 안 적었다.
-             #    산문은 버전마다 흔들린다 — 그것이 유일한 신호면 신호가 아니다.
-             #    ⇒ **결정성으로 나가는 쪽을 완성한다** (핵심 원칙 2: 시스템이 정하고 LLM 은
-             #    서술한다). 모델이 말하기를 바라는 대신 시스템이 말한다.
-             "provenance_mark": tier_mark(getattr(c, "provenance_tier", "authored"))}
-            for c in report.citations
-        ]
-        result.unverified_citations = report.unverified_count
-        # 숫자 근거검증 — 답변의 유의미 숫자가 LLM 이 본 것(evidence_text + query + 자료)에 실재하는가.
-        nreport = validate_numbers(result.answer, evidence_text, _shown_query(query, user_query),
-                                   context=effective_context(answer_context) or "")
-        result.numbers = number_items(nreport)
-        result.unverified_numbers = nreport.unverified_count
+        _verify(result, packet, evidence_text, query, user_query, answer_context)
+        if profile is not None:
+            # 크기는 **코드가 센다**. 넘치면 삭제만으로 줄이고, 줄인 글로 인용·숫자를 다시 검증한다 —
+            # 응답과 기록의 검증은 사용자에게 나간 글에 대한 것이어야 한다.
+            before = visible_chars(split_sources(result.answer)[0])
+            sr = await shorten(result.answer, profile, llm_svc, packet,
+                               weak_evidence=result.weak_evidence)
+            result.shorten_usage, result.shorten_ms = sr.usage, sr.ms
+            if sr.outcome == "shortened":
+                result.answer = sr.text
+                _verify(result, packet, evidence_text, query, user_query, answer_context)
+            result.format = format_report(result.answer, profile, before=before,
+                                          shortened=sr.outcome == "shortened", outcome=sr.outcome,
+                                          shorten_usage=sr.usage)
     except Exception as e:
         # 예외는 **여기서만** 분류한다. 이 자리를 지나면 남는 것은 문자열뿐이고, 문자열은
         # 공급자가 바꾼다 (nexus/llm/failure.py).
@@ -328,6 +361,8 @@ async def generate_answer(
             "답변을 생성할 수 없습니다. 아래 근거를 직접 확인해주세요.\n\n"
             + evidence_text
         )
+        if profile is not None:
+            result.format = unmeasured_format(profile)
 
     if spans is not None:
         # 답변 모양(감사 B2 — FP5 계측기를 라이브에 꽂는다). **판정이 아니라 기록**이고,

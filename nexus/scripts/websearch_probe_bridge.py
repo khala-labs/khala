@@ -58,7 +58,7 @@ async def _packets(limit: int):
             raise SystemExit(f"✗ 경로가 죽었다({r.degraded}) — 이 상태의 숫자는 결과가 아니다")
         packet = await assemble_packet(r.hits, r.graph, TENANT, fill=r.fill)
         system, user = build_prompts(q["q"], format_for_llm(packet),
-                                     weak_evidence=r.confidence.weak)
+                                     weak_evidence=r.confidence.weak, profile=None)
         out.append((q, system, user, packet, r.confidence.weak))
     return out
 

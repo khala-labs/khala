@@ -35,7 +35,7 @@ class _Packet:
 
 
 def _answer(packet):
-    return asyncio.run(generate_answer("아무 질의", packet, llm_svc=None))
+    return asyncio.run(generate_answer("아무 질의", packet, llm_svc=None, profile=None))
 
 
 def test_no_evidence_abstains_and_says_why():

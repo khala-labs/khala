@@ -1,0 +1,14 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"Profiles are now code constants holding text and cap; the cap is written into the prompt, so prompt_version covers it (§3.1)."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"Step 5 now guards inline citations whose document is not in the re-attached sources block (§3.5)."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"Marker list narrowed to explicit qualifiers; shorten_outcome reports locked_over counts in §6 item 3."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"Sentence boundary defined, aligned with format_compliance.sentence_count; I14 added."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"Inline citations in the body are counted as visible text (§3.4, I4)."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"Sample sizes fixed: 30 labelled answers for shape, 20 shortened answers for meaning, seeded (§6 items 7-8)."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"Profile arm also runs ten times; comparison of means against the noise floor defined (§6 item 2)."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"Latency claim removed; timeout is a config default and latency is reported per backend (§3.5, §6 item 6)."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"shorten_usage and shorten_outcome added to the format block; I13 pins the key set."},
+ {"issue_id":"I-010","disposition":"accepted","reason":"Stream counting defined on the assembled final text, equal to the non-streaming count (§3.6, I4)."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"answer.shorten_enabled switch added (I15); per-principal limits stay out of scope and are stated in §5."},
+ {"issue_id":"I-012","disposition":"accepted","reason":"Non-streaming threshold pre-registered: at least 95% within the cap after shortening (§6 item 3)."}
+]

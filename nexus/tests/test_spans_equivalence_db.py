@@ -128,7 +128,7 @@ async def _run_once(query_text: str, path: str, spans_enabled: bool, llm) -> tup
         clearance="INTERNAL", spans=result.spans)
     answer = await generate_answer(
         query_text, packet, llm, route_used=result.route_used, timing_ms=result.timing_ms,
-        confidence=result.confidence, spans=result.spans)
+        confidence=result.confidence, spans=result.spans, profile=None)
     sig = extract_signals(
         result, answer, path=path, tenant=_TENANT, clearance="INTERNAL",
         query=query_text, latency_ms=1)
@@ -213,7 +213,7 @@ async def test_a_broken_span_write_still_returns_the_answer_and_records_the_loss
             clearance="INTERNAL", spans=result.spans)
         answer = await generate_answer(
             _QUERY, packet, llm, route_used=result.route_used, timing_ms=result.timing_ms,
-            confidence=result.confidence, spans=result.spans)
+            confidence=result.confidence, spans=result.spans, profile=None)
         # 답변 경로는 span 저장보다 **먼저** 끝난다 — 아래에서 저장이 실패해도 이 값은 이미 있다.
         assert answer.answer, "답변 경로가 값을 못 냈다"
         expected_spans = len(result.spans.spans)
@@ -272,7 +272,7 @@ async def test_fixture_cost_observation(clean_db):
                 clearance="INTERNAL", spans=result.spans)
             answer = await generate_answer(
                 q, packet, llm, route_used=result.route_used, timing_ms=result.timing_ms,
-                confidence=result.confidence, spans=result.spans)
+                confidence=result.confidence, spans=result.spans, profile=None)
             sig = extract_signals(
                 result, answer, path=path, tenant=_TENANT, clearance="INTERNAL",
                 query=q, latency_ms=1)

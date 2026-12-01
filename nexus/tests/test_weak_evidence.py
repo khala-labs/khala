@@ -46,12 +46,12 @@ def test_the_measured_boundary_still_separates():
 def test_the_prompt_is_unchanged_when_evidence_is_fine():
     """**바이트 단위로 같다.** 이 약속이 깨지면 예전 측정과의 비교가 전부 끊긴다."""
     assert build_system_prompt(False, weak_evidence=False) == build_system_prompt(False)
-    assert build_prompts("q", "ev") == build_prompts("q", "ev", weak_evidence=False)
+    assert build_prompts("q", "ev", profile=None) == build_prompts("q", "ev", weak_evidence=False, profile=None)
 
 
 def test_the_prompt_changes_only_the_system_half_when_weak():
-    sys_ok, user_ok = build_prompts("q", "ev")
-    sys_weak, user_weak = build_prompts("q", "ev", weak_evidence=True)
+    sys_ok, user_ok = build_prompts("q", "ev", profile=None)
+    sys_weak, user_weak = build_prompts("q", "ev", weak_evidence=True, profile=None)
     assert user_weak == user_ok, "사용자 프롬프트는 건드리지 않는다 — 질문과 근거는 그대로다"
     assert len(sys_weak) > len(sys_ok)
     # 규칙이 요구하는 두 가지가 실제로 프롬프트에 있는가
@@ -86,7 +86,7 @@ async def test_weak_evidence_never_blocks_the_answer():
         source_uri="u", text="본문", score=0.0, classification="INTERNAL")])
     llm = _LLM()
     out = await generate_answer("질문", packet, llm_svc=llm,
-                                confidence=Confidence(top_distance=0.9, top_bm25=0.1))
+                                confidence=Confidence(top_distance=0.9, top_bm25=0.1), profile=None)
     assert out.abstained is False, "적합도로 기권시키지 않는다"
     assert out.weak_evidence is True
     assert "짧게" in llm.seen, "약한 근거 규칙이 실제로 모델에게 갔다"

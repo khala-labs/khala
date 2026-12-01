@@ -349,7 +349,7 @@ async def _run(args) -> int:
                 search=hybrid.hybrid_search, embedding_svc=svc,
                 question=q["query"], pool=await db.get_pool())
             ans = await generate_answer(q["query"], packet, llm_svc=llm,
-                                        confidence=result.confidence)
+                                        confidence=result.confidence, profile=None)
             spend.add(ans.usage, kind="answer")
             # **첫 실패에서 멈춘다.** 계속 돌면 실패한 실행의 집계가 리포트로 남고, 그것을 나중에
             # '답변 품질' 로 읽게 된다 — 실제로 3건 중 2건이 답변 근거 덤프 덕에 '사실 통과' 로 찍혔다.
@@ -401,7 +401,7 @@ async def _run(args) -> int:
             ans = await generate_answer(q["query"],
                                         await assemble_packet(result.hits, result.graph,
                                                               fill=result.fill),
-                                        llm_svc=llm)
+                                        llm_svc=llm, profile=None)
             if ans.llm_failed:
                 print(f"✗ {q['id']}: LLM 호출 실패 — 대조군도 결과가 아니다")
                 return 1

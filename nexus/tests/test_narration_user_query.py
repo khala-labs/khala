@@ -48,7 +48,7 @@ def test_prompts_are_byte_identical_to_today_when_nothing_was_rewritten():
     조용히 다른 문자열을 내기 시작할 때 오고, 그러면 이력 없는 단일턴 트래픽 100% 가 새
     프롬프트를 받는다 — §5.3 이 "대조군이 회귀하면 켜지 않는다" 고 적어 둔 바로 그 사고다.
     """
-    system, user = P.build_prompts("레플리카 수는 무엇으로 정하나", _EVIDENCE)
+    system, user = P.build_prompts("레플리카 수는 무엇으로 정하나", _EVIDENCE, profile=None)
 
     assert system == P.SYSTEM_PROMPT
     assert user == (
@@ -65,7 +65,7 @@ def test_a_rewrite_that_changed_nothing_is_the_same_as_no_rewrite():
     """보수적 재작성의 **정상 결과가 "원문과 같음"** 이다. 그 흔한 경로가 오늘과 갈라지면
     이력이 붙은 트래픽 대부분이 이유 없이 다른 프롬프트를 받는다."""
     q = "레플리카 수는 무엇으로 정하나"
-    assert P.build_prompts(q, _EVIDENCE, user_query=q) == P.build_prompts(q, _EVIDENCE)
+    assert P.build_prompts(q, _EVIDENCE, user_query=q, profile=None) == P.build_prompts(q, _EVIDENCE, profile=None)
 
 
 # ── §3.1 — 두 문장이 **둘 다** 도착하고, 역할이 갈린다 ─────────────────────────
@@ -74,7 +74,7 @@ def test_the_users_own_sentence_reaches_the_answerer_verbatim():
     system, user = P.build_prompts(
         "수평 파드 오토스케일링은 레플리카 수를 무엇을 보고 정하나",
         _EVIDENCE,
-        user_query="그거 세 줄로 요약해줘",
+        user_query="그거 세 줄로 요약해줘", profile=None,
     )
     assert "그거 세 줄로 요약해줘" in user, "사용자가 친 문장이 답변자에게 도착하지 않았다"
     assert "수평 파드 오토스케일링은 레플리카 수를 무엇을 보고 정하나" in user, (
@@ -87,7 +87,7 @@ def test_the_system_prompt_says_which_sentence_governs_what():
 
     그리고 §4 I4·I6 — 원문이 프롬프트에 있다고 답변 근거 규칙이 바뀌지 않는다. 규칙을 **이름으로
     부르지 않으면** 모델이 피해 간다(인용 SPEC 에서 같은 실수를 한 적이 있다)."""
-    system, _ = P.build_prompts("찾은 질의", _EVIDENCE, user_query="원래 질문")
+    system, _ = P.build_prompts("찾은 질의", _EVIDENCE, user_query="원래 질문", profile=None)
 
     assert system.startswith(P.SYSTEM_PROMPT), "기존 규칙이 통째로 앞에 남아 있어야 한다"
     tail = system[len(P.SYSTEM_PROMPT):]
@@ -106,7 +106,7 @@ def test_the_rule_says_a_terse_question_is_not_a_request_for_a_terse_answer():
     U2 가 전달하려는 것은 **명시적** 요청이지 생략의 짧음이 아니다. 그 구분을 프롬프트가
     이름으로 부르지 않으면 모델이 다시 뭉갠다.
     """
-    tail, _ = P.build_prompts("찾은 질의", _EVIDENCE, user_query="원래 질문")
+    tail, _ = P.build_prompts("찾은 질의", _EVIDENCE, user_query="원래 질문", profile=None)
     tail = tail[len(P.SYSTEM_PROMPT):]
     assert "명시" in tail, "'명시적 요청일 때만' 이라는 말이 없다"
     assert "짧" in tail, "'질문이 짧다는 것은 요청이 아니다' 를 이름으로 부르지 않았다"
@@ -180,7 +180,7 @@ async def test_a_number_the_user_typed_is_not_reported_as_invented():
 
     llm = _FakeLLM("상위 25개를 보여드립니다. [출처: 문서 A, 1절]")
     res = await generate_answer("레플리카 수 결정 기준", _packet(), llm,   # type: ignore[arg-type]
-                                user_query="상위 25개만 표로")
+                                user_query="상위 25개만 표로", profile=None)
     assert res.unverified_numbers == 0, (
         f"사용자가 직접 쓴 숫자가 무근거로 찍혔다: {res.numbers}")
 
@@ -192,7 +192,7 @@ async def test_a_number_from_nowhere_is_still_reported():
 
     llm = _FakeLLM("응답 시간은 47ms 입니다. [출처: 문서 A, 1절]")
     res = await generate_answer("레플리카 수 결정 기준", _packet(), llm,   # type: ignore[arg-type]
-                                user_query="상위 25개만 표로")
+                                user_query="상위 25개만 표로", profile=None)
     assert res.unverified_numbers == 1, f"지어낸 숫자가 통과했다: {res.numbers}"
 
 
@@ -204,7 +204,7 @@ async def test_the_answerer_actually_sends_both_sentences_to_the_model():
 
     llm = _FakeLLM("답 [출처: 문서 A, 1절]")
     await generate_answer("재작성된 질의", _packet(), llm,   # type: ignore[arg-type]
-                          user_query="그거 세 줄로 요약해줘")
+                          user_query="그거 세 줄로 요약해줘", profile=None)
     system, user = llm.seen
     assert "그거 세 줄로 요약해줘" in user and "재작성된 질의" in user
     assert system != P.SYSTEM_PROMPT

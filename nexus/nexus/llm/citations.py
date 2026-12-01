@@ -14,28 +14,12 @@ from dataclasses import dataclass, replace
 
 # 인용 문법의 여는 표기는 한 곳에 있다 — 답변 근거 본문에서 그 문법을 벗기는 쪽과 같은 값이다.
 from nexus.search.citation_syntax import CITATION_OPEN as _OPEN
+from nexus.search.citation_syntax import bracket_spans as _bracket_spans
 
 
 def _spans(text: str, start_at: int = 0) -> list[tuple[int, int]]:
-    """짝이 맞는 대괄호 구간 `[a, b)` 목록 — 최상위만(안쪽 중첩은 안 낸다).
-
-    닫히지 않은 대괄호는 무시한다. 깨진 인용에 크래시하지 않는다.
-    """
-    out: list[tuple[int, int]] = []
-    i = start_at
-    while (start := text.find("[", i)) != -1:
-        depth, j = 1, start + 1
-        while j < len(text) and depth:
-            if text[j] == "[":
-                depth += 1
-            elif text[j] == "]":
-                depth -= 1
-            j += 1
-        if depth:
-            break
-        out.append((start, j))
-        i = j
-    return out
+    """짝이 맞는 대괄호 구간 — `citation_syntax.bracket_spans` 하나를 쓴다(사본 금지)."""
+    return _bracket_spans(text, start_at)
 
 
 def _inner_citations(text: str) -> list[str]:

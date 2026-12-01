@@ -71,5 +71,7 @@ def test_the_streaming_shape_matches_the_non_streaming_one():
             stack += [c for c in code.co_consts if hasattr(c, "co_names")]
         return out
 
-    assert "number_items" in calls(answer.generate_answer), "비스트림이 공용 함수를 안 쓴다"
+    # 비스트림의 검증은 `_verify` 에 산다(형식 프로필이 줄인 답에 다시 돌린다) — 그 함수가 쓴다.
+    assert "_verify" in calls(answer.generate_answer), "비스트림이 검증 함수를 안 부른다"
+    assert "number_items" in calls(answer._verify), "비스트림이 공용 함수를 안 쓴다"
     assert "number_items" in calls(api.search_answer_stream), "스트림이 공용 함수를 안 쓴다"
