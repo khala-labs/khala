@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.ko_eval_answer_quality import facts_present  # noqa: E402
 from scripts.ko_eval_labels import ManifestPack, check, expired, load  # noqa: E402
-from scripts.ko_eval_packb import MANIFEST, tenant_bodies  # noqa: E402
+from scripts.ko_eval_packb import tenant_bodies  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "tests" / "eval" / "ko" / "answer-labels.yaml"
