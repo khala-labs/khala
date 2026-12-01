@@ -100,6 +100,9 @@ select = ["E", "F"]
 # them to satisfy a line-length check would change what the model is told — a behavior
 # change made for a linter's benefit. The text stays as authored.
 "nexus/llm/prompts.py" = ["E501"]
+# The expected-values script is a frozen artefact: SPEC-nexus-citation-shape-tolerance §6 pins its
+# sha256, and the stamped SPEC cannot be edited. Reformatting it would break that hash.
+"tests/eval/citation-shape/expected_shape.py" = ["E"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

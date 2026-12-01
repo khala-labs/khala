@@ -12,7 +12,13 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from nexus.search.citation_syntax import CITATION_OPEN, bracket_spans
+from nexus.search.citation_syntax import (
+    CITATION_OPEN,
+    LIST_HEAD,
+    SOURCES_LABEL,
+    bracket_spans,
+    is_labelled_sources_line,
+)
 
 #: 문장 끝. 한국어는 마침표를 자주 생략하므로 개행도 경계로 친다.
 _SENTENCE_END = re.compile(r"[.!?。]+\s|\n+")
@@ -133,11 +139,11 @@ def shape_if_measured(answer: str | None, *, measured: bool) -> dict:
 
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]+")
-_LIST_HEAD = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+_LIST_HEAD = LIST_HEAD
 _QUOTE_HEAD = re.compile(r"^[ \t]*>[ \t]?")
 _INLINE_CODE = re.compile(r"(`+)(.+?)\1")
-#: 출처 줄 앞의 라벨 — `출처:`, `**출처:**`, `**출처**:`. 마크업을 벗긴 뒤 본다.
-_SOURCES_LABEL = re.compile(r"^(?:출처|참고|Sources?)\s*:\s*")
+#: 출처 줄 앞의 라벨 — 정본은 `citation_syntax.SOURCES_LABEL` (인용 검증기와 같은 하나).
+_SOURCES_LABEL = SOURCES_LABEL
 
 
 def _strip_markup_outside_code(segment: str) -> str:
@@ -182,7 +188,15 @@ def visible_chars(text: str | None) -> int:
 
 
 def _only_citations(line: str) -> bool:
-    """마크업과 라벨을 벗긴 줄이 **접두 인용만으로** 이루어졌는가. 사이의 공백·쉼표·가운뎃점은 허용."""
+    """출처 블록에 드는 줄인가. 둘 중 하나다 (SPEC-nexus-citation-shape-tolerance §3.4).
+
+    1. 마크업과 라벨을 벗긴 줄이 **접두 인용만으로** 이루어졌다. 사이의 공백·쉼표·가운뎃점은 허용.
+    2. **라벨 붙은 출처 줄**이다 — `출처: [제목] [제목]` 처럼 안쪽 접두가 없어도 된다.
+       ⛔ 2026-12-02 재측정에서 이 모양이 580건 중 118건이었고, 검증기는 그 인용을 해소하면서
+       블록 규칙만 본문으로 남겨 상한에 셌다. 두 규칙이 같은 줄을 다른 문법으로 읽고 있었다.
+    """
+    if is_labelled_sources_line(line):
+        return True
     body = _LIST_HEAD.sub("", line.strip())
     body = body.replace("**", "").replace("__", "").strip()
     body = _SOURCES_LABEL.sub("", body).strip()
