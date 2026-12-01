@@ -308,7 +308,7 @@ async def main() -> int:
                                              search=hybrid.hybrid_search, embedding_svc=svc,
                                              question=q["query"], pool=await db.get_pool())
             ans = await generate_answer(q["query"], packet, LLMService(),
-                                        confidence=r.confidence)
+                                        confidence=r.confidence, profile=None)
             text = getattr(ans, "answer", None) or getattr(ans, "text", "") or str(ans)
             nt = _norm(text)
             expect = q.get("expect") or []

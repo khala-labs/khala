@@ -29,9 +29,11 @@ from nexus.auth.scope import OUT_OF_SCOPE_EVENT
 from nexus.index.graph_extractor import find_entities_in_text, _build_entity_patterns, _load_gazetteer
 from nexus.ingest.pipeline import run_ingest
 from nexus.llm.answer import _shown_query, abstention, evidence_view, generate_answer
+from nexus.llm.answer_format import format_report, unmeasured as unmeasured_format
 from nexus.llm.failure import classify as classify_failure
 from nexus.llm.citations import validate_citations
 from nexus.llm.numbers import number_items, validate_numbers
+from nexus.llm.prompts import AnswerProfile, resolve_profile
 from nexus.llm.prompts import build_prompts, effective_context
 from nexus.search.format_compliance import shape_if_measured
 from nexus.otel.aggregator import run_otel_aggregation
@@ -390,6 +392,18 @@ class AnswerRequest(RequestModel):
     #: 프롬프트의 질문 자리로 들어가므로 돌리면 검색 글이 거기로 샌다. 비었거나 공백뿐이면 안 준
     #: 것이고 오늘과 같다. 응답의 `search_text_len` 이 실제로 쓴 길이를 돌려준다.
     search_text: str | None = None
+    #: 답 형식 프로필의 **이름** (SPEC-nexus-answer-format-profile). 프로필의 글과 상한은 코드에 산다
+    #: (`llm/prompts.py` `PROFILES`) — 요청의 자유 글이 시스템 규칙이 되지 않게, 요청은 이름만 싣는다.
+    #: 모르는 이름은 **검색 전에** 422 다(조용히 기본으로 떨어지지 않는다). 안 주면 오늘과 같다.
+    answer_profile: str | None = None
+
+
+def _answer_profile(req) -> "AnswerProfile | None":
+    """요청의 프로필 이름 → 프로필. 핸들러 진입 직후, 검색 전에 부른다(스트림은 헤더가 나가기 전)."""
+    try:
+        return resolve_profile(req.answer_profile)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
 
 
 class SearchAnswerRequest(AnswerRequest):
@@ -870,6 +884,9 @@ async def search_answer(req: SearchAnswerRequest,
     # 이력은 **DB 를 만지기 전에** 검증한다. 상한 초과 요청이 검색을 한 번 돌고 나서 거절되면
     # 거절이 공짜가 아니게 되고, 그 비용은 상한이 막으려던 바로 그 부하다.
     _history(req.history)
+    # 프로필도 검색 전에. 근거만 받는 요청에는 답변 프롬프트가 없으므로 **안 쓴 것**이다.
+    _requested_profile = _answer_profile(req)
+    profile = None if req.evidence_only else _requested_profile
 
     try:
         _t0 = time.time()
@@ -923,6 +940,7 @@ async def search_answer(req: SearchAnswerRequest,
             confidence=search_result.confidence,
             spans=getattr(search_result, "spans", None),
             answer_context=answer_context,
+            profile=profile,
         )
 
         sig = extract_signals(
@@ -1031,6 +1049,11 @@ async def search_answer(req: SearchAnswerRequest,
                 # 답변 근거만 받은 요청인가 — 아래에서 생성 필드가 None 이 되는 이유다.
                 "evidence_only": req.evidence_only,
         }
+        if req.answer_profile is not None:
+            # 프로필을 보낸 요청에만 싣는다 — 안 보낸 요청의 응답 키는 오늘 그대로다(I1).
+            data["answer_profile_used"] = profile.name if profile is not None else None
+            if profile is not None:
+                data["format"] = answer_result.format
         if req.evidence_only:
             # 생성을 안 했으므로 생성이 내는 필드는 **측정 안 함(None)** 이다. 0 · False 로 두면
             # 「인용 0건」·「생성 실패 안 함」으로 읽힌다 — 인용 0건은 이 리포가 세는 지표다.
@@ -1332,6 +1355,8 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
     # 스트림을 열면 헤더가 나가고 400 을 줄 수 없다. 그래서 그 전에 검증한다 — 이력도 같다.
     _validate_route(req.route)
     _history(req.history)
+    # 프로필도 같다 — 모르는 이름은 헤더가 나가기 전에 422.
+    profile = _answer_profile(req)
 
     async def event_stream():
         import json
@@ -1421,7 +1446,7 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 # 사용자 문장을 무시한다 (SPEC-nexus-multi-turn-narration §3.1).
                 system_prompt, user_prompt = build_prompts(
                     _asked_query(req, search_query), evidence_text, req.query,
-                    weak_evidence=weak_evidence, answer_context=answer_context)
+                    weak_evidence=weak_evidence, answer_context=answer_context, profile=profile)
 
                 try:
                     async for chunk in llm_svc.stream(system_prompt, user_prompt, usage_out=usage_out):
@@ -1481,6 +1506,12 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 )
 
             _u = usage_out[0] if usage_out else None   # 성공 완료 시 Usage(토큰 None 가능), 실패 시 없음
+            # 형식 블록 — 비스트림과 **같은 함수**가 만든다. 스트림은 이미 나간 글이라 줄이지 않는다
+            # (SPEC-nexus-answer-format-profile §3.6). 고정 안내문·실패면 값은 None(측정 안 함).
+            stream_format = None
+            if profile is not None:
+                stream_format = (format_report(full_answer, profile, outcome=None)
+                                 if has_answer and not llm_failed else unmeasured_format(profile))
             sig = extract_signals(
                 search_result, None, path="search_answer_stream",
                 # 답변 근거 점유율은 패킷에서 센다 (§5.3) — 히트만 세면 필·짝·정정이 빠진다.
@@ -1505,6 +1536,7 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 # 검색 글도 **길이와 해시만** 남는다. `query`(곧 `query_sha256`)는 계속 질문이다.
                 search_text=_search_text(req),
                 search_fingerprint=packet.search_fingerprint,
+                answer_format=stream_format,
             )
             await record_search(sig,
                 query_text=req.query, principal=principal.name,
@@ -1568,6 +1600,9 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 "corpus_version": packet.corpus_version,
                 "search_fingerprint": packet.search_fingerprint,
             }
+            if req.answer_profile is not None:
+                done_data["answer_profile_used"] = profile.name
+                done_data["format"] = stream_format
             yield f"event: done\ndata: {json.dumps(done_data, ensure_ascii=False)}\n\n"
 
         except Exception as e:

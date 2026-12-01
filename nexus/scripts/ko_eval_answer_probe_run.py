@@ -179,7 +179,7 @@ async def _run(args) -> int:
         confidence = getattr(search_result, "confidence", None)
         result = await generate_answer(query, packet, llm_svc=llm, user_query=query,
                                        confidence=confidence,
-                                       spans=getattr(search_result, "spans", None))
+                                       spans=getattr(search_result, "spans", None), profile=None)
         latency = int((time.perf_counter() - t0) * 1000)
         if not result.abstained:
             spend.add(result.usage, kind="answer")

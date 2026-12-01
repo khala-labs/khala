@@ -108,7 +108,7 @@ async def test_generate_answer_records_why_it_failed(monkeypatch):
         async def generate_full(self, *a, **k):
             raise _Status(400, "Your credit balance is too low")
 
-    result = await A.generate_answer("질문", await _packet(), llm_svc=_Boom())
+    result = await A.generate_answer("질문", await _packet(), llm_svc=_Boom(), profile=None)
     assert result.llm_failed is True
     assert result.llm_failure_reason == F.QUOTA
 
@@ -124,7 +124,7 @@ async def test_a_successful_answer_has_no_failure_reason(monkeypatch):
         async def generate_full(self, *a, **k):
             return LLMResult(text="답", usage=Usage(1, 1, None, "m"))
 
-    result = await A.generate_answer("질문", await _packet(), llm_svc=_Ok())
+    result = await A.generate_answer("질문", await _packet(), llm_svc=_Ok(), profile=None)
     assert result.llm_failed is False
     assert result.llm_failure_reason is None
 

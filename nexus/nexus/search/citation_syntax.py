@@ -54,3 +54,27 @@ def as_quoted_content(text: str) -> str:
         i = j
     out.append(text[i:])
     return "".join(out)
+
+
+def bracket_spans(text: str, start_at: int = 0) -> list[tuple[int, int]]:
+    """짝이 맞는 대괄호 구간 `[a, b)` 목록 — 최상위만(안쪽 중첩은 안 낸다).
+
+    **제목에 대괄호가 들어갈 수 있어** 깊이를 센다(`[출처: [파티룸] 디제잉 정책, 역할 표]`).
+    닫히지 않은 대괄호는 무시한다. 깨진 인용에 크래시하지 않는다. 인용 검증기(`llm/citations.py`)와
+    답 모양 측정(`search/format_compliance.py`)이 이 하나를 쓴다.
+    """
+    out: list[tuple[int, int]] = []
+    i = start_at
+    while (start := text.find("[", i)) != -1:
+        depth, j = 1, start + 1
+        while j < len(text) and depth:
+            if text[j] == "[":
+                depth += 1
+            elif text[j] == "]":
+                depth -= 1
+            j += 1
+        if depth:
+            break
+        out.append((start, j))
+        i = j
+    return out

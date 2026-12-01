@@ -173,7 +173,7 @@ def _write_one_prompt():
     def write():
         evidence_text = format_for_llm(packet)
         # 재작성이 문장을 바꾼 턴 · 답변 근거가 약한 턴 — 시스템 프롬프트의 하위 범주 둘을 다 탄다.
-        build_prompts("재작성된 질의", evidence_text, "사용자가 친 문장", weak_evidence=True)
+        build_prompts("재작성된 질의", evidence_text, "사용자가 친 문장", weak_evidence=True, profile=None)
 
     return write
 
@@ -273,6 +273,6 @@ async def test_the_answer_carries_what_the_packet_was_stamped_with():
     from nexus.llm.answer import generate_answer
     from nexus.search.evidence_packet import EvidencePacket
 
-    result = await generate_answer("질문", EvidencePacket(prompt_version="a1b2c3d4e5f6"), llm_svc=None)
+    result = await generate_answer("질문", EvidencePacket(prompt_version="a1b2c3d4e5f6"), llm_svc=None, profile=None)
     assert result.abstained is True
     assert result.prompt_version == "a1b2c3d4e5f6"

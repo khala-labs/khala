@@ -34,7 +34,7 @@ async def test_generate_answer_provenance_dict_includes_approved_hash():
                       snippet="x", score=0.9, classification="INTERNAL", approved_hash=_HASH)]
     # no snippets path is fine — provenance is built from the packet regardless of the LLM call
     packet = await assemble_packet(hits)
-    result = await generate_answer(query="q", packet=packet, llm_svc=None, route_used="vector")
+    result = await generate_answer(query="q", packet=packet, llm_svc=None, route_used="vector", profile=None)
     assert result.provenance[0]["approved_hash"] == _HASH
 
 

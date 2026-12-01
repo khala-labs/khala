@@ -366,7 +366,7 @@ def query(
                 query=q, packet=packet, llm_svc=llm_svc,
                 route_used=route_used, timing_ms=result.timing_ms,
                 confidence=result.confidence,
-                spans=getattr(result, "spans", None),
+                spans=getattr(result, "spans", None), profile=None,
             )
             typer.echo(answer_result.answer)
             typer.echo(f"\n({answer_result.timing_ms.get('llm_ms', '?')}ms)")

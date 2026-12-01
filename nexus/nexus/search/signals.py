@@ -155,6 +155,18 @@ class SearchSignals:
     #: 필드로 갈린다(migration 051). `0` · `""` = 안 줬다.
     search_text_len: int = 0
     search_text_sha256: str = ""
+    #: 답 형식 프로필(SPEC-nexus-answer-format-profile §3.8, migration 053). 프로필을 안 쓴 요청은
+    #: 전부 None — 0 · False 가 아니다. 줄이기 호출의 비용은 답변 비용과 **다른 칸**이다.
+    answer_profile: str | None = None
+    format_cap: int | None = None
+    visible_chars: int | None = None
+    visible_chars_before: int | None = None
+    over_cap: bool | None = None
+    shortened: bool | None = None
+    format_shorten_input_tokens: int | None = None
+    format_shorten_output_tokens: int | None = None
+    format_shorten_cost_usd: float | None = None
+    format_shorten_ms: int | None = None
 
 
 def extract_signals(
@@ -182,6 +194,8 @@ def extract_signals(
     corpus_version: str | None = None,
     search_fingerprint: str | None = None,
     search_text: str | None = None,
+    answer_format: dict | None = None,
+    shorten_ms: int | None = None,
 ) -> SearchSignals:
     """SearchResult(+선택 AnswerResult)와 진입점 스칼라에서 신호를 조립. 순수.
 
@@ -211,6 +225,12 @@ def extract_signals(
         _usage.get("output_tokens") if _usage else None)
     cost = cost_usd if cost_usd is not None else (
         _usage.get("cost_usd") if _usage else None)
+    # 형식 블록 — 명시가 우선(스트림은 `AnswerResult` 없이 기록한다), 없으면 답이 실은 값.
+    fmt = answer_format if answer_format is not None else (
+        getattr(answer, "format", None) if answer is not None else None)
+    s_ms = shorten_ms if shorten_ms is not None else (
+        getattr(answer, "shorten_ms", None) if answer is not None else None)
+    s_use = (fmt or {}).get("shorten_usage") or {}
     return SearchSignals(
         read_scope=(",".join(read_scope)
                     if read_scope and not isinstance(read_scope, str) else read_scope),
@@ -273,6 +293,16 @@ def extract_signals(
         # 자료와 같은 규칙 — 여기서 길이와 해시가 되고 본문은 신호 객체에 안 들어간다.
         search_text_len=len(search_text or ""),
         search_text_sha256=query_sha256(search_text) if search_text else "",
+        answer_profile=(fmt or {}).get("profile"),
+        format_cap=(fmt or {}).get("cap"),
+        visible_chars=(fmt or {}).get("visible_chars"),
+        visible_chars_before=(fmt or {}).get("visible_chars_before"),
+        over_cap=(fmt or {}).get("over_cap"),
+        shortened=(fmt or {}).get("shortened"),
+        format_shorten_input_tokens=s_use.get("input_tokens"),
+        format_shorten_output_tokens=s_use.get("output_tokens"),
+        format_shorten_cost_usd=s_use.get("cost_usd"),
+        format_shorten_ms=s_ms if fmt else None,
     )
 
 
@@ -340,11 +370,22 @@ async def _insert(sig: SearchSignals) -> int | None:
             degraded,
             fusion_doc_agreement,
             search_text_len,
-            search_text_sha256
+            search_text_sha256,
+            answer_profile,
+            format_cap,
+            visible_chars,
+            visible_chars_before,
+            over_cap,
+            shortened,
+            format_shorten_input_tokens,
+            format_shorten_output_tokens,
+            format_shorten_cost_usd,
+            format_shorten_ms
         ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
             $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30,
-            $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43
+            $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43,
+            $44, $45, $46, $47, $48, $49, $50, $51, $52, $53
         )
         RETURNING id
         """,
@@ -360,6 +401,9 @@ async def _insert(sig: SearchSignals) -> int | None:
         sig.corpus_version, sig.search_fingerprint,
         None if sig.degraded is None else list(sig.degraded), sig.fusion_doc_agreement,
         sig.search_text_len, sig.search_text_sha256,
+        sig.answer_profile, sig.format_cap, sig.visible_chars, sig.visible_chars_before,
+        sig.over_cap, sig.shortened, sig.format_shorten_input_tokens,
+        sig.format_shorten_output_tokens, sig.format_shorten_cost_usd, sig.format_shorten_ms,
     )
 
 

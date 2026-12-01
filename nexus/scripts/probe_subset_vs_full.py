@@ -63,7 +63,7 @@ async def main() -> None:
                                          search=hybrid.hybrid_search, embedding_svc=svc,
                                          question=target["query"], pool=await db.get_pool())
         ev = format_for_llm(packet)
-        _, user = build_prompts(target["query"], ev)
+        _, user = build_prompts(target["query"], ev, profile=None)
         print(f"  근거 {len(packet.snippets)}개 · 프롬프트 {len(user)}자 · "
               f"해시={hashlib.sha256(user.encode()).hexdigest()[:12]}")
     finally:

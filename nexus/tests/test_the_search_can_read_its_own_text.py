@@ -234,7 +234,7 @@ def test_the_stream_splits_the_same_way(client):
     # 「오늘과 같다」는 **답변 근거 자리를 뺀 나머지**다 — 답변 근거는 검색 글로 찾은 것이라 같은 답변 근거를
     # 넣고 견준다(지시문 · 질문 자리 · 자료 필드가 같은가).
     expected = build_prompts(QUESTION, _stream_evidence(), QUESTION,
-                             weak_evidence=_result().confidence.weak)
+                             weak_evidence=_result().confidence.weak, profile=None)
     assert _SEEN["stream_prompts"] == expected, "스트림의 프롬프트가 질문만 보낸 오늘의 요청과 다르다"
     done = [json.loads(line[len("data: "):]) for block in r.text.split("\n\n")
             if block.startswith("event: done") for line in block.split("\n")
@@ -280,8 +280,8 @@ def test_the_field_is_on_both_answer_surfaces_and_not_on_search():
 
 def test_the_prompt_is_today_s_when_the_question_alone_is_shown():
     """⭐ 질문 자리가 오늘과 같다는 것의 뜻 — `query == user_query` 면 한 문장 모양이다."""
-    one = build_prompts(QUESTION, "근거", QUESTION)
-    today = build_prompts(QUESTION, "근거", None)
+    one = build_prompts(QUESTION, "근거", QUESTION, profile=None)
+    today = build_prompts(QUESTION, "근거", None, profile=None)
 
     assert one == today
 

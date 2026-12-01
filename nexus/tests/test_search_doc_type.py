@@ -48,5 +48,5 @@ class _FakeLLM:
 
 async def test_answer_evidence_snippets_include_doc_type():
     packet = await assemble_packet([_hit("RUNBOOK")])
-    result = await generate_answer("질문", packet, _FakeLLM())
+    result = await generate_answer("질문", packet, _FakeLLM(), profile=None)
     assert result.evidence_snippets[0]["doc_type"] == "RUNBOOK"

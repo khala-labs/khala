@@ -106,7 +106,7 @@ def _result() -> SearchResult:
 async def test_without_narration_the_evidence_is_built_and_the_model_is_never_touched():
     packet = await assemble_packet(_result().hits, None, "")   # tenant "" → DB 안 감
 
-    r = await generate_answer("질의", packet, _NoModel(), narrate=False)
+    r = await generate_answer("질의", packet, _NoModel(), narrate=False, profile=None)
 
     assert _TOUCHED == [], f"모델을 만졌다: {_TOUCHED}"
     assert [s["chunk_rid"] for s in r.evidence_snippets] == ["c1", "c2"]
@@ -119,9 +119,9 @@ async def test_the_bundle_is_the_one_the_answer_path_builds():
     res = _result()
     packet = await assemble_packet(res.hits, None, "", fill=res.fill)
 
-    narrated = await generate_answer("질의", packet, _FakeModel(), confidence=res.confidence)
+    narrated = await generate_answer("질의", packet, _FakeModel(), confidence=res.confidence, profile=None)
     bare = await generate_answer("질의", packet, _NoModel(), confidence=res.confidence,
-                                 narrate=False)
+                                 narrate=False, profile=None)
 
     assert _TOUCHED == [], f"모델을 만졌다: {_TOUCHED}"
     assert bare.evidence_snippets == narrated.evidence_snippets
@@ -136,7 +136,7 @@ async def test_the_answer_stage_is_recorded_as_not_run():
     packet = await assemble_packet(_result().hits, None, "")
     spans = SpanSet(max_candidates=100)
 
-    await generate_answer("질의", packet, _NoModel(), spans=spans, narrate=False)
+    await generate_answer("질의", packet, _NoModel(), spans=spans, narrate=False, profile=None)
 
     answer = [s for s in spans.spans if s.stage == "answer"]
     assert len(answer) == 1 and answer[0].fired is False

@@ -369,7 +369,7 @@ async def _default_answer_fn(query: str, tenant, clearance: str,
         query=query, packet=packet, llm_svc=llm_svc,
         route_used=route, timing_ms=search_result.timing_ms,
         confidence=search_result.confidence,
-        spans=getattr(search_result, "spans", None),
+        spans=getattr(search_result, "spans", None), profile=None,
     )
     from nexus.search.signals import extract_signals, record_search
     sig = extract_signals(
