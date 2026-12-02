@@ -58,6 +58,7 @@ SPEC-nexus-per-principal-answer-backend
 SPEC-nexus-query-text-retention
 SPEC-nexus-ranking-precision
 SPEC-nexus-retrieval-backstop-detector
+SPEC-nexus-rewrite-acceptance
 SPEC-nexus-screenshot-text-extraction
 SPEC-nexus-search-recall
 SPEC-nexus-search-signal-completeness

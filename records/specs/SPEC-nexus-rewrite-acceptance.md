@@ -3,7 +3,7 @@ id: SPEC-nexus-rewrite-acceptance
 type: spec
 title: Rewrite acceptance — replace the query rewriter's length multiple with a rule
   chosen offline on recorded rewrites, and stop rewrites from vouching for numbers
-status: in_review
+status: approved
 linked_adrs:
 - ADR-0002
 - ADR-0008
@@ -13,21 +13,41 @@ tags:
 - multi-turn
 - amendment
 date: '2026-12-03'
+approved_by: LivingLikeKrillin
+reviewed_at: '2026-12-02T18:11:49Z'
+content_hash: sha256:6af9842b8e37e9ab7502d3e95fd3adb1f4e9a8d6ee0cc432bb07df4dcebd3df0
 ---
 
 # Rewrite acceptance — replace the query rewriter's length multiple with a rule chosen offline on recorded rewrites, and stop rewrites from vouching for numbers
 
-## 0. Gate and backstop — the owner fills this
+## Backstop record
+
+```yaml
+backstop:
+- row: adr-0008-retrieval-stack
+  reread: performed 2026-12-03 — no new search channel, second index backend, tokenizer or
+    embedding change, or connector. The rewriter's acceptance check and the number check's
+    query side change. Candidate R3 calls the existing tokenize_korean on the rewrite and does
+    not change the tokenizer.
+  clause: none
+  ruling: does-not-fire
+  declared_by: LivingLikeKrillin
+  declared_at: '2026-12-03'
+  reason: >-
+    The owner's ruling of §0.1, in the record's form.
+```
+
+## 0. Gate and backstop
 
 `SPEC-nexus-multi-turn-retrieval` §0 fired the multi-turn retrieval gate for its U1–U4. The query rewriter
 (its U3) is inside that scope. This SPEC changes how a rewrite is accepted and which numbers a rewrite can
 vouch for. It adds no search channel. ADR-0002 and ADR-0008 §3 item 3 make the gate the owner's to
 declare.
 
-> **Declaration:** _the owner declares whether this change is inside the fired multi-turn retrieval gate,
-> or fires a new one._
+> **Declaration:** this change is inside the multi-turn retrieval gate fired on 2026-08-13; no new gate
+> is fired.
 >
-> - **Declared by, date:** _owner · date_
+> - **Declared by, date:** LivingLikeKrillin · 2026-12-03
 
 ### 0.1 ADR-0008 §5 backstop
 
@@ -35,11 +55,12 @@ declare.
 candidate rule (§3.3, R3) calls the existing `tokenize_korean` (`nexus/index/bm25.py`) on the rewrite; that
 reuses the indexing tokenizer and does not change it.
 
-> **Ruling:** _the owner rules whether the backstop fires._
+> **Ruling:** the backstop does **not** fire. Changing how a rewrite is accepted does not widen the
+> retrieval stack.
 >
-> - **Ruled by, date:** _owner · date_
+> - **Ruled by, date:** LivingLikeKrillin · 2026-12-03 (ADR-0008 §5 owner)
 
-**No unit starts, recording included, until both are filled.**
+**No unit started, recording included, before both were filled.**
 
 ## 1. What called for this
 
