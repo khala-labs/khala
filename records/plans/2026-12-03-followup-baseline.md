@@ -68,3 +68,20 @@ revisited before it is merged.
 
 - **Recordings.** `nexus/tests/eval/local/followup-2026-12-03/` (local, not committed).
 - **Report.** `records/audit/2026-12-03-followup-baseline.md`.
+
+## 5. Amendment before any recorded answer (2026-12-03)
+
+**What happened.** The first attempt was stopped before any answer was recorded. The query rewriter timed
+out on every request.
+
+- `nexus/search/rewrite.py` gives the rewrite call 6 seconds (`TIMEOUT_S`), and the keyless backend takes
+  longer than that.
+- After a timeout the path searches with the follow-up sentence as typed ("2번 부분을 더 자세히…"). The
+  arms with history would then measure the backend's latency, not the design.
+
+**The change.** The measurement server is started with the rewrite timeout raised to 120 seconds. The
+launcher sets `rewrite.__kwdefaults__["timeout_s"]`; product code is not changed.
+
+**What it means for the result.** It measures the path as it behaves when the rewrite completes. A backend
+whose rewrite takes longer than 6 seconds gets today's fallback instead. The report states how many
+rewrites changed the query.
