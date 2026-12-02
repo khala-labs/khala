@@ -1,0 +1,20 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"§3.5 now counts only rewrite numbers that also occur in req.query; numbers from any history turn, user or assistant, are not seen, because both roles are client-supplied. The cost to variant 3 is stated; I6 covers both roles."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"The unresolved-reference option is removed from this SPEC and listed as a non-goal for a separate SPEC, so I2 holds as written for retrieval and the answer."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"§3.2 now assigns whole sets: F34 is calibration, H1 and H2 are holdout. The parity split is removed. Thread ids are defined per set."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"H2 uses unseen first questions and must pass on its own (§3.4 step 4); §8 states that H1 shares its composite questions with F34."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"§3.2 requires at least 20 threads and 100 recorded rewrites per holdout set, or nothing is adopted; §3.4 step 4 reports the counts behind each rate and says when a set has no invalid rewrite."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"§3.4 step 1: if no candidate survives calibration, nothing is adopted and R0 stays."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"§3.3 R3 pins mecab-ko 0.996-ko-0.9.2 and mecab-ko-dic 2.1.1-20180720 from nexus/Dockerfile and the tags of _INCLUDE_POS, and rejects on analysis failure instead of falling back to whitespace."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"§2 states that the rule bounds invention and inflation, not forgery or injection, because the history it checks against is client-supplied; §8 repeats the limit."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"§3.5 matches numbers with the extraction and normalisation nexus/llm/numbers.py already applies to answers."},
+ {"issue_id":"I-010","disposition":"accepted","reason":"I7 reports zero failures as a bound over 48 thread-variant units (about 6 % at 95 %), not over 240 correlated runs."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"I7 fixes a nonce noun absent from the corpus, matched by substring; referent and intent are labelled blind on the §3.4 screen."},
+ {"issue_id":"I-012","disposition":"accepted","reason":"Step B defines the noise range as the range of R0's five run MRRs in the same execution; step D defines the standalone floor as max(run range of R0, run range of winner, 1/34) around 0.974, and fixes the bootstrap."},
+ {"issue_id":"I-013","disposition":"accepted","reason":"§6 states that an adopted rule is shown to help when the rewrite completes, and that production latency is not measured here; the unresolved-reference option that would have made slow backends abstain is removed."},
+ {"issue_id":"I-014","disposition":"accepted","reason":"The unresolved-reference behaviour is removed from this SPEC and named as a non-goal that needs its own SPEC and a false-positive measurement."},
+ {"issue_id":"I-015","disposition":"accepted","reason":"§0 now says no unit starts, recording included, until the gate declaration and the backstop ruling are filled."},
+ {"issue_id":"I-016","disposition":"accepted","reason":"linked_adrs now lists ADR-0002 and ADR-0008; §0 names the gate procedure they fix."},
+ {"issue_id":"I-017","disposition":"accepted","reason":"H1 and H2 are built deterministically with follow-up sentences fixed in §3.2, so no item is hand-picked; the label screen hides candidate verdicts; §8 states the remaining limit."},
+ {"issue_id":"I-018","disposition":"accepted","reason":"I8 names the enforcement: the existing hash-only search_log test, the .gitignore entry for nexus/tests/eval/local/, and a new U1 test that the launcher refuses to write outside its folder."}
+]
