@@ -1,0 +1,14 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"§2 now says the 2,210 includes 40 streamed answers, none over the cap, and gives the rate as 9/2,170 non-streamed."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"§2 now places the nine: one rejected in the per-part run, eight in the last run (seven cut, one rejected)."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"§3.2 now notes that the streamed path already used not_needed/still_over for uncut answers, and that shorten_outcome is not a recorded column, so old and new rows do not mix there; old rows are told apart by shortened=true or shortening costs."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"§3.2 now names the four format_shorten_* columns and states the values for profiled rows (streamed or not) and for rows without a profile."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"§3.3 now explains that prompt_version fingerprints the assembly modules' source, why it moves without a prompt change, and that the frozen default prompt hashes are separate."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"New §3.4: load_config rejects no keys, so a config still carrying the old keys loads and the keys have no effect."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"New I7: nothing reads the removed attributes; the recorder uses a None default and a test builds a profiled answer and its signals."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"§5 now states that no surface sends a profile today, that Slack, MCP, A2A and the CLI were never shortened, the longest recorded unprofiled answer (4,393), and that hard limits are the surface's job as for unprofiled answers."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"The §3.2 table now defines over_cap as visible characters of the body against the cap, sources block excluded."},
+ {"issue_id":"I-010","disposition":"accepted","reason":"New §3.5 confirms the full-text check was defined in answer_format.py and called only by shorten; ordinary validation in citations.py does not use it."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"I8 now lists which tests are removed (those whose subject is shortening) and which are kept."},
+ {"issue_id":"I-012","disposition":"accepted","reason":"§2 now gives the sample rule (20, or all if fewer), the resulting roughly 5,000 generations, and why re-running a fixed splitter on recordings cannot test meaning."}
+]

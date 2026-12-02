@@ -18,8 +18,8 @@ from nexus.llm.citations import validate_citations
 from nexus.llm.numbers import number_items, validate_numbers
 from nexus.labels import SYNTHETIC_LABEL
 from nexus.llm.prompts import AnswerProfile, build_prompts, effective_context
-from nexus.search.format_compliance import shape_if_measured, split_sources, visible_chars
-from nexus.llm.answer_format import format_report, shorten, unmeasured as unmeasured_format
+from nexus.search.format_compliance import shape_if_measured
+from nexus.llm.answer_format import format_report, unmeasured as unmeasured_format
 from nexus.providers.llm import LLMService
 from nexus.search.anchor_status import summarize
 from nexus.search.provenance import mark as tier_mark
@@ -96,12 +96,10 @@ class AnswerResult:
     #: 코퍼스의 버전과 검색 핑거프린트 (`search/versions.py`). 같은 이유로 근거 묶음에서 옮긴다.
     corpus_version: str = ""
     search_fingerprint: str = ""
-    #: 답 형식 프로필의 측정과 줄이기(SPEC-nexus-answer-format-profile §3.7). 프로필이 없으면 None —
+    #: 답 형식 프로필의 측정(SPEC-nexus-answer-format-profile §3.7). 프로필이 없으면 None —
     #: 응답에서 키 자체가 빠진다. 기권·실패면 키는 있고 값은 `None`(측정 안 함).
+    #: 넘친 답은 줄이지 않는다(SPEC-nexus-answer-format-no-shortening) — `over_cap` 으로만 알린다.
     format: dict | None = None
-    #: 줄이기 호출의 토큰·비용·시간. `usage` 는 첫 생성만 뜻한다(기존 의미 그대로).
-    shorten_usage: dict | None = None
-    shorten_ms: int | None = None
 
 
 @dataclass
@@ -339,18 +337,9 @@ async def generate_answer(
         result.timing_ms["llm_ms"] = int((time.time() - llm_start) * 1000)
         _verify(result, packet, evidence_text, query, user_query, answer_context)
         if profile is not None:
-            # 크기는 **코드가 센다**. 넘치면 삭제만으로 줄이고, 줄인 글로 인용·숫자를 다시 검증한다 —
-            # 응답과 기록의 검증은 사용자에게 나간 글에 대한 것이어야 한다.
-            before = visible_chars(split_sources(result.answer)[0])
-            sr = await shorten(result.answer, profile, llm_svc, packet,
-                               weak_evidence=result.weak_evidence)
-            result.shorten_usage, result.shorten_ms = sr.usage, sr.ms
-            if sr.outcome == "shortened":
-                result.answer = sr.text
-                _verify(result, packet, evidence_text, query, user_query, answer_context)
-            result.format = format_report(result.answer, profile, before=before,
-                                          shortened=sr.outcome == "shortened", outcome=sr.outcome,
-                                          shorten_usage=sr.usage)
+            # 크기는 **코드가 센다**. 넘쳐도 줄이지 않는다 — 생성한 글을 그대로 내보내고 `over_cap` 으로
+            # 알린다(SPEC-nexus-answer-format-no-shortening). 모델 호출은 한 번뿐이다.
+            result.format = format_report(result.answer, profile)
     except Exception as e:
         # 예외는 **여기서만** 분류한다. 이 자리를 지나면 남는 것은 문자열뿐이고, 문자열은
         # 공급자가 바꾼다 (nexus/llm/failure.py).

@@ -193,41 +193,7 @@ def test_end_gathered_citations_verify_like_inline_ones():
     assert len(block.citations) == 2 and all(c.verified for c in block.citations)
 
 
-# ── I5 / I14 — 단위 나누기와 줄이기 ───────────────────────────────────────────────────────
-
-BODY = ("결론은 A입니다. 근거는 B입니다.\n\n이유는 셋입니다:\n- 첫째 3.5배 빠름 [출처: X. Y, 절] 끝.\n"
-        "- 둘째, 1. 항목\n\n단, 이 수치는 시험 환경에만 적용됩니다. \"인용. 안\" 문장 끝\n마지막 줄")
-
-
-def test_keeping_every_unit_reproduces_the_body_byte_for_byte():
-    units = P.split_units(BODY)
-    assert "".join(u.text for u in units) == BODY
-
-
-def test_sentence_boundaries_skip_decimals_brackets_and_quotes():
-    texts = [u.text.strip() for u in P.split_units(BODY)]
-    assert "- 첫째 3.5배 빠름 [출처: X. Y, 절] 끝." in texts
-    assert "- 둘째, 1. 항목" in texts
-    assert "\"인용. 안\" 문장 끝" in texts
-    assert "마지막 줄" in texts
-
-
-def test_list_items_know_their_introducing_sentence():
-    units = P.split_units(BODY)
-    items = [i for i, u in enumerate(units) if u.kind == "item"]
-    intro = units[items[0]].intro
-    assert units[intro].text.strip() == "이유는 셋입니다:"
-    assert P.with_intros(units, {items[1]}) == {items[1], intro}
-
-
-def test_the_first_paragraph_and_scope_sentences_are_locked():
-    units = P.split_units(BODY)
-    locked = P.locked_units(units, weak_evidence=False)
-    first_para = {i for i, u in enumerate(units) if u.paragraph == 0}
-    assert first_para <= locked
-    scope = next(i for i, u in enumerate(units) if "시험 환경에만" in u.text)
-    assert scope in locked, "범위 문장은 숫자·인용으로는 못 잡는다 — 잠가야 한다"
-
+# ── 도우미 ─────────────────────────────────────────────────────────────────────────────
 
 class _Usage:
     def __init__(self):
@@ -239,107 +205,21 @@ class _Res:
         self.text, self.usage = text, _Usage()
 
 
-class _PickLLM:
-    def __init__(self, reply="", exc=None):
-        self.reply, self.exc, self.calls = reply, exc, 0
-
-    async def generate_full(self, system, user):
-        self.calls += 1
-        if self.exc:
-            raise self.exc
-        return _Res(self.reply)
-
-
 def _long_answer(n_points: int = 6, sources: str = "출처: [출처: A, 1절]") -> str:
     pts = "\n".join(f"- 요점 {i} " + "설명" * 120 for i in range(n_points))
     return f"결론입니다.\n\n요점은 다음과 같습니다:\n{pts}\n\n{sources}"
 
 
-@pytest.mark.asyncio
-async def test_shortening_assembles_only_original_units():
-    text = _long_answer()
-    units = P.split_units(split_sources(text)[0])
-    llm = _PickLLM('{"keep": [1, 3]}')
-    r = await F.shorten(text, P.AnswerProfile("t", 700), llm, _packet("A"), weak_evidence=False,
-                        settings=F.AnswerSettings(True, 5))
-    assert llm.calls == 1
-    assert r.outcome == "shortened"
-    body, sources = split_sources(r.text)
-    assert sources.strip() == "출처: [출처: A, 1절]", "출처 블록은 그대로 다시 붙는다"
-    assert body in "".join(u.text for u in units) or all(
-        u.text in split_sources(text)[0] for u in P.split_units(body))
-    assert units[2].intro is not None and units[units[2].intro].text in body, "항목은 여는 문장을 데려온다"
-    assert visible_chars(body) <= 700
 
-
-@pytest.mark.asyncio
-async def test_restoring_an_intro_that_pushes_over_the_cap_returns_the_original():
-    text = _long_answer(2)
-    units = P.split_units(split_sources(text)[0])
-    cap = visible_chars(units[0].text + units[2].text) + 1   # 항목만 들어가고 여는 문장은 못 들어간다
-    r = await F.shorten(text, P.AnswerProfile("t", cap), _PickLLM('{"keep": [1, 3]}'), _packet("A"),
-                        weak_evidence=False, settings=F.AnswerSettings(True, 5))
-    assert r.text == text and r.outcome in ("locked_over", "still_over")
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("reply,exc", [("", None), ("{\"keep\": [99]}", None), ("not json", None),
-                                       ("", TimeoutError())])
-async def test_bad_shortening_output_returns_the_original(reply, exc):
-    text = _long_answer()
-    r = await F.shorten(text, P.AnswerProfile("t", 700), _PickLLM(reply, exc), _packet("A"),
-                        weak_evidence=False, settings=F.AnswerSettings(True, 5))
-    assert r.text == text and r.outcome == "failed"
-
-
-@pytest.mark.asyncio
-async def test_losing_a_verified_inline_citation_rejects_the_shortening():
-    pts = "\n".join(f"- 요점 {i} " + "설명" * 120 + (" [출처: B, 1절]" if i == 3 else "") for i in range(6))
-    text = f"결론입니다.\n\n요점은 다음과 같습니다:\n{pts}\n\n출처: [출처: A, 1절]"
-    r = await F.shorten(text, P.AnswerProfile("t", 700), _PickLLM('{"keep": [1, 3]}'),
-                        _packet("A", "B"), weak_evidence=False, settings=F.AnswerSettings(True, 5))
-    assert r.outcome == "rejected_citation" and r.text == text
-
-
-@pytest.mark.asyncio
-async def test_a_scope_unit_survives_when_the_model_drops_it():
-    pts = "\n".join(f"- 요점 {i} " + "설명" * 30 for i in range(6))
-    text = (f"결론입니다.\n\n요점은 다음과 같습니다:\n{pts}\n\n단, 이 수치는 시험 환경에만 적용됩니다.\n\n"
-            "출처: [출처: A, 1절]")
-    r = await F.shorten(text, P.AnswerProfile("t", 260), _PickLLM('{"keep": [1, 3]}'), _packet("A"),
-                        weak_evidence=False, settings=F.AnswerSettings(True, 5))
-    assert "시험 환경에만" in r.text
-
-
-@pytest.mark.asyncio
-async def test_shortening_disabled_makes_no_call():
-    llm = _PickLLM('{"keep": [1]}')
-    r = await F.shorten(_long_answer(), P.AnswerProfile("t", 700), llm, _packet("A"),
-                        weak_evidence=False, settings=F.AnswerSettings(False, 5))
-    assert llm.calls == 0 and r.outcome == "disabled"
-
-
-@pytest.mark.asyncio
-async def test_within_the_cap_no_call_is_made():
-    llm = _PickLLM()
-    r = await F.shorten("결론.\n\n출처: [출처: A, 1절]", BRIEF, llm, _packet("A"),
-                        weak_evidence=False, settings=F.AnswerSettings(True, 5))
-    assert llm.calls == 0 and r.outcome == "not_needed"
-
-
-# ── generate_answer: I5 의 실패는 llm_failed 가 아니다, I6 고정 안내문, I13 키 집합 ──────────────
+# ── generate_answer: I6 고정 안내문, I13 키 집합, 줄이지 않는다 ─────────────────────────────
 
 class _AnswerLLM:
-    def __init__(self, answer: str, pick: str = '{"keep": [1, 3]}', fail_pick: bool = False):
-        self.answer, self.pick, self.fail_pick, self.systems = answer, pick, fail_pick, []
+    def __init__(self, answer: str):
+        self.answer, self.systems = answer, []
 
     async def generate_full(self, system, user):
         self.systems.append(system)
-        if len(self.systems) == 1:
-            return _Res(self.answer)
-        if self.fail_pick:
-            raise RuntimeError("shorten backend down")
-        return _Res(self.pick)
+        return _Res(self.answer)
 
 
 @pytest.mark.asyncio
@@ -354,24 +234,19 @@ async def test_generate_answer_reports_format_with_exactly_the_specified_keys():
 
 
 @pytest.mark.asyncio
-async def test_a_failed_shortening_is_not_llm_failed():
+async def test_an_answer_over_the_cap_is_sent_as_generated_with_one_call():
+    """SPEC-nexus-answer-format-no-shortening I1·I2 — 넘쳐도 줄이지 않고 `over_cap` 으로만 알린다."""
     from nexus.llm.answer import generate_answer
-    llm = _AnswerLLM(_long_answer(), fail_pick=True)
+    text = _long_answer()
+    llm = _AnswerLLM(text)
     out = await generate_answer("질문", _packet("A"), llm_svc=llm, profile=P.AnswerProfile("brief", 700))
-    assert out.llm_failed is False
+    assert len(llm.systems) == 1 and out.llm_failed is False
+    assert out.answer == text
+    assert set(out.format) == set(F.FORMAT_KEYS)
     assert out.format["over_cap"] is True and out.format["shortened"] is False
-    assert out.format["shorten_outcome"] == "failed"
-
-
-@pytest.mark.asyncio
-async def test_a_shortened_answer_is_verified_again():
-    from nexus.llm.answer import generate_answer
-    llm = _AnswerLLM(_long_answer())
-    out = await generate_answer("질문", _packet("A"), llm_svc=llm, profile=P.AnswerProfile("brief", 700))
-    assert out.format["shortened"] is True
-    assert out.format["visible_chars"] < out.format["visible_chars_before"]
-    assert [c["title"] for c in out.citations] == ["A"], "검증은 사용자에게 나간 글에 대한 것이다"
-    assert out.shorten_usage and out.shorten_usage["input_tokens"] == 10
+    assert out.format["shorten_outcome"] == "still_over" and out.format["shorten_usage"] is None
+    assert out.format["visible_chars_before"] == out.format["visible_chars"] > 700
+    assert not hasattr(out, "shorten_ms") and not hasattr(out, "shorten_usage")
 
 
 @pytest.mark.asyncio
@@ -386,7 +261,7 @@ async def test_empty_evidence_makes_no_call_and_leaves_format_unmeasured():
 
 
 @pytest.mark.asyncio
-async def test_generation_failure_leaves_format_unmeasured_and_does_not_shorten():
+async def test_generation_failure_leaves_format_unmeasured():
     from nexus.llm.answer import generate_answer
 
     class _Boom:
@@ -457,7 +332,7 @@ def test_an_explicit_table_request_is_allowed_by_the_profile_text():
 def test_profile_text_lives_in_an_assembly_module():
     from nexus.llm import prompt_version as V
     assert "nexus.llm.prompts" in V.ASSEMBLY_MODULES
-    assert "PROFILE_TEXT" in inspect.getsource(P) and "SHORTEN_SYSTEM" in inspect.getsource(P)
+    assert "PROFILE_TEXT" in inspect.getsource(P)
 
 
 def test_profile_text_version_tracks_the_text_and_the_cap():
@@ -481,20 +356,21 @@ def test_sources_rule_names_square_brackets_and_shows_no_round_bracket_form():
 # ── I12 — 기록 ────────────────────────────────────────────────────────────────────────────
 
 def test_signals_carry_the_format_only_for_profiled_answers():
+    """SPEC-nexus-answer-format-no-shortening I4·I7 — 줄이기 칸은 남고, 프로필 행에는 false · null 이 들어간다."""
     from nexus.llm.answer import AnswerResult
     from nexus.search.hybrid import SearchResult
     from nexus.search.signals import extract_signals
-    fmt = F.format_report("결론.\n\n출처: [출처: A, 1절]", BRIEF,
-                          shorten_usage={"input_tokens": 3, "output_tokens": 2, "cost_usd": 0.1})
-    with_p = extract_signals(SearchResult(hits=[]), AnswerResult(format=fmt, shorten_ms=40),
+    fmt = F.format_report("결론.\n\n출처: [출처: A, 1절]", BRIEF)
+    with_p = extract_signals(SearchResult(hits=[]), AnswerResult(format=fmt),
                              path="search_answer", tenant="t", clearance=None, query="q")
     assert (with_p.answer_profile, with_p.format_cap, with_p.over_cap) == ("brief", 1800, False)
-    assert (with_p.format_shorten_input_tokens, with_p.format_shorten_cost_usd) == (3, 0.1)
-    assert with_p.format_shorten_ms == 40
+    assert with_p.shortened is False
+    assert (with_p.format_shorten_input_tokens, with_p.format_shorten_output_tokens,
+            with_p.format_shorten_cost_usd, with_p.format_shorten_ms) == (None, None, None, None)
     without = extract_signals(SearchResult(hits=[]), AnswerResult(),
                               path="search_answer", tenant="t", clearance=None, query="q")
     assert without.answer_profile is None and without.visible_chars is None
-    assert without.format_shorten_ms is None
+    assert without.shortened is None and without.format_shorten_ms is None
 
 
 def test_the_migration_adds_the_columns_the_insert_writes():
@@ -508,21 +384,14 @@ def test_the_migration_adds_the_columns_the_insert_writes():
         assert col in src
 
 
-# ── I15 — 운영 스위치 ─────────────────────────────────────────────────────────────────────
+# ── 걷어 낸 스위치 (SPEC-nexus-answer-format-no-shortening I6) ──────────────────────────────
 
-def test_settings_reject_bad_values(monkeypatch):
-    F.answer_settings.cache_clear()
-    monkeypatch.setattr(F, "load_config", lambda: {"answer": {"shorten_enabled": "yes"}})
-    with pytest.raises(ValueError):
-        F.answer_settings()
-    F.answer_settings.cache_clear()
-    monkeypatch.setattr(F, "load_config", lambda: {"answer": {"shorten_timeout_s": 0}})
-    with pytest.raises(ValueError):
-        F.answer_settings()
-    F.answer_settings.cache_clear()
-    monkeypatch.setattr(F, "load_config", lambda: {})
-    assert F.answer_settings() == F.AnswerSettings(True, 20.0)
-    F.answer_settings.cache_clear()
+def test_the_shortening_switches_and_code_are_gone():
+    cfg = (ROOT / "config.yaml").read_text(encoding="utf-8")
+    assert "shorten_enabled" not in cfg and "shorten_timeout_s" not in cfg
+    src = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "nexus").rglob("*.py"))
+    for name in ("shorten_enabled", "shorten_timeout_s", "answer_settings", "split_units", "shorten("):
+        assert name not in src, name
 
 
 # ── I3 / I8 / I10 / I13 — HTTP 두 표면 (DB 없이, `test_answer_context.py` 의 `wired` 와 같은 방식) ──
@@ -623,7 +492,7 @@ def test_the_streaming_surface_sends_the_profile_to_the_model(client):
     assert P.RULE2_SOURCES_AT_END in seen["systems"][0]
     assert done["answer_profile_used"] == "brief"
     assert set(done["format"]) == set(F.FORMAT_KEYS) and done["format"]["shortened"] is False
-    assert done["format"] == F.format_report(done["answer"], BRIEF, outcome=None), (
+    assert done["format"] == F.format_report(done["answer"], BRIEF), (
         "스트림과 비스트림은 같은 함수로 format 을 만든다")
 
 
@@ -662,6 +531,39 @@ def test_a_labelled_tail_line_reads_the_same_on_both_surfaces(client, monkeypatc
     assert data["format"] == done["format"]
     assert done["format"]["sources_line"] is True
     assert done["format"]["visible_chars"] == visible_chars("결론입니다.")
+
+
+def test_over_the_cap_both_surfaces_report_the_same_block(client, monkeypatch):
+    """SPEC-nexus-answer-format-no-shortening I3 — 넘친 답도 두 표면이 같은 format 을 낸다."""
+    import json
+    from nexus import api
+    c, _ = client
+    answer = "결론입니다. " + "설명" * 1200 + "\n\n출처: [출처: A, 1절]"
+
+    class _Long:
+        configured = True
+        model = "fake"
+
+        async def generate_full(self, system, user, *a, **k):
+            return _Res(answer)
+
+        async def stream(self, system, user, usage_out=None):
+            yield answer[:500]
+            yield answer[500:]
+
+    monkeypatch.setattr(api, "LLMService", lambda *a, **k: _Long())
+    body = {"query": "q", "route": "keyword_only", "answer_profile": "brief"}
+    data = c.post("/search/answer", json=body, headers=_AUTH).json()["data"]
+    done, event = None, None
+    with c.stream("POST", "/search/answer/stream", json=body, headers=_AUTH) as r:
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                event = line[7:]
+            elif line.startswith("data: ") and event == "done":
+                done = json.loads(line[6:])
+    assert data["answer"] == answer
+    assert data["format"] == done["format"]
+    assert done["format"]["over_cap"] is True and done["format"]["shorten_outcome"] == "still_over"
 
 
 def test_without_a_profile_the_response_keys_are_unchanged(client):

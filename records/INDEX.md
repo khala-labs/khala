@@ -13,7 +13,7 @@
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
 
-## 🟢 승인 (71)
+## 🟢 승인 (72)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@
 | SPEC-nexus-answer-evidence-status | Make the answer's own "not in the evidence" machine-readable — a leading status line the code parses, measured offline before it reaches the answer path | LivingLikeKrillin |  | ADR-0002, ADR-0004, ADR-0012 |
 | SPEC-nexus-answer-feedback | Answer feedback: a 👎 is a lead, not a rate | LivingLikeKrillin | 2026-08-14T06:00:00Z | ADR-0002, ADR-0008 |
 | SPEC-nexus-answer-format-multi-part | Answer every part of a multi-part question in the brief profile — defer a part only when the answer would not fit, an amendment to the profile text | LivingLikeKrillin | 2026-12-02 |  |
+| SPEC-nexus-answer-format-no-shortening | Remove shortening from the answer format profile — an answer over the cap is reported, not cut, an amendment to the profile | LivingLikeKrillin | 2026-12-03 |  |
 | SPEC-nexus-answer-format-profile | A caller-chosen answer shape — a named profile replaces the default format rules, and the size is counted by code | LivingLikeKrillin | 2026-12-01 |  |
 | SPEC-nexus-answer-number-verification | Deterministic verification that answer numbers appear in the evidence | LivingLikeKrillin |  |  |
 | SPEC-nexus-answer-quality-ruler | The answer-quality ruler — what it may call an abstention, a wrong document, and a signed label | LivingLikeKrillin | 2026-08-11T16:58:24Z | ADR-0002, ADR-0008, ADR-0010 |

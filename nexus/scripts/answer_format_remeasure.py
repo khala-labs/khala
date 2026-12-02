@@ -148,7 +148,7 @@ async def record(args) -> int:
                     "first": tap.texts[0] if tap.texts else None, "format": ans.format,
                     "citations": ans.citations, "unverified_numbers": ans.unverified_numbers,
                     "llm_failed": ans.llm_failed, "abstained": ans.abstained,
-                    "llm_ms": ans.timing_ms.get("llm_ms"), "shorten_ms": ans.shorten_ms,
+                    "llm_ms": ans.timing_ms.get("llm_ms"), "shorten_ms": getattr(ans, "shorten_ms", None),
                     "total_ms": int((time.time() - t0) * 1000)}
 
     for run in range(args.runs):
