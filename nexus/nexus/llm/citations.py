@@ -15,6 +15,8 @@ from dataclasses import dataclass, replace
 # 인용 문법의 여는 표기는 한 곳에 있다 — 답변 근거 본문에서 그 문법을 벗기는 쪽과 같은 값이다.
 from nexus.search.citation_syntax import CITATION_OPEN as _OPEN
 from nexus.search.citation_syntax import bracket_spans as _bracket_spans
+from nexus.search.citation_syntax import is_citation_span as _is_span
+from nexus.search.citation_syntax import is_labelled_sources_line as _is_labelled_line
 
 
 def _spans(text: str, start_at: int = 0) -> list[tuple[int, int]]:
@@ -209,6 +211,48 @@ def _bare_inner_citations(text: str) -> list[str]:
     return out
 
 
+_PREFIX = re.compile(r"^출처:\s*")
+
+
+def _labelled_line_citations(text: str, known: dict[str, str], ordered: list[str],
+                             listed: list[Citation]) -> list[Citation]:
+    """라벨 붙은 출처 줄의 구간 전부 — 셋째 단계 (SPEC-nexus-citation-shape-tolerance §3.3).
+
+    **라벨이 괄호를 인용이라고 말한다.** 그래서 이 줄에서는 해소 실패도 미검증으로 센다 — 만들어 낸
+    출처 줄이 출처 블록으로 들어가면서 형식 신호만 얻는 일이 없게. 라벨 밖 맨 대괄호는 예전처럼
+    해소될 때만 센다(체크박스·각주·선택지일 수 있다).
+
+    ⚠ **줄마다** 찾는다. 앞쪽에 닫히지 않은 `[` 가 있으면 전체 글을 훑는 앞 두 단계가 거기서 멈추는데,
+    라벨 줄은 그래도 검증을 받아야 한다. 앞 단계가 이미 읽은 구간은 같은 키라 다시 더하지 않는다.
+    """
+    pairs = {(c.title, c.section) for c in listed}
+    titles = {c.title for c in listed}
+    out: list[Citation] = []
+    for line in text.splitlines():
+        if not _is_labelled_line(line):
+            continue
+        for a, b in _bracket_spans(line):
+            if not _is_span(line, a, b):
+                continue
+            inner = line[a + 1:b - 1]
+            key = _PREFIX.sub("", inner.strip())
+            c = _classify(key, known, ordered)
+            if not c.verified:
+                # 줄의 마크업(`[**출처:** A]`)이 실재하는 출처를 미검증으로 만들지 않게 한 번 더.
+                bare = _PREFIX.sub("", inner.replace("**", "").replace("__", "").strip())
+                c2 = _classify(bare, known, ordered)
+                c = c2 if c2.verified else c
+            if c.verified:
+                if (c.title, c.section) not in pairs:
+                    pairs.add((c.title, c.section))
+                    titles.add(c.title)
+                    out.append(c)
+            elif key not in titles:
+                titles.add(key)
+                out.append(Citation(title=key, section="", verified=False))
+    return out
+
+
 def validate_citations(answer_text: str, packet) -> CitationReport:
     """답변의 인용을 packet.snippets 제목과 대조. 순수·무예외.
 
@@ -231,6 +275,8 @@ def validate_citations(answer_text: str, packet) -> CitationReport:
         if c.verified and (c.title, c.section) not in seen:
             seen.add((c.title, c.section))
             citations.append(c)
+
+    citations.extend(_labelled_line_citations(text, known, ordered, citations))
 
     citations = [replace(c, provenance_tier=tiers.get(c.title, "authored")) for c in citations]
     unverified = sum(1 for c in citations if not c.verified)
