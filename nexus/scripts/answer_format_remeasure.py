@@ -128,7 +128,8 @@ async def record(args) -> int:
     require_free(llm, allow_paid=False, what="답 형식 재측정")
     d = _dir(args.set)
     kept = pickle.loads((d / "packets.pkl").read_bytes())
-    profile = PROFILES["brief"] if args.arm == "brief" else None
+    # `brief` 실험군이 쓸 프로필. 기본은 `brief`; `ANSWER_FORMAT_PROFILE=brief-detail` 로 상한만 다른 프로필을 측정한다.
+    profile = PROFILES[os.environ.get("ANSWER_FORMAT_PROFILE", "brief")] if args.arm == "brief" else None
     path = d / f"record-{args.arm}.jsonl"
     done = set()
     if path.exists():
