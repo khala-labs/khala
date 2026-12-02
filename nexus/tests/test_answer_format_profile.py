@@ -641,3 +641,14 @@ def test_evidence_only_with_a_profile_reports_it_unused(client):
                                           "answer_profile": "brief", "evidence_only": True},
                   headers=_AUTH).json()["data"]
     assert data["answer_profile_used"] is None and "format" not in data
+
+
+# ── SPEC-nexus-answer-format-multi-part ──────────────────────────────────────────────────
+
+@pytest.mark.parametrize("name", ["brief", "brief-detail"])
+def test_multi_part_questions_are_answered_part_by_part(name):
+    text = P.PROFILES[name].text
+    assert "**부분마다** 물은 순서대로 답하세요" in text
+    assert "모든 부분을 이렇게 적으면 크기를 넘을 때만" in text
+    assert "주된 판단 하나에 먼저" not in text
+    assert "질문이 여러 부분이면 5번을 따릅니다" in text

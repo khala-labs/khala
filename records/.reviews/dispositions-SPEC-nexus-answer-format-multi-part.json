@@ -1,0 +1,16 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"I4 now states that no existing test checks the wording of items 2 or 5 (they check sources, cap and versions), so all pass unchanged; the stamped body stays the record of 2026-12-01 and this amendment is the current text (§4)."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"§2 now defines 'all three parts covered' as every required fact group present; an answer can address a part and miss one detail, so parts outside that column are not necessarily dropped silently."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"§4 states that the deferral condition depends on the model's own length and cannot be unit-tested; §6 now holds a behavioural check with bounds."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"§2 now gives the pre-registered floor and how it was derived (range of ten runs or one answer), and says the pass is not evidence of safety on facts."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"The cause of the remaining loss is now stated as a hypothesis that no arm isolated (§2)."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"§2 now states ten runs per arm (130 answers) and that 529/530 counts 130 composite and 400 Pack A answers of the per-part run."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"New §3.4: brief and brief-detail share one profile text, so both change; only brief was measured, and brief-detail's larger cap meets the deferral condition less often."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"Item 2 now says item 1 still applies and the per-part answers follow the opening; 'asks several things' is the model's reading, as under the current item 5 (§3.1)."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"Synthetic composites are named as a limit in §5; prose and dependent multi-part questions are not checked."},
+ {"issue_id":"I-010","disposition":"rejected","reason":"The sentence about parts the evidence does not answer is already in profile §3.3 item 5 ('Parts the evidence does not answer are said to be absent, never offered as a next question'); the amendment keeps it unchanged and now says so (§3.1)."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"§3.3 now notes that unprofiled rows get a new prompt_version as with every prompts.py change, and that comparisons across it use the frozen default prompt hash."},
+ {"issue_id":"I-012","disposition":"accepted","reason":"§6 now sets bounds for the next composite measurement ('ask next' at most 45/130, all parts covered at least 38/130) and the reopen rule if either is missed."},
+ {"issue_id":"I-013","disposition":"accepted","reason":"§2 now lists T1-T5 as fixed in the plan."},
+ {"issue_id":"I-014","disposition":"accepted","reason":"§2 now defines a fact group and derives 790 as 79 groups over ten runs, per arm."}
+]
