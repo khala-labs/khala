@@ -1,0 +1,14 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"Every span on a labelled sources line is classified per line by pass 3, even where passes 1 and 2 stopped early; unresolved ones are appended as unverified, so a fabricated tail line that joins the block also raises the unverified count (§3.3, §3.4, I4)."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"Round-bracket citations are removed from this amendment (§2, §5), so no second finder overlaps the square-bracket spans; the later amendment rule is fixed in §5."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"With round brackets out of scope, title-only citations follow the existing _classify whole-title match with section empty; pass-3 entries carry the inner text as title and empty section (§3.3)."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"Resolution keeps today's title map, unique-prefix rule and title-presence meaning; no new ambiguity is added (§3.3)."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"Expected values are fixed per row by an independent script run before any code change, and the re-judgement must match every row (§6)."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"The share threshold is replaced by per-row expected values: exactly 125 new blocks with their body ends, and no other change (§6 items 3-4)."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"The label is the existing _SOURCES_LABEL with its exact behaviour, after the markup _only_citations strips; variants are pinned in I3 (§3.2)."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"Passes 1 and 2 are unchanged and pass 3 appends; I1 requires the old list to be a prefix of the new one (§3.3, I1)."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"Validation runs once on the accumulated text for the done event; I7 pins the stream path with chunks that split a labelled line (§3.3, I7)."},
+ {"issue_id":"I-010","disposition":"accepted","reason":"No code-span rule is claimed or added; the spans are those of the existing square-bracket finder (§3.1)."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"§6 gives the make-up of the 1,600 unique recorded answers, the 1,560 re-judged and why the 40 streamed answers are excluded."},
+ {"issue_id":"I-012","disposition":"accepted","reason":"The forward record is stated: §0, and the specs README row and INDEX.md added at approval, following the earlier amendment; no new README note kind (§5)."}
+]
