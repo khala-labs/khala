@@ -1,0 +1,61 @@
+{
+ "seed": 20261202,
+ "meaning": {
+  "meaning-01": {
+   "set": "packa",
+   "run": 7,
+   "qid": "q029",
+   "meaning_changed": false,
+   "note": "",
+   "at": "2026-12-02T08:19:15+00:00"
+  },
+  "meaning-02": {
+   "set": "composite",
+   "run": 4,
+   "qid": "c08",
+   "meaning_changed": false,
+   "note": "",
+   "at": "2026-12-02T08:20:16+00:00"
+  },
+  "meaning-03": {
+   "set": "packa",
+   "run": 9,
+   "qid": "q029",
+   "meaning_changed": true,
+   "note": "",
+   "at": "2026-12-02T08:20:46+00:00"
+  },
+  "meaning-04": {
+   "set": "packa",
+   "run": 6,
+   "qid": "q006",
+   "meaning_changed": false,
+   "note": "",
+   "at": "2026-12-02T08:21:37+00:00"
+  },
+  "meaning-05": {
+   "set": "composite",
+   "run": 9,
+   "qid": "c08",
+   "meaning_changed": true,
+   "note": "",
+   "at": "2026-12-02T08:22:30+00:00"
+  },
+  "meaning-06": {
+   "set": "composite",
+   "run": 3,
+   "qid": "c08",
+   "meaning_changed": true,
+   "note": "답변 구조화가",
+   "at": "2026-12-02T08:23:34+00:00"
+  },
+  "meaning-07": {
+   "set": "composite",
+   "run": 9,
+   "qid": "c11",
+   "meaning_changed": false,
+   "note": "",
+   "at": "2026-12-02T08:24:22+00:00"
+  }
+ }
+}
