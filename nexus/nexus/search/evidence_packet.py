@@ -144,6 +144,9 @@ class EvidencePacket:
     #: 찍는다. 코퍼스 버전은 DB 가 있어야 셀 수 있다 — 없이 만든 근거 묶음에서는 빈 문자열(모른다)이다.
     corpus_version: str = ""
     search_fingerprint: str = ""
+    #: 이어 묻기 토큰의 refs 중 **지금 정책으로 다시 가져온** 수(SPEC-nexus-followup-answer-reference
+    #: §3.5). 프롬프트에는 안 들어간다. 토큰이 없으면 0 이다.
+    followup_refs_used: int = 0
 
 
 async def assemble_packet(

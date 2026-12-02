@@ -167,6 +167,12 @@ class SearchSignals:
     format_shorten_output_tokens: int | None = None
     format_shorten_cost_usd: float | None = None
     format_shorten_ms: int | None = None
+    #: 이어 묻기 토큰(SPEC-nexus-followup-answer-reference §3.5, migration 054). 토큰을 안 보낸
+    #: 요청은 전부 None. **토큰 자체는 기록하지 않는다**(bearer 값이다, I7).
+    followup_token_status: str | None = None
+    followup_refs_sent: int | None = None
+    followup_refs_used: int | None = None
+    followup_refs_dropped: int | None = None
 
 
 def extract_signals(
@@ -196,6 +202,7 @@ def extract_signals(
     search_text: str | None = None,
     answer_format: dict | None = None,
     shorten_ms: int | None = None,
+    followup: dict | None = None,
 ) -> SearchSignals:
     """SearchResult(+선택 AnswerResult)와 진입점 스칼라에서 신호를 조립. 순수.
 
@@ -303,6 +310,10 @@ def extract_signals(
         format_shorten_output_tokens=s_use.get("output_tokens"),
         format_shorten_cost_usd=s_use.get("cost_usd"),
         format_shorten_ms=s_ms if fmt else None,
+        followup_token_status=(followup or {}).get("token_status"),
+        followup_refs_sent=(followup or {}).get("refs_sent"),
+        followup_refs_used=(followup or {}).get("refs_used"),
+        followup_refs_dropped=(followup or {}).get("refs_dropped"),
     )
 
 
@@ -380,12 +391,16 @@ async def _insert(sig: SearchSignals) -> int | None:
             format_shorten_input_tokens,
             format_shorten_output_tokens,
             format_shorten_cost_usd,
-            format_shorten_ms
+            format_shorten_ms,
+            followup_token_status,
+            followup_refs_sent,
+            followup_refs_used,
+            followup_refs_dropped
         ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
             $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30,
             $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43,
-            $44, $45, $46, $47, $48, $49, $50, $51, $52, $53
+            $44, $45, $46, $47, $48, $49, $50, $51, $52, $53, $54, $55, $56, $57
         )
         RETURNING id
         """,
@@ -404,6 +419,8 @@ async def _insert(sig: SearchSignals) -> int | None:
         sig.answer_profile, sig.format_cap, sig.visible_chars, sig.visible_chars_before,
         sig.over_cap, sig.shortened, sig.format_shorten_input_tokens,
         sig.format_shorten_output_tokens, sig.format_shorten_cost_usd, sig.format_shorten_ms,
+        sig.followup_token_status, sig.followup_refs_sent, sig.followup_refs_used,
+        sig.followup_refs_dropped,
     )
 
 

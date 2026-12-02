@@ -6,6 +6,7 @@
 import { getStatus, streamAnswer, suggestEntities } from '../api.js';
 import { corpusHint } from '../corpus-hint.js';
 import { forRequest } from '../history.js';
+import { tokenAfter } from '../followup.js';
 import { failureNotice } from '../llm-failure.js';
 import { citationReport } from '../citations.js';
 import { trustSignal } from '../doctype-signal.js';
@@ -14,6 +15,8 @@ import { renderMarkdown } from '../components/markdown.js';
 import { showToast } from '../components/toast.js';
 
 let chatHistory = [];
+//: 마지막으로 **완료된** 답의 이어 묻기 토큰(js/followup.js). 보내는 순간 비우고, 완료되면 다시 채운다.
+let answerToken = null;
 let isStreaming = false;
 let autocompleteTimer = null;
 let autocompleteIndex = -1;
@@ -277,6 +280,9 @@ async function submitQuery() {
   appendBubble('assistant', '', bubbleId, true);
 
   let fullAnswer = '';
+  // 보낼 토큰을 꺼내고 비운다 — 이번 답이 중단·실패하면 다음 질문은 토큰 없이 간다.
+  const sentToken = answerToken;
+  answerToken = null;
 
   try {
     await streamAnswer(query, {
@@ -306,6 +312,7 @@ async function submitQuery() {
         // 히스토리 업데이트
         const entry = chatHistory.find(h => h.id === bubbleId);
         if (entry) entry.content = fullAnswer;
+        answerToken = tokenAfter(data);
       },
       onError(data) {
         showToast(data.error || '스트리밍 에러', 'error');
@@ -315,6 +322,7 @@ async function submitQuery() {
       // 이번 질문과 아직 비어 있는 어시스턴트 버블은 **이미 chatHistory 에 들어가 있다**.
       // forRequest 가 그 둘을 떼고, 상한(턴 수·바이트)까지 맞춰 준다.
       history: forRequest(chatHistory),
+      previous_answer_token: sentToken,
     });
   } catch (err) {
     showToast(err.message, 'error');

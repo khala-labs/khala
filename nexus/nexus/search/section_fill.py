@@ -101,6 +101,73 @@ async def fill_for_docs(
             if r["doc_chunks"] <= MAX_DOC_CHUNKS and r["rid"] not in exclude_rids]
 
 
+async def fill_for_chunks(
+    tenant: str | Sequence[str],
+    clearance: str,
+    chunk_rids: list[str],
+    exclude_doc_types: Sequence[str] = (),
+) -> list[dict]:
+    """이어 묻기 토큰이 가리킨 청크를 **지금 요청자의 정책으로** 다시 가져온다
+    (SPEC-nexus-followup-answer-reference §3.4, I4).
+
+    정책 필터는 `fill_for_docs` 와 글자 그대로 같고, 범위와 문서 종류는 **같은 도우미**로 만든다
+    (`tenant_predicate` · `doc_type_exclusion_predicate`) — 사본을 두면 새 격리 규칙이 한쪽에만
+    붙는다. 못 가져온 id(지워졌거나 · 격리됐거나 · 등급이 올랐거나 · 범위 밖이거나 · 제외된
+    종류)는 결과에 없고, 그 수는 부르는 쪽이 센다.
+    """
+    if not chunk_rids:
+        return []
+    from nexus.search.doc_type_filter import doc_type_exclusion_predicate
+
+    tenant_pred, tenant_val = tenant_predicate("c.tenant", 2, tenant)
+    type_pred, type_vals = doc_type_exclusion_predicate("d.doc_type", 4, exclude_doc_types)
+    rows = await db.fetch_all(
+        f"""
+        SELECT c.rid, c.doc_rid, c.section_path, c.chunk_text, c.classification,
+               c.provenance_tier, c.chunk_index, c.source_uri, c.source_version, c.tenant,
+               d.title AS doc_title, d.approved_hash, d.doc_type, d.updated_at,
+               coalesce(d.n_images, 0) AS n_images,
+               coalesce(d.labels, '{{}}') AS labels
+        FROM chunks c
+        JOIN documents d ON d.rid = c.doc_rid AND d.tenant = c.tenant
+        WHERE c.rid = ANY($1::text[])
+          AND {tenant_pred}
+          AND c.classification <= $3::classification_level
+          AND c.is_quarantined = false
+          AND c.status = 'active'
+          AND d.status = 'active'
+          AND d.is_quarantined = false
+          {type_pred}
+        """,
+        chunk_rids, tenant_val, clearance, *type_vals,
+    )
+    return [dict(r) for r in rows]
+
+
+async def followup_chunks(
+    tenant: str | Sequence[str],
+    clearance: str,
+    chunk_rids: list[str],
+    *,
+    exclude_doc_types: Sequence[str] = (),
+    failed: list | None = None,
+) -> list[dict]:
+    """`fill_for_chunks` 를 보강 패스의 규칙으로 감싼다 — 실패는 삼키되 조용하지 않게.
+
+    다른 보강 패스(`paired_chunks` · `referenced_chunks`)와 같은 모양이다: 터지면 빈 목록을
+    돌려주고 `failed` 에 `followup_refs` 를 남긴다. 「가리킨 청크가 없다」와 「가리킨 청크를 못
+    봤다」를 빈 목록 하나로 말하지 않는다.
+    """
+    try:
+        return await fill_for_chunks(tenant, clearance, chunk_rids,
+                                     exclude_doc_types=exclude_doc_types)
+    except Exception as e:  # noqa: BLE001 — 보강 실패가 답을 죽이면 안 된다
+        logger.warning("followup_refs_failed", error=str(e)[:200])
+        if failed is not None and "followup_refs" not in failed:
+            failed.append("followup_refs")
+        return []
+
+
 async def fill_for_sections(
     tenant: str | Sequence[str],
     clearance: str,

@@ -168,7 +168,8 @@ async def test_a_dead_pair_expansion_is_named(monkeypatch):
 #: ⛔ **앞 버전은 `== 2` 라는 상수로 셌다 (고침 2026-09-23).** 보강이 셋이 되자 그 검사가
 #: 빨개졌고, **고치는 방법이 「수를 3 으로 올린다」**였다 — 그러면 검사가 확인이 아니라
 #: **갱신**이 된다. 다음 사람은 보지도 않고 올린다. 이름을 적게 하면 **적으면서 보게 된다.**
-SEAM_ENRICHMENTS = ("corrections_for", "paired_chunks", "referenced_chunks")
+#: `followup_chunks` 는 이어 묻기 토큰이 가리킨 청크다(SPEC-nexus-followup-answer-reference §3.4).
+SEAM_ENRICHMENTS = ("corrections_for", "paired_chunks", "referenced_chunks", "followup_chunks")
 
 
 def test_the_answer_seam_hands_them_the_result_slot():

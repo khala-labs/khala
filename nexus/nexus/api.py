@@ -30,6 +30,7 @@ from nexus.index.graph_extractor import find_entities_in_text, _build_entity_pat
 from nexus.ingest.pipeline import run_ingest
 from nexus.llm.answer import _shown_query, abstention, evidence_view, generate_answer
 from nexus.llm.answer_format import format_report, unmeasured as unmeasured_format
+from nexus.llm import followup_token
 from nexus.llm.failure import classify as classify_failure
 from nexus.llm.citations import validate_citations
 from nexus.llm.numbers import number_items, validate_numbers
@@ -236,6 +237,8 @@ class NexusResponse(BaseModel):
 #: `AnswerRequest.answer_context` 의 상한(파이썬 글자 수). 넘으면 422 이고, 상한은 그 본문의
 #: `ctx.max_length` 로 나간다(편지 15 의 계약).
 ANSWER_CONTEXT_MAX = 8000
+#: 이어 묻기 토큰의 상한. 질문(서버 상한 아래) · refs 10개 · 서명을 넉넉히 담는다.
+FOLLOWUP_TOKEN_MAX = 16384
 
 
 class RequestModel(BaseModel):
@@ -396,6 +399,10 @@ class AnswerRequest(RequestModel):
     #: (`llm/prompts.py` `PROFILES`) — 요청의 자유 글이 시스템 규칙이 되지 않게, 요청은 이름만 싣는다.
     #: 모르는 이름은 **검색 전에** 422 다(조용히 기본으로 떨어지지 않는다). 안 주면 오늘과 같다.
     answer_profile: str | None = None
+    #: 앞 답의 **이어 묻기 토큰** (SPEC-nexus-followup-answer-reference §3.4). 서버가 앞 응답의
+    #: `answer_token` 으로 준 값을 그대로 돌려보낸다. 검사에 실패하면 버려지고 요청은 오늘과 같이
+    #: 돈다 — 왜 버렸는지는 응답의 `followup.token_status` 로 온다. 안 주면 오늘과 같다.
+    previous_answer_token: str | None = Field(default=None, max_length=FOLLOWUP_TOKEN_MAX)
 
 
 def _answer_profile(req) -> "AnswerProfile | None":
@@ -404,6 +411,36 @@ def _answer_profile(req) -> "AnswerProfile | None":
         return resolve_profile(req.answer_profile)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
+
+
+def _followup_check(req, principal: Principal, scope) -> "followup_token.Check | None":
+    """요청의 이어 묻기 토큰을 §3.4 순서대로 검사한다. 토큰을 안 보냈으면 None.
+
+    ⛔ **검색 전에** 부른다 — 받아들인 토큰의 refs 가 근거 묶음에 들어가야 하기 때문이다.
+    결속은 principal 의 등급이다(요청이 고른 상한이 아니다 — 등급은 요청이 고를 수 없다).
+    """
+    if not req.previous_answer_token:
+        return None
+    return followup_token.check(
+        req.previous_answer_token, key=followup_token.key_from_env(),
+        principal=principal.name, tenants=tuple(scope), clearance=principal.clearance,
+        query=req.query)
+
+
+def _answer_token(req, principal: Principal, scope, followup, *, citations, snippets,
+                  abstained: bool, llm_failed: bool) -> str | None:
+    """완료된 답의 토큰(§3.2). 키가 없거나 · 근거만 받았거나 · 기권 · 생성 실패면 None(I6).
+
+    받아들인 토큰으로 만든 답이면 **첫 질문과 refs 를 이어 간다**(I9).
+    """
+    key = followup_token.key_from_env()
+    if key is None or getattr(req, "evidence_only", False) or abstained or llm_failed:
+        return None
+    if followup is not None and followup.accepted:
+        return followup_token.chained(followup.payload, key=key)
+    return followup_token.issue(
+        key=key, principal=principal.name, tenants=tuple(scope), clearance=principal.clearance,
+        question=req.query, refs=followup_token.refs_from(citations, snippets))
 
 
 class SearchAnswerRequest(AnswerRequest):
@@ -901,6 +938,10 @@ async def search_answer(req: SearchAnswerRequest,
         # 뽑은 엔티티는 앞턴의 주제를 모르고, 그래프 경로는 완성된 문장을 전제한다 (SPEC §3.3).
         search_query, channels, rw = await _search_channels(
             req, llm_svc, identifiers=req.identifier_channel)
+        # 이어 묻기 토큰 — 받아들이면 refs 가 근거 묶음에, 앞 질문이 프롬프트에 간다(§3.4).
+        # 근거만 받는 요청은 토큰을 쓰지 않는다(SPEC §3.2). 검사 결과는 그래도 응답에 싣는다.
+        followup = _followup_check(req, principal, _scope)
+        use_followup = followup is not None and followup.accepted and not req.evidence_only
 
         # 엔티티 → 경로 → 검색 → 답변 근거 패킷. 네 API 표면이 같은 함수를 탄다
         # (`search/answer_pipeline.py`) — 패킷은 그 안의 `packet_for_answer` 한 곳에서 만든다.
@@ -909,7 +950,8 @@ async def search_answer(req: SearchAnswerRequest,
             route=req.route, top_k=req.top_k, entity_tenant=principal.tenant,
             deps=_retrieval_deps(config, embedding_svc, graph_repo),
             question=_search_text(req) or req.query,
-            channels=channels, search_opts=_answer_search_opts(req))
+            channels=channels, search_opts=_answer_search_opts(req),
+            followup_refs=followup.refs if use_followup else None)
         search_result, packet = retrieval.search_result, retrieval.packet
         route, entity_rids = retrieval.route, retrieval.entity_rids
 
@@ -941,6 +983,7 @@ async def search_answer(req: SearchAnswerRequest,
             spans=getattr(search_result, "spans", None),
             answer_context=answer_context,
             profile=profile,
+            previous_question=followup.question if use_followup else None,
         )
 
         sig = extract_signals(
@@ -965,6 +1008,9 @@ async def search_answer(req: SearchAnswerRequest,
             # 검색 글도 **길이와 해시만** 남는다. `query`(곧 `query_sha256`)는 계속 질문이다.
             search_text=_search_text(req),
             search_fingerprint=packet.search_fingerprint,
+            followup=followup_token.report(
+                followup, sent=len(followup.refs) if use_followup else 0,
+                used=getattr(packet, "followup_refs_used", 0)),
         )
         await record_search(sig,
             query_text=req.query, principal=principal.name,
@@ -1048,6 +1094,15 @@ async def search_answer(req: SearchAnswerRequest,
                 "search_fingerprint": packet.search_fingerprint,
                 # 답변 근거만 받은 요청인가 — 아래에서 생성 필드가 None 이 되는 이유다.
                 "evidence_only": req.evidence_only,
+                # 이어 묻기 토큰(SPEC-nexus-followup-answer-reference §3.5). 키가 없으면 None.
+                "answer_token": _answer_token(
+                    req, principal, _scope, followup, citations=answer_result.citations,
+                    snippets=packet.snippets, abstained=bool(answer_result.abstained),
+                    llm_failed=bool(answer_result.llm_failed)),
+                # 토큰을 보냈을 때만 값이 있다 — 받아들였나, 아니면 왜 버렸나.
+                "followup": followup_token.report(
+                    followup, sent=len(followup.refs) if use_followup else 0,
+                    used=getattr(packet, "followup_refs_used", 0)),
         }
         if req.answer_profile is not None:
             # 프로필을 보낸 요청에만 싣는다 — 안 보낸 요청의 응답 키는 오늘 그대로다(I1).
@@ -1375,6 +1430,9 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
             # 뽑은 엔티티는 앞턴의 주제를 모르고, 그래프 경로는 완성된 문장을 전제한다 (SPEC §3.3).
             search_query, channels, rw = await _search_channels(
             req, llm_svc, identifiers=req.identifier_channel)
+            # 이어 묻기 토큰 — 비스트림과 **같은 함수**로 검사한다(§3.4).
+            followup = _followup_check(req, principal, _scope)
+            use_followup = followup is not None and followup.accepted
 
             # 엔티티 → 경로 → 검색 → 답변 근거 패킷 — 비스트리밍과 **같은 함수**다.
             # ⛔ 이 경로는 한때 `assemble_packet` 을 직접 불러 정정 확인 패스·페어 확장·코드 값이
@@ -1384,7 +1442,8 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 route=req.route, top_k=req.top_k, entity_tenant=principal.tenant,
                 deps=_retrieval_deps(config, embedding_svc, graph_repo),
                 question=_search_text(req) or req.query,
-                channels=channels, search_opts=_answer_search_opts(req))
+                channels=channels, search_opts=_answer_search_opts(req),
+                followup_refs=followup.refs if use_followup else None)
             search_result, packet = retrieval.search_result, retrieval.packet
             route, entity_rids = retrieval.route, retrieval.entity_rids
 
@@ -1446,7 +1505,8 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 # 사용자 문장을 무시한다 (SPEC-nexus-multi-turn-narration §3.1).
                 system_prompt, user_prompt = build_prompts(
                     _asked_query(req, search_query), evidence_text, req.query,
-                    weak_evidence=weak_evidence, answer_context=answer_context, profile=profile)
+                    weak_evidence=weak_evidence, answer_context=answer_context, profile=profile,
+                    previous_question=followup.question if use_followup else None)
 
                 try:
                     async for chunk in llm_svc.stream(system_prompt, user_prompt, usage_out=usage_out):
@@ -1537,6 +1597,9 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 search_text=_search_text(req),
                 search_fingerprint=packet.search_fingerprint,
                 answer_format=stream_format,
+                followup=followup_token.report(
+                    followup, sent=len(followup.refs) if use_followup else 0,
+                    used=getattr(packet, "followup_refs_used", 0)),
             )
             await record_search(sig,
                 query_text=req.query, principal=principal.name,
@@ -1599,6 +1662,16 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 "search_text_len": len(_search_text(req) or ""),
                 "corpus_version": packet.corpus_version,
                 "search_fingerprint": packet.search_fingerprint,
+                # 이어 묻기 토큰 — 비스트림과 같은 함수, 같은 이름(§3.5). 실제 생성이 끝난 답에만.
+                "answer_token": _answer_token(
+                    req, principal, _scope, followup,
+                    citations=[{"title": c.title, "verified": c.verified}
+                               for c in report.citations],
+                    snippets=packet.snippets,
+                    abstained=bool(abstained) or not has_answer, llm_failed=llm_failed),
+                "followup": followup_token.report(
+                    followup, sent=len(followup.refs) if use_followup else 0,
+                    used=getattr(packet, "followup_refs_used", 0)),
             }
             if req.answer_profile is not None:
                 done_data["answer_profile_used"] = profile.name

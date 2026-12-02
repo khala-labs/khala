@@ -77,6 +77,7 @@ async def retrieve_for_answer(
     search_opts: dict | None = None,
     want_packet: bool = True,
     skip_packet_on_zero_hits: bool = False,
+    followup_refs: list[str] | None = None,
 ) -> Retrieval:
     """Run the shared retrieval sequence for one request.
 
@@ -92,6 +93,8 @@ async def retrieve_for_answer(
         search_opts: HTTP-only `hybrid_search` arguments; ``None`` keeps its defaults.
         want_packet: build the packet at all (`POST /search` passes False).
         skip_packet_on_zero_hits: also skip it when nothing was found (the CLI's condition).
+        followup_refs: chunk ids of an accepted follow-up token (SPEC-nexus-followup-answer-reference
+            §3.4). Passed to `packet_for_answer` only when given, so callers without one are unchanged.
     """
     patterns = deps.build_entity_patterns(deps.load_gazetteer())
     detected = deps.find_entities_in_text(query, patterns)
@@ -111,11 +114,12 @@ async def retrieve_for_answer(
     packet = None
     if want_packet and not (skip_packet_on_zero_hits and not search_result.hits):
         # Evidence for an answer is built by this one call, on every surface.
+        extra = {"followup_refs": list(followup_refs)} if followup_refs else {}
         packet = await deps.packet_for_answer(
             search_result, scope, clearance,
             config=deps.config, search=deps.hybrid_search,
             embedding_svc=deps.embedding_service,
-            question=question or query, pool=await deps.get_pool())
+            question=question or query, pool=await deps.get_pool(), **extra)
 
     return Retrieval(
         search_result=search_result, packet=packet, route=route_used,

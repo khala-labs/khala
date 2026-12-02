@@ -116,6 +116,8 @@ export async function streamAnswer(query, callbacks, opts = {}) {
       route: opts.route || 'auto',
       classification_max: opts.classification_max || 'INTERNAL',
       tenant: opts.tenant || 'default',
+      // 이어 묻기 토큰 — 없으면 필드 자체가 안 간다(js/followup.js).
+      ...(opts.previous_answer_token ? { previous_answer_token: opts.previous_answer_token } : {}),
     }),
   });
 

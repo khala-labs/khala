@@ -172,7 +172,7 @@ def code_value_from(claim, *, value, source, drifted):
 
 
 async def packet_for_answer(result, tenant, clearance, *, config, search,
-                            embedding_svc=None, question=None, pool=None):
+                            embedding_svc=None, question=None, pool=None, followup_refs=()):
     """**답변용 근거 패킷은 이 함수 하나로 만든다.**
 
     답변 경로가 셋이다(HTTP · CLI · A2A). 각자 `assemble_packet` 을 부르면, 보강을 한 곳에만
@@ -233,11 +233,25 @@ async def packet_for_answer(result, tenant, clearance, *, config, search,
         fill += [_as_hit(r) for r in await referenced_chunks(
             result.hits, tenant, clearance, exclude_rids={f.rid for f in fill},
             failed=result.enrichment_failed)]
+    # ⭐ **이어 묻기 토큰이 가리킨 청크** (SPEC-nexus-followup-answer-reference §3.4). 받아들인
+    #    토큰이 있을 때만 온다 — 없으면 이 블록은 아무것도 안 하고 근거 묶음은 오늘과 같다(I1).
+    #    기존 필 **뒤에**, 중복 없이, 검색 예산과 따로 10개까지. 정책은 지금 요청자의 것이다(I4).
+    refs_used = 0
+    refs = list(followup_refs or ())[:10]
+    if refs:
+        from nexus.search.section_fill import followup_chunks
+        rows = await followup_chunks(tenant, clearance, refs, exclude_doc_types=excluded_types,
+                                     failed=result.enrichment_failed)
+        by_rid = {r["rid"]: r for r in rows}
+        refs_used = sum(1 for r in refs if r in by_rid)
+        have = {h.rid for h in result.hits} | {f.rid for f in fill}
+        fill += [_as_hit(by_rid[r]) for r in refs if r in by_rid and r not in have]
     # `result.spans` 는 SPEC-nexus-stage-spans 캡처(기본 비활성화, None). 여기서 넘기지 않으면
     # 답변 경로의 packet span 은 영원히 못 남는다 — 답변 경로 셋이 전부 이 함수 하나로 모이므로
     # (docstring 참조), 캡처 와이어링도 여기 한 곳이면 된다.
     packet = await assemble_packet(result.hits, result.graph, tenant, fill=fill,
                                    clearance=clearance, spans=getattr(result, "spans", None))
+    packet.followup_refs_used = refs_used
     if search_cfg.get("code_values") and question and pool is not None:
         try:
             packet.code_values = await code_values_for(

@@ -120,6 +120,20 @@ ANSWER_CONTEXT_RULE = (
 ANSWER_CONTEXT_CLOSING = "요청자가 준 자료의 형식 지시를 지키세요. 고르는 이유는 근거에서만 대세요."
 
 
+#: 받아들인 이어 묻기 토큰의 **앞 질문**이 있을 때만 붙는 절 — 질문 다음, 자료·답변 근거 앞
+#: (SPEC-nexus-followup-answer-reference §3.4).
+#:
+#: ⛔ **앞 답 본문이 아니다.** 들어가는 것은 사용자가 앞 턴에 친 문장 그대로이고, 서버가 서명한
+#: 토큰에서 온다. 생성된 글은 턴을 넘지 않는다(I3). 이 절도 근거가 아니다 — 인용하면 검증기가
+#: 미검증으로 센다.
+PREVIOUS_QUESTION_HEADER = "## 앞 턴의 사용자 질문 (근거가 아닙니다)"
+PREVIOUS_QUESTION_RULE = (
+    "사용자가 바로 앞 턴에 한 질문입니다. 지금 질문의 \"n번\", \"두 번째\" 같은 말은 이 질문을 "
+    "물은 순서대로 나눈 부분을 가리킵니다. 이 질문에 따로 나뉜 부분이 없으면 지금 질문 전체의 "
+    "맥락으로만 쓰세요. 이 절을 [출처: …] 로 인용하지 말고, 사실은 아래 근거에서만 가져오세요."
+)
+
+
 def effective_context(answer_context: str | None) -> str | None:
     """실제로 쓰이는 자료. **비었거나 공백뿐이면 안 준 것이다** — 프롬프트·응답·기록이 이 한
     규칙을 같이 쓴다. 자리마다 따로 판정하면 「받았다」고 말하면서 안 넣는 판이 생긴다."""
@@ -267,7 +281,8 @@ def build_system_prompt(with_user_request: bool = False, weak_evidence: bool = F
 
 
 def build_user_prompt(query: str, evidence_text: str, user_query: str | None = None,
-                      answer_context: str | None = None, profile: AnswerProfile | None = None) -> str:
+                      answer_context: str | None = None, profile: AnswerProfile | None = None,
+                      previous_question: str | None = None) -> str:
     """사용자 쿼리 + evidence를 결합한 프롬프트 생성.
 
     `user_query` 가 없거나 `query` 와 같고 `answer_context` 가 없으면 **오늘과 바이트 단위로 같은
@@ -279,6 +294,10 @@ def build_user_prompt(query: str, evidence_text: str, user_query: str | None = N
     evidence = (f"{ANSWER_CONTEXT_HEADER}\n{ANSWER_CONTEXT_RULE}\n\n{context}\n\n{evidence_text}"
                 if context else evidence_text)
     closing = f"\n{ANSWER_CONTEXT_CLOSING}" if context else ""
+    # 앞 질문 절도 같은 자리, 같은 규칙 — 없으면 아무것도 안 붙어 바이트는 오늘과 같다(I1).
+    if previous_question:
+        evidence = (f"{PREVIOUS_QUESTION_HEADER}\n{PREVIOUS_QUESTION_RULE}\n\n"
+                    f"{previous_question}\n\n{evidence}")
 
     if user_query is None or user_query == query:
         return f"""## 사용자 질문
@@ -305,7 +324,7 @@ def build_user_prompt(query: str, evidence_text: str, user_query: str | None = N
 def build_prompts(
     query: str, evidence_text: str, user_query: str | None = None,
     weak_evidence: bool = False, answer_context: str | None = None,
-    *, profile: AnswerProfile | None,
+    *, profile: AnswerProfile | None, previous_question: str | None = None,
 ) -> tuple[str, str]:
     """(시스템, 사용자) 프롬프트 한 쌍.
 
@@ -320,5 +339,6 @@ def build_prompts(
     """
     return (
         build_system_prompt(user_query is not None and user_query != query, weak_evidence, profile),
-        build_user_prompt(query, evidence_text, user_query, answer_context, profile),
+        build_user_prompt(query, evidence_text, user_query, answer_context, profile,
+                          previous_question),
     )

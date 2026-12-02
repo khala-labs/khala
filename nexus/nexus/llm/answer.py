@@ -251,6 +251,7 @@ async def generate_answer(
     narrate: bool = True,
     *,
     profile: AnswerProfile | None,
+    previous_question: str | None = None,
 ) -> AnswerResult:
     """답변 근거 기반 답변 생성.
 
@@ -273,6 +274,8 @@ async def generate_answer(
         profile: 답 형식 프로필(SPEC-nexus-answer-format-profile). **기본값이 없다** — 빠뜨린
             호출부는 TypeError 로 드러난다. 없으면 `profile=None` 을 명시한다. 근거만 받는 요청에서는
             쓰이지 않는다(`answer_context` 와 같은 규칙).
+        previous_question: 받아들인 이어 묻기 토큰의 앞 질문(SPEC-nexus-followup-answer-reference
+            §3.4). 앞 답 본문이 아니다. 없으면 프롬프트는 오늘과 바이트 단위로 같다.
 
     Returns:
         AnswerResult
@@ -324,7 +327,8 @@ async def generate_answer(
     result.weak_evidence = bool(confidence is not None and confidence.weak)
     system_prompt, user_prompt = build_prompts(query, evidence_text, user_query,
                                                weak_evidence=result.weak_evidence,
-                                               answer_context=answer_context, profile=profile)
+                                               answer_context=answer_context, profile=profile,
+                                               previous_question=previous_question)
 
     try:
         import time
