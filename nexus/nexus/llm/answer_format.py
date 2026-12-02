@@ -1,64 +1,28 @@
-"""답 형식 프로필의 크기 측정과 줄이기 (SPEC-nexus-answer-format-profile §3.4–3.8).
+"""답 형식 프로필의 크기 측정 (SPEC-nexus-answer-format-profile §3.4·§3.7, SPEC-nexus-answer-format-no-shortening).
 
 두 HTTP 답변 경로가 **이 모듈 하나**를 쓴다 — 상한 고르기, 보이는 글자 수, `format` 블록 조립이
 표면마다 따로 있으면 하나만 고쳐진다(`packet_for_answer` 와 같은 이유).
 
-⛔ **줄이기는 글을 쓰지 않는다.** 모델은 남길 단위 번호만 고르고, 새 본문은 코드가 원문 단위를
-원래 순서로 이어 붙여 만든다. 그래서 줄인 답의 인용과 숫자는 원문의 부분집합이다. 줄이기 지시문과
-단위 나누기는 `llm/prompts.py` 에 산다(`prompt_version` 이 덮는다).
+⛔ **넘친 답을 줄이지 않는다** (SPEC-nexus-answer-format-no-shortening). 예전에는 두 번째 모델 호출이
+남길 단위를 골랐다. 그런데 측정 다섯 번에서 상한을 넘은 답이 2,210건 중 9건뿐이었고, 처음 실제로 돈
+7건 가운데 3건은 사람이 읽기에 뜻이 바뀌었다. 1건은 굵게 표시의 짝을 끊어 깨진 `**` 를 사용자에게
+보냈다. 지금은 생성한 글을 그대로 내보내고, 넘쳤다는 사실만 `over_cap` 으로 알린다.
+`format` 블록의 키는 그대로 둔다 — `shortened` 는 늘 `false`, `shorten_usage` 는 늘 `null` 이다.
 """
 
 from __future__ import annotations
 
-import asyncio
-import functools
-import json
-import re
-import time
-from dataclasses import dataclass
-
-import structlog
-
-from nexus.config import load_config
-from nexus.llm.prompts import (
-    AnswerProfile,
-    build_shorten_prompts,
-    locked_units,
-    split_units,
-    with_intros,
-)
+from nexus.llm.prompts import AnswerProfile
 from nexus.search.citation_syntax import is_labelled_sources_line
 from nexus.search.format_compliance import split_sources, visible_chars
 
-logger = structlog.get_logger()
-
 #: `format` 블록의 키. 측정하지 않았을 때도 **키는 그대로** 두고 값을 `None` 으로 둔다.
+#: 줄이기를 걷어 낸 뒤에도 응답 계약을 바꾸지 않으려고 `shortened` · `shorten_*` 키를 남긴다.
 FORMAT_KEYS = ("profile", "cap", "visible_chars", "visible_chars_before", "over_cap", "shortened",
                "shorten_outcome", "shorten_usage", "sources_line", "profile_text_version")
 
-#: 줄이기 결과 — 기록과 §6 집계가 같은 낱말을 쓴다.
-OUTCOMES = ("not_needed", "shortened", "still_over", "locked_over", "rejected_citation", "failed",
-            "disabled")
-
-
-@dataclass(frozen=True)
-class AnswerSettings:
-    """운영 스위치 둘. **모델에게 가는 글은 바꾸지 않는다** — 그건 코드(`prompts.py`)에 산다."""
-    shorten_enabled: bool = True
-    shorten_timeout_s: float = 20.0
-
-
-@functools.lru_cache(maxsize=1)
-def answer_settings() -> AnswerSettings:
-    """config 의 `answer:` 절을 **한 번** 읽는다. 요청마다 읽으면 검증한 값과 쓴 값이 갈릴 수 있다."""
-    raw = (load_config() or {}).get("answer") or {}
-    enabled = raw.get("shorten_enabled", True)
-    timeout = raw.get("shorten_timeout_s", 20)
-    if not isinstance(enabled, bool):
-        raise ValueError("answer.shorten_enabled 는 true/false 여야 한다")
-    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or timeout <= 0:
-        raise ValueError("answer.shorten_timeout_s 는 양수여야 한다")
-    return AnswerSettings(enabled, float(timeout))
+#: `shorten_outcome` 이 가질 수 있는 값 — 줄이기가 없으므로 상한 안이냐 밖이냐 둘뿐이다.
+OUTCOMES = ("not_needed", "still_over")
 
 
 def has_sources_line(sources: str) -> bool:
@@ -72,127 +36,26 @@ def has_sources_line(sources: str) -> bool:
 
 
 def unmeasured(profile: AnswerProfile) -> dict:
-    """기권 · 고정 안내문 · 생성 실패 — 잴 것이 없다. 키는 남기고 값은 `None`(프로필 이름만)."""
+    """기권 · 고정 안내문 · 생성 실패 — 측정할 글이 없다. 키는 남기고 값은 `None`(프로필 이름만)."""
     out = dict.fromkeys(FORMAT_KEYS)
     out["profile"] = profile.name
     return out
 
 
-def format_report(text: str, profile: AnswerProfile, *, before: int | None = None,
-                  shortened: bool = False, outcome: str | None = None,
-                  shorten_usage: dict | None = None) -> dict:
+def format_report(text: str, profile: AnswerProfile) -> dict:
     """사용자에게 **나간 글**의 `format` 블록. 두 HTTP 경로가 이것만 부른다."""
     body, sources = split_sources(text)
     chars = visible_chars(body)
+    over = chars > profile.max_chars
     return {
         "profile": profile.name,
         "cap": profile.max_chars,
         "visible_chars": chars,
-        "visible_chars_before": chars if before is None else before,
-        "over_cap": chars > profile.max_chars,
-        "shortened": shortened,
-        "shorten_outcome": outcome if outcome is not None else
-        ("not_needed" if chars <= profile.max_chars else "still_over"),
-        "shorten_usage": shorten_usage,
+        "visible_chars_before": chars,
+        "over_cap": over,
+        "shortened": False,
+        "shorten_outcome": "still_over" if over else "not_needed",
+        "shorten_usage": None,
         "sources_line": has_sources_line(sources),
         "profile_text_version": profile.text_version,
     }
-
-
-_KEEP_JSON = re.compile(r"\{.*\}", re.S)
-
-
-def parse_keep(raw: str, n_units: int) -> set[int] | None:
-    """모델 출력 → 남길 단위 번호(0부터). 형식이 틀리면 None — 그때는 원문을 돌려준다."""
-    m = _KEEP_JSON.search(raw or "")
-    if not m:
-        return None
-    try:
-        keep = json.loads(m.group(0)).get("keep")
-    except (ValueError, AttributeError):
-        return None
-    if not isinstance(keep, list) or not keep:
-        return None
-    out: set[int] = set()
-    for k in keep:
-        if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= n_units:
-            return None
-        out.add(k - 1)
-    return out
-
-
-@dataclass
-class ShortenResult:
-    text: str
-    outcome: str
-    usage: dict | None = None
-    ms: int | None = None
-
-
-def _inline_verified(text: str, packet) -> set[tuple[str, str]]:
-    from nexus.llm.citations import validate_citations
-    return {(c.title, c.section) for c in validate_citations(text, packet).citations if c.verified}
-
-
-def _full_report_kept(original: str, final: str, packet) -> bool:
-    """줄인 전체 글의 인용 보고가 원문과 같은가 — 검증된 (제목, 섹션) 집합이 같고, 미검증 제목은 줄기만 한다."""
-    from nexus.llm.citations import validate_citations
-    a, b = validate_citations(original, packet), validate_citations(final, packet)
-    va = {(c.title, c.section) for c in a.citations if c.verified}
-    vb = {(c.title, c.section) for c in b.citations if c.verified}
-    ua = {c.title for c in a.citations if not c.verified}
-    ub = {c.title for c in b.citations if not c.verified}
-    return va == vb and ub <= ua
-
-
-async def shorten(text: str, profile: AnswerProfile, llm_svc, packet, *, weak_evidence: bool,
-                  settings: AnswerSettings | None = None) -> ShortenResult:
-    """본문이 상한을 넘으면 **삭제만으로** 줄인다. 못 줄이면 원문과 그 이유를 돌려준다.
-
-    줄이기 실패는 `llm_failed` 가 아니다 — 답은 이미 있고, 크기만 못 맞췄다.
-    """
-    settings = settings or answer_settings()
-    body, sources = split_sources(text)
-    if visible_chars(body) <= profile.max_chars:
-        return ShortenResult(text, "not_needed")
-    if not settings.shorten_enabled:
-        return ShortenResult(text, "disabled")
-    units = split_units(body)
-    locked = locked_units(units, weak_evidence)
-    # 잠긴 단위만으로도 넘치면 모델을 부를 까닭이 없다.
-    if visible_chars("".join(units[i].text for i in sorted(with_intros(units, locked)))) > profile.max_chars:
-        return ShortenResult(text, "locked_over")
-    system, user = build_shorten_prompts(units, profile.max_chars)
-    start = time.time()
-    usage: dict | None = None
-    try:
-        r = await asyncio.wait_for(llm_svc.generate_full(system, user),
-                                   timeout=settings.shorten_timeout_s)
-        u = r.usage
-        usage = {"input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
-                 "cost_usd": u.cost_usd, "model": u.model}
-        picked = parse_keep(r.text, len(units))
-    except Exception as e:  # noqa: BLE001 — 시간 초과·공급자 오류 모두 "원문을 돌려준다" 한 갈래
-        logger.warning("answer_shorten_failed", error=str(e))
-        return ShortenResult(text, "failed", usage, int((time.time() - start) * 1000))
-    ms = int((time.time() - start) * 1000)
-    if picked is None:
-        return ShortenResult(text, "failed", usage, ms)
-    keep = with_intros(units, picked | locked)
-    new_body = "".join(units[i].text for i in sorted(keep))
-    new_text = new_body + sources
-    # 출처 블록은 그대로 다시 붙으므로 잃을 수 없다. 본문의 인라인 인용은 잃을 수 있다 —
-    # 검증된 인라인 인용이 빠졌는데 그 문서가 출처 블록에도 없으면 기각한다.
-    lost = _inline_verified(body, packet) - _inline_verified(new_body, packet)
-    in_block = _inline_verified(sources, packet)
-    if lost - in_block:
-        return ShortenResult(text, "rejected_citation", usage, ms)
-    # 전체 글로 한 번 더 — 블록을 그대로 다시 붙여도, 앞쪽의 닫는 괄호가 지워지면 검증기가 블록의
-    # 인용에 닿지 못하거나 미검증 제목이 바뀐다. 닫히지 않은 괄호 뒤가 풀려 인용이 **새로 생길** 수도
-    # 있다. 프로필 SPEC §3.5 의 "줄인 답의 인용은 원문의 부분집합" 을 여기서 지킨다
-    # (SPEC-nexus-citation-shape-tolerance §3.5).
-    if not _full_report_kept(text, new_text, packet):
-        return ShortenResult(text, "rejected_citation", usage, ms)
-    if visible_chars(new_body) > profile.max_chars:
-        return ShortenResult(text, "locked_over" if keep - picked else "still_over", usage, ms)
-    return ShortenResult(new_text, "shortened", usage, ms)

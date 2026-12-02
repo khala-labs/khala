@@ -1510,7 +1510,7 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
             # (SPEC-nexus-answer-format-profile §3.6). 고정 안내문·실패면 값은 None(측정 안 함).
             stream_format = None
             if profile is not None:
-                stream_format = (format_report(full_answer, profile, outcome=None)
+                stream_format = (format_report(full_answer, profile)
                                  if has_answer and not llm_failed else unmeasured_format(profile))
             sig = extract_signals(
                 search_result, None, path="search_answer_stream",
