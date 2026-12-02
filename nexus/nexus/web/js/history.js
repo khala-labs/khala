@@ -8,8 +8,27 @@
 
 export const MAX_TURNS = 8;
 export const MAX_BYTES = 8 * 1024;
+// 어시스턴트 한 턴의 상한 — 서버 `ASSISTANT_TURN_BYTES` 와 같은 값. 직전 답 하나가 8 KiB 를
+// 넘으면 이력이 통째로 비던 결함을 막는다(2026-12-03). 답은 결론부터 쓰므로 앞부분이면 된다.
+export const ASSISTANT_TURN_BYTES = 2 * 1024;
+export const TRUNCATION_MARK = '…';
 
 const bytes = (s) => new TextEncoder().encode(s || '').length;
+
+/** UTF-8 로 maxBytes 안에 드는 앞부분. 잘렸으면 끝에 표시를 붙인다(그것까지 센다). 글자 중간에서 자르지 않는다. */
+export function headWithin(text, maxBytes) {
+  if (bytes(text) <= maxBytes) return text;
+  const budget = maxBytes - bytes(TRUNCATION_MARK);
+  let out = '';
+  let used = 0;
+  for (const ch of text) {
+    const n = bytes(ch);
+    if (used + n > budget) break;
+    out += ch;
+    used += n;
+  }
+  return out.trimEnd() + TRUNCATION_MARK;
+}
 
 /**
  * 화면의 말풍선 목록 → 서버에 보낼 이력.
@@ -28,7 +47,10 @@ export function forRequest(bubbles, dropTrailing = 2) {
   const turns = kept
     .filter((b) => b && typeof b.content === 'string' && b.content.trim() !== '')
     .filter((b) => b.role === 'user' || b.role === 'assistant')
-    .map((b) => ({ role: b.role, content: b.content }));
+    .map((b) => ({
+      role: b.role,
+      content: b.role === 'assistant' ? headWithin(b.content, ASSISTANT_TURN_BYTES) : b.content,
+    }));
 
   // **뒤에서부터** 담는다. 오래된 맥락보다 최근 맥락이 이번 질문을 푸는 데 쓰인다.
   const out = [];

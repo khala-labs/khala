@@ -73,3 +73,31 @@ describe('forRequest', () => {
     expect(forRequest(undefined)).toEqual([]);
   });
 });
+
+describe('long answers', () => {
+  it('cuts a long answer to its head instead of emptying the history', async () => {
+    // 2026-12-03: 직전 답 하나가 8 KiB 를 넘으면 이력이 통째로 비었다.
+    const { ASSISTANT_TURN_BYTES, TRUNCATION_MARK } = await import('./history.js');
+    const answer = '결론입니다. ' + '가'.repeat(4000);
+    const bubbles = [
+      turn('user', '앞 질문'), turn('assistant', answer),
+      turn('user', '이번'), turn('assistant', ''),
+    ];
+    const out = forRequest(bubbles);
+    expect(out.map((t) => t.role)).toEqual(['user', 'assistant']);
+    expect(out[1].content.startsWith('결론입니다.')).toBe(true);
+    expect(out[1].content.endsWith(TRUNCATION_MARK)).toBe(true);
+    expect(new TextEncoder().encode(out[1].content).length).toBeLessThanOrEqual(ASSISTANT_TURN_BYTES);
+  });
+
+  it('never cuts a user turn', () => {
+    const q = '나'.repeat(1000);
+    const out = forRequest([turn('user', q), turn('user', '이번'), turn('assistant', '')]);
+    expect(out).toEqual([turn('user', q)]);
+  });
+
+  it('uses the same cap as the server', async () => {
+    const { ASSISTANT_TURN_BYTES } = await import('./history.js');
+    expect(ASSISTANT_TURN_BYTES).toBe(2 * 1024);
+  });
+});

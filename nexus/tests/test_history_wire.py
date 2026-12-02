@@ -288,3 +288,12 @@ def test_without_history_the_answerer_gets_the_query_unchanged(client, monkeypat
     client.post("/search/answer", json={"query": "로그인 정책", "route": "keyword_only"},
                 headers=_AUTH)
     assert seen["query"] == "로그인 정책"
+
+
+def test_head_within_cuts_on_characters_and_marks_the_cut():
+    from nexus.search.history import TRUNCATION_MARK, head_within
+    assert head_within("짧다", 100) == "짧다"
+    cut = head_within("가" * 100, 31)                 # 3바이트 글자 — 중간에서 자르면 깨진다
+    assert cut.endswith(TRUNCATION_MARK)
+    assert len(cut.encode("utf-8")) <= 31
+    cut.encode("utf-8").decode("utf-8")

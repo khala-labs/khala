@@ -125,6 +125,26 @@ def test_bytes_are_counted_so_one_long_answer_cannot_blow_the_cap():
     assert total <= MAX_BYTES
 
 
+def test_a_long_answer_is_cut_to_its_head_instead_of_emptying_the_history():
+    """2026-12-03: 직전 답 하나가 8 KiB 를 넘으면 이력이 통째로 비었다. 이제 앞부분만 담는다."""
+    from nexus.search.history import ASSISTANT_TURN_BYTES, TRUNCATION_MARK
+    answer = "결론입니다. " + "가" * 4000              # 12,000 바이트가 넘는 답
+    turns = T.to_turns([_msg("앞 질문", "1"), _msg(answer, "2", bot=True)])
+    assert [t["role"] for t in turns] == ["user", "assistant"]
+    cut = turns[1]["content"]
+    assert cut.startswith("결론입니다.") and cut.endswith(TRUNCATION_MARK)
+    assert len(cut.encode("utf-8")) <= ASSISTANT_TURN_BYTES
+    assert turns[0]["content"] == "앞 질문"
+
+
+def test_a_user_turn_is_never_cut():
+    from nexus.search.history import ASSISTANT_TURN_BYTES
+    q = "나" * 1000                                 # 3,000 바이트 — 어시스턴트 상한보다 길다
+    turns = T.to_turns([_msg(q, "1")])
+    assert turns == [{"role": "user", "content": q}]
+    assert len(q.encode("utf-8")) > ASSISTANT_TURN_BYTES
+
+
 # ── 읽을 수 없을 때 ────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("err", [
