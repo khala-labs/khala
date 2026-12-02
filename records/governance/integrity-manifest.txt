@@ -29,6 +29,7 @@ SPEC-nexus-answer-quality-ruler
 SPEC-nexus-answer-staleness-warning
 SPEC-nexus-audit-query-hash
 SPEC-nexus-bm25-length-normalization
+SPEC-nexus-citation-shape-tolerance
 SPEC-nexus-citation-validation
 SPEC-nexus-claude-code-llm-dev-backend
 SPEC-nexus-design-corpus-cutover

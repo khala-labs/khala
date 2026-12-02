@@ -13,7 +13,7 @@
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
 
-## 🟢 승인 (70)
+## 🟢 승인 (71)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@
 | SPEC-nexus-answer-staleness-warning | Deterministic staleness warning on answer evidence (Unit 1, backend) | LivingLikeKrillin |  |  |
 | SPEC-nexus-audit-query-hash | The audit hash re-identifies retained questions, and salt does not fix it | LivingLikeKrillin | 2026-08-14T08:00:00Z | ADR-0002, ADR-0008 |
 | SPEC-nexus-bm25-length-normalization | Length normalisation for the keyword leg — an amendment to the cover-density choice | LivingLikeKrillin | 2026-09-03T18:40:00Z | ADR-0004, ADR-0006 |
+| SPEC-nexus-citation-shape-tolerance | Read the sources line the model actually writes — a labelled line of brackets is a sources line and its brackets are citations, an amendment to citation validation and the sources block | LivingLikeKrillin | 2026-12-02 | ADR-0004, ADR-0006 |
 | SPEC-nexus-citation-validation | Verify the LLM's citations against the evidence — the code checks, it doesn't trust | LivingLikeKrillin |  | ADR-0004, ADR-0006 |
 | SPEC-nexus-claude-code-llm-dev-backend | A dev LLM backend that routes narration through the running Claude Code — no paid key | LivingLikeKrillin |  | ADR-0004 |
 | SPEC-nexus-design-corpus-cutover | Retire the copy and read the source — a gap is safer than an overlap | LivingLikeKrillin |  | ADR-0002, ADR-0006, ADR-0008 |

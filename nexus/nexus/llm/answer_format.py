@@ -27,6 +27,7 @@ from nexus.llm.prompts import (
     split_units,
     with_intros,
 )
+from nexus.search.citation_syntax import is_labelled_sources_line
 from nexus.search.format_compliance import split_sources, visible_chars
 
 logger = structlog.get_logger()
@@ -61,8 +62,13 @@ def answer_settings() -> AnswerSettings:
 
 
 def has_sources_line(sources: str) -> bool:
-    """출처 블록에 접두 인용이 하나라도 있는가."""
-    return "[출처:" in (sources or "")
+    """출처 블록에 접두 인용이 있거나, 라벨 붙은 출처 줄이 있는가.
+
+    라벨 줄은 검증기가 줄마다 전부 확인하므로(`llm/citations.py`), 이 값이 새로 참이 되는 줄은 늘
+    검증을 거친 줄이다. 라벨 없는 줄은 예전 그대로 접두 인용 글자만 본다.
+    """
+    sources = sources or ""
+    return "[출처:" in sources or any(is_labelled_sources_line(x) for x in sources.splitlines())
 
 
 def unmeasured(profile: AnswerProfile) -> dict:
@@ -128,6 +134,17 @@ def _inline_verified(text: str, packet) -> set[tuple[str, str]]:
     return {(c.title, c.section) for c in validate_citations(text, packet).citations if c.verified}
 
 
+def _full_report_kept(original: str, final: str, packet) -> bool:
+    """줄인 전체 글의 인용 보고가 원문과 같은가 — 검증된 (제목, 섹션) 집합이 같고, 미검증 제목은 줄기만 한다."""
+    from nexus.llm.citations import validate_citations
+    a, b = validate_citations(original, packet), validate_citations(final, packet)
+    va = {(c.title, c.section) for c in a.citations if c.verified}
+    vb = {(c.title, c.section) for c in b.citations if c.verified}
+    ua = {c.title for c in a.citations if not c.verified}
+    ub = {c.title for c in b.citations if not c.verified}
+    return va == vb and ub <= ua
+
+
 async def shorten(text: str, profile: AnswerProfile, llm_svc, packet, *, weak_evidence: bool,
                   settings: AnswerSettings | None = None) -> ShortenResult:
     """본문이 상한을 넘으면 **삭제만으로** 줄인다. 못 줄이면 원문과 그 이유를 돌려준다.
@@ -169,6 +186,12 @@ async def shorten(text: str, profile: AnswerProfile, llm_svc, packet, *, weak_ev
     lost = _inline_verified(body, packet) - _inline_verified(new_body, packet)
     in_block = _inline_verified(sources, packet)
     if lost - in_block:
+        return ShortenResult(text, "rejected_citation", usage, ms)
+    # 전체 글로 한 번 더 — 블록을 그대로 다시 붙여도, 앞쪽의 닫는 괄호가 지워지면 검증기가 블록의
+    # 인용에 닿지 못하거나 미검증 제목이 바뀐다. 닫히지 않은 괄호 뒤가 풀려 인용이 **새로 생길** 수도
+    # 있다. 프로필 SPEC §3.5 의 "줄인 답의 인용은 원문의 부분집합" 을 여기서 지킨다
+    # (SPEC-nexus-citation-shape-tolerance §3.5).
+    if not _full_report_kept(text, new_text, packet):
         return ShortenResult(text, "rejected_citation", usage, ms)
     if visible_chars(new_body) > profile.max_chars:
         return ShortenResult(text, "locked_over" if keep - picked else "still_over", usage, ms)
