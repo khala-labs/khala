@@ -40,9 +40,13 @@
 - **결과.** 다섯 번의 측정 가운데 처음으로 줄인 답이 나왔다. 7건(`composite` 4, `packa` 3)이었고, 1건은 인용 보고가 바뀌어 기각됐다.
   - 줄이기 시간 중앙값은 약 6초였다.
 - **사람이 읽은 결과(SPEC-nexus-answer-format-profile §6 항목 8).** 소유자가 7건을 원문과 나란히 읽었고, 3건에서 뜻이 바뀌었다. 표시는 [2026-12-02-answer-format-part-details-marks.json](2026-12-02-answer-format-part-details-marks.json) 에 있다.
-  - `packa` q029 회차 9: CoreDNS 동작 확인 방법(`nslookup`)과 업그레이드 시 Corefile 보존 주의가 지워졌다.
-  - `composite` c08 회차 9: liveness 에 `failureThreshold` 를 높게 두는 흔한 패턴, gRPC 프로브의 `service` 필드, `RuntimeClass` 로 테인트를 묶는 방법이 지워졌다.
-  - `composite` c08 회차 3: 소유자 메모는 "답변 구조화가"였다. 아래 결함 때문에 답의 구조가 깨졌다.
+  - 뜻이 바뀌었다고 표시된 3건은 `packa` q029 회차 9, `composite` c08 회차 9, `composite` c08 회차 3 이다. 표시 파일과 표본을 회차·문항으로 맞춰 확인했다.
+  - 메모는 c08 회차 3 에만 있다("답변 구조화가"). 나머지 두 건은 메모가 없어, **왜** 뜻이 바뀌었다고 봤는지는 기록되지 않았다.
+  - 아래는 각 건에서 줄이기가 **지운 단위**다. 작성자가 원문과 줄인 답을 대조해 뽑은 것이며, 소유자가 밝힌 이유가 아니다.
+    - `packa` q029 회차 9: CoreDNS 동작 확인 방법(`nslookup`)과, 업그레이드 시 Corefile 보존에 관한 주의.
+    - `composite` c08 회차 9: liveness 에 `failureThreshold` 를 높게 두는 흔한 패턴, gRPC 프로브의 `service` 필드, `kubectl cluster-info` 로 빌트인 서비스를 확인하는 방법, `RuntimeClass` 로 테인트를 묶는 방법.
+    - `composite` c08 회차 3: 아래 결함이 난 답이다. 줄인 답에 `**` 가 5개(홀수) 남아 하나가 짝을 잃었다. 메모 "답변 구조화가"와 이 결함을 잇는 것은 작성자의 해석이다.
+  - 구조가 깨진 답은 뜻이 바뀐 3건 가운데 하나다. 따로 더해지는 네 번째 건이 아니다.
 - **새 결함 — 줄이기가 마크다운을 깨뜨린다.**
   - 단위 나누기(`split_units`)가 `**1. livenessProbe / readinessProbe 분리 설정**` 의 "1." 뒤를 문장 끝으로 보고 잘랐다.
   - 줄이기가 앞쪽 `**1.` 만 지워서, 짝을 잃은 `**` 가 사용자에게 나간 답에 글자로 남았다(c08 회차 3).
