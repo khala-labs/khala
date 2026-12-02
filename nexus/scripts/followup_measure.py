@@ -2,11 +2,12 @@
 
     build   얼린 첫 답(답 형식 2026-12-02 per-part `brief`, 복합 질문 회차 0–2)에서 필수 사실이 빠진
             부분마다 이어 묻기 항목 하나를 만든다. 결정적이다.
-    record  --arm full|cut|standalone --runs N --base URL --token T :
+    record  --arm full|cut|standalone|relaxed --runs N --base URL --token T :
             실제 `POST /search/answer` 에 묻고 **기록만** 한다(채점하지 않는다).
               full        이력 = [첫 질문, 첫 답 그대로], 질의 = "{n}번 부분을 더 자세히 알려 주세요."
               cut         같은 질의, 첫 답을 앞 2 KiB 로 자른 이력(웹·슬랙 클라이언트가 보내는 모양)
               standalone  이력 없음, 질의 = 그 부분의 원래 질문(상한)
+              relaxed     full 과 같은 요청. 재작성 길이 배수 규칙을 끈 서버에 보낸다
     judge   기록을 읽어 계획 §3 의 값을 계산한다.
 
 **지출 0** — 서버가 키리스 브리지로 답한다. 기록은 `tests/eval/local/followup-2026-12-03/`.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import statistics as st
 import sys
 import time
@@ -31,10 +33,13 @@ LABELS = ROOT / "tests" / "eval" / "ko" / "answer-labels.yaml"
 LOCAL = ROOT / "tests" / "eval" / "local"
 FIRST = LOCAL / "answer-format-2026-12-02-multipart" / "composite" / "record-brief.jsonl"
 PACKETS = LOCAL / "answer-format-2026-12-02" / "composite" / "packets.pkl"
-OUT = LOCAL / "followup-2026-12-03"
+#: 측정마다 기록 폴더를 가른다 — 다른 측정의 기록과 섞이지 않게.
+OUT = LOCAL / os.environ.get("FOLLOWUP_DIR", "followup-2026-12-03")
 TENANT = "ko_eval_packa"
 FIRST_RUNS = (0, 1, 2)
-ARMS = ("full", "cut", "standalone")
+#: `relaxed` 의 요청은 `full` 과 같다. 다른 것은 서버다 — 재작성 길이 배수 규칙을 끈 채로 띄운다
+#: (records/plans/2026-12-03-followup-rewrite-length.md).
+ARMS = ("full", "cut", "standalone", "relaxed")
 CONCURRENCY = 3
 #: 웹·슬랙 클라이언트가 이력에 담는 어시스턴트 한 턴의 상한(`nexus/search/history.py`, #81).
 CUT_BYTES = 2 * 1024
@@ -84,7 +89,7 @@ def build(args) -> int:
 def _request(item: dict, arm: str) -> dict:
     if arm == "standalone":
         return {"query": item["part_query"], "tenant": TENANT, "answer_profile": "brief", "history": []}
-    answer = item["first_answer"] if arm == "full" else _head(item["first_answer"], CUT_BYTES)
+    answer = item["first_answer"] if arm in ("full", "relaxed") else _head(item["first_answer"], CUT_BYTES)
     return {"query": f"{item['part_no']}번 부분을 더 자세히 알려 주세요.", "tenant": TENANT,
             "answer_profile": "brief",
             "history": [{"role": "user", "content": item["first_query"]},
@@ -175,6 +180,15 @@ def judge(args) -> int:
     if {"full", "cut"} <= a.keys():
         report["cut_minus_full"] = a["cut"]["recovery_mean"] - a["full"]["recovery_mean"]
         report["cut_hurts"] = report["cut_minus_full"] < -max(a["full"]["recovery_range"], 1 / n)
+    if {"full", "relaxed", "standalone"} <= a.keys():
+        floor = max(a["full"]["recovery_range"], a["relaxed"]["recovery_range"], 1 / n)
+        diff = a["relaxed"]["recovery_mean"] - a["full"]["recovery_mean"]
+        control = abs(a["standalone"]["recovery_mean"] - 0.982) <= floor
+        report["rewrite_length"] = {
+            "floor": floor, "relaxed_minus_full": diff, "control_within_floor": control,
+            "remaining_gap": a["standalone"]["recovery_mean"] - a["relaxed"]["recovery_mean"],
+            "verdict": ("cause" if diff > max(floor, 0.10) and control else
+                        "not_cause" if diff <= floor else "inconclusive")}
     (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items()}, ensure_ascii=False, indent=1))
     return 0
