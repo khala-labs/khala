@@ -40,6 +40,7 @@ SPEC-nexus-embed-generation-drift
 SPEC-nexus-embed-tokenizer-race
 SPEC-nexus-embedding-cutover-seam
 SPEC-nexus-embedding-provenance-grain
+SPEC-nexus-followup-answer-reference
 SPEC-nexus-generation-of-record
 SPEC-nexus-graph-scope-filter
 SPEC-nexus-index-completeness

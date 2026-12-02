@@ -6,15 +6,14 @@
 |---|---|---|---|---|
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 
-## 🟡 검토중 (3)
+## 🟡 검토중 (2)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
-| SPEC-nexus-followup-answer-reference | Follow-up answer reference — a signed token lets a follow-up reach the previous question and its evidence, never the previous answer text |  | 2026-12-03 |  |
 
-## 🟢 승인 (72)
+## 🟢 승인 (73)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -45,6 +44,7 @@
 | SPEC-nexus-embed-tokenizer-race | The over-length guard races the encoder - give it its own tokenizer | LivingLikeKrillin | 2026-08-05T01:28:06Z | ADR-0008 |
 | SPEC-nexus-embedding-cutover-seam | The embedding cutover seam is half-built - the query path, the write path, and the wiring still hardcode the old generation | LivingLikeKrillin | 2026-08-04T13:28:28Z | ADR-0008 |
 | SPEC-nexus-embedding-provenance-grain | The generation label is on the wrong grain: one row, two vectors, one lie | LivingLikeKrillin | 2026-08-14T13:00:00Z | ADR-0008, ADR-0009 |
+| SPEC-nexus-followup-answer-reference | Follow-up answer reference — a signed token lets a follow-up reach the previous question and its evidence, never the previous answer text | LivingLikeKrillin | 2026-12-03 | ADR-0008 |
 | SPEC-nexus-generation-of-record | Which generation is this corpus on — declare it in the database, because two processes reading the same config disagreed and nothing noticed | LivingLikeKrillin |  | ADR-0006, ADR-0008, ADR-0009 |
 | SPEC-nexus-graph-scope-filter | The graph channel must obey base_filter — stop cross-tenant / over-clearance / quarantined leakage | LivingLikeKrillin |  | ADR-0004, ADR-0006 |
 | SPEC-nexus-index-completeness | Surface the coverage signal where someone reads it — the gap was measured, logged, and buried under an alarm that is always on | LivingLikeKrillin |  | ADR-0006, ADR-0008, ADR-0009 |

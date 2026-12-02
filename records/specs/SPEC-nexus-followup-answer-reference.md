@@ -3,37 +3,63 @@ id: SPEC-nexus-followup-answer-reference
 type: spec
 title: Follow-up answer reference — a signed token lets a follow-up reach the previous
   question and its evidence, never the previous answer text
-status: in_review
-linked_adrs: []
+status: approved
+linked_adrs:
+- ADR-0008
 tags:
 - nexus
 - answer
 - multi-turn
 - amendment
 date: '2026-12-03'
+approved_by: LivingLikeKrillin
+reviewed_at: '2026-12-02T12:44:17Z'
+content_hash: sha256:7d2fbe1a400ef33a18d710de7111c322403708e7a4748fbe1ce776deaf3f77f8
 ---
 
 # Follow-up answer reference — a signed token lets a follow-up reach the previous question and its evidence, never the previous answer text
 
-## 0. Gate and backstop — the owner fills this
+## Backstop record
+
+```yaml
+backstop:
+- row: adr-0008-retrieval-stack
+  reread: performed 2026-12-02 — no new search channel, second index backend, tokenizer or
+    embedding change, or connector. The query rewriter and hybrid_search are unchanged. Chunks
+    named by an accepted token join the answer packet as fill in packet_for_answer, the seam that
+    already adds corrections, pairs and cross-references, under the same policy helpers.
+  clause: none
+  ruling: does-not-fire
+  declared_by: LivingLikeKrillin
+  declared_at: '2026-12-02'
+  reason: >-
+    The owner's ruling of §0.1, in the record's form.
+```
+
+## 0. Gate and backstop
 
 `SPEC-nexus-multi-turn-narration` §0 scoped its gate to its U1–U2. It left "using the previous answer"
 to a separate SPEC that meets the resume conditions (a)–(d) of its §3.2. That SPEC is this one. Its gate
 is the owner's to declare, as ADR-0008 §3 item 3 requires.
 
-> **Declaration:** _(owner)_
+> **Declaration:** the follow-up answer reference gate is fired.
 >
-> - **Gate fired:** _(owner)_
-> - **Declared by, date:** _(owner)_
-> - **Scope:** _(owner)_
+> - **Gate fired:** a follow-up that points at a part of a short answer recovers 0.61 of the facts the
+>   answer left out, against 0.98 for the part asked alone (§1).
+> - **Declared by, date:** LivingLikeKrillin · 2026-12-02
+> - **Scope:** U1–U4 of this SPEC, the HTTP answer endpoints and the web client only.
 
-**Material for the ADR-0008 §5 backstop ruling.** The owner rules it, as in `SPEC-nexus-multi-turn-narration`
-§0.1. This SPEC adds no search channel, index backend, tokenizer or embedding change, or connector. The
-query rewriter and `hybrid_search` are unchanged. It does add chunks to the answer packet by chunk id
-(§3.4), through the same seam that already adds corrections, pairs and cross-references
-(`search/reconcile.py` `packet_for_answer`). Whether that counts as a new search channel is the ruling.
+### 0.1 ADR-0008 §5 backstop — the owner rules
 
-No ADR is linked until the owner rules.
+**Material.** This SPEC adds no search channel, index backend, tokenizer or embedding change, or
+connector. The query rewriter and `hybrid_search` are unchanged. It does add chunks to the answer packet
+by chunk id (§3.4), through the same seam that already adds corrections, pairs and cross-references
+(`search/reconcile.py` `packet_for_answer`), under the same policy helpers.
+
+> **Ruling:** the backstop does **not** fire. Fetching cited chunks by id into the packet is not a new
+> search channel.
+>
+> - **Ruled by, date:** LivingLikeKrillin · 2026-12-02 (ADR-0008 §5 owner)
 
 ## 1. What called for this
 
@@ -214,11 +240,12 @@ as follows and changes nothing else.
   - (a) Server-side identity: the HMAC.
   - (b) Binding: §3.4 step 4.
   - (c) The citation contract is unchanged, because no answer text is used.
-- **Condition (d), a proposal for the owner to rule on.** (d) asked for a trial-count rule to show
-  laundering is zero statistically. It was written for generated text crossing turns. None crosses here.
-  This SPEC proposes that (d) is met by the deterministic invariant I3 below instead of sampled trials.
-  Changing a condition of a stamped SPEC is the owner's decision. If the owner does not accept it, (d)
-  stands, and this SPEC needs a trial-count rule before approval.
+- **Condition (d), ruled by the owner.** (d) asked for a trial-count rule to show laundering is zero
+  statistically. It was written for generated text crossing turns. None crosses here.
+
+  > **Ruling:** (d) is met by the deterministic invariant I3 below instead of sampled trials.
+  >
+  > - **Ruled by, date:** LivingLikeKrillin · 2026-12-02
 
 ## 5. Invariants
 
