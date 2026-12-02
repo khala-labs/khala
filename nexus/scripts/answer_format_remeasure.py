@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import pickle
 import random
 import re
@@ -42,7 +43,9 @@ from scripts.ko_eval_labels import ManifestPack, check, expired, load  # noqa: E
 from scripts.ko_eval_packb import tenant_bodies  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "tests" / "eval" / "local" / "answer-format-2026-12-02"
+#: 기록 위치. 재측정마다 새 폴더를 쓴다 — 같은 파일에 덧붙이면 다른 지시문의 답이 섞인다.
+#: `ANSWER_FORMAT_OUT` 로 폴더 이름만 바꾼다(기본값은 2026-12-02 재측정).
+OUT = ROOT / "tests" / "eval" / "local" / os.environ.get("ANSWER_FORMAT_OUT", "answer-format-2026-12-02")
 SEED = 20261202
 SETS = ("packa", "composite", "unanswerable")
 
