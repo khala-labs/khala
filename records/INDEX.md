@@ -6,12 +6,13 @@
 |---|---|---|---|---|
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 
-## 🟡 검토중 (2)
+## 🟡 검토중 (3)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
+| SPEC-nexus-followup-answer-reference | Follow-up answer reference — a signed token lets a follow-up reach the previous question and its evidence, never the previous answer text |  | 2026-12-03 |  |
 
 ## 🟢 승인 (72)
 
