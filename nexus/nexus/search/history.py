@@ -20,6 +20,37 @@ MAX_TURNS = 8
 #: 이력 전체의 최대 바이트(UTF-8). 턴 **수**만 세면 한 턴이 수 MB 여도 통과한다.
 MAX_BYTES = 8 * 1024
 
+#: 클라이언트가 이력에 담는 **어시스턴트 한 턴**의 최대 바이트(UTF-8). 넘치면 앞부분만 남긴다.
+#:
+#: ⛔ **왜 필요한가 (2026-12-03).** 클라이언트는 최근 턴부터 담다가 상한을 넘으면 멈췄다. 직전 답
+#: 하나가 8 KiB 를 넘으면(한국어 약 2,700자 — 프로필 없는 답의 중앙값이 2,100~2,500자, 최장
+#: 4,393자) 그 자리에서 멈춰 **이력이 통째로 비었고**, 이어 묻는 질문은 맥락 없이 재작성됐다.
+#: 재작성기에 필요한 것은 답의 요지이고, 답은 결론부터 쓰므로 앞부분이면 된다. 서버는 이 값을
+#: 강제하지 않는다 — 자르는 판단은 클라이언트가 명시적으로 한다(§3.1). 웹(`web/js/history.js`)과
+#: 슬랙(`slack/thread.py`)이 같은 값을 쓴다.
+ASSISTANT_TURN_BYTES = 2 * 1024
+
+#: 잘린 어시스턴트 턴 끝에 붙는 표시. 재작성기가 잘린 글을 끝난 글로 읽지 않게 한다.
+TRUNCATION_MARK = "…"
+
+
+def head_within(text: str, max_bytes: int) -> str:
+    """UTF-8 로 `max_bytes` 안에 드는 앞부분. 잘렸으면 끝에 `TRUNCATION_MARK` 를 붙인다(그것까지 셈).
+
+    글자 중간에서 자르지 않는다 — 바이트로 자르면 한글이 깨진 채 서버에 간다.
+    """
+    if len(text.encode("utf-8")) <= max_bytes:
+        return text
+    budget = max_bytes - len(TRUNCATION_MARK.encode("utf-8"))
+    out, used = [], 0
+    for ch in text:
+        n = len(ch.encode("utf-8"))
+        if used + n > budget:
+            break
+        out.append(ch)
+        used += n
+    return "".join(out).rstrip() + TRUNCATION_MARK
+
 ROLES = ("user", "assistant")
 
 

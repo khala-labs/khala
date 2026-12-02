@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import re
 
-from nexus.search.history import MAX_BYTES, MAX_TURNS
+from nexus.search.history import ASSISTANT_TURN_BYTES, MAX_BYTES, MAX_TURNS, head_within
 
 logger = logging.getLogger(__name__)
 
@@ -63,12 +63,16 @@ def to_turns(messages: list[dict], *, exclude_ts: str | None = None) -> list[dic
     for m in reversed(usable):
         if len(out) >= MAX_TURNS:
             break
+        role = _role(m)
         content = _clean(m.get("text", ""))
+        if role == "assistant":
+            # 긴 답 하나가 상한을 다 먹어 이력이 비지 않게 앞부분만 담는다(`ASSISTANT_TURN_BYTES`).
+            content = head_within(content, ASSISTANT_TURN_BYTES)
         size = len(content.encode("utf-8"))
         if total + size > MAX_BYTES:
             break
         total += size
-        out.insert(0, {"role": _role(m), "content": content})
+        out.insert(0, {"role": role, "content": content})
     return out
 
 
