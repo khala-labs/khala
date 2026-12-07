@@ -348,6 +348,12 @@ async def record_approved(args, snapshot: dict[str, bytes], approval: dict) -> i
         _, current = approved_snapshot()
         if (current["sha256"], current["ambig"]) != (settings["sha256"], settings["referent_rule"]):
             raise ValueError("기록 도중 세트 승인 정보가 바뀌었습니다.")
+        if all(r["error"] is not None for r in new_rows):
+            # Every call failing points at the backend (expired login, full bridge queue), not the
+            # rewriter. Writing these rows would occupy every slot and block a rerun from retrying.
+            kinds = sorted({r["error"] for r in new_rows})
+            raise ValueError(f"{args.set} 회차 {run}: 호출 {len(new_rows)}건이 모두 실패해 기록하지 않았습니다 "
+                             f"({', '.join(kinds)}). 브리지와 로그인 상태를 확인한 뒤 다시 실행해 주세요.")
         rows.extend(new_rows)
         write_atomic(path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         failed = sum(r["error"] is not None for r in new_rows)

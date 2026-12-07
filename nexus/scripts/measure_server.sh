@@ -32,7 +32,7 @@ docker compose run -d --rm --no-deps -p 127.0.0.1:8000:8000 --name nexus-measure
   -c "import nexus.search.rewrite as r; r.rewrite.__kwdefaults__['timeout_s']=120.0; ${patch}import uvicorn; uvicorn.run('nexus.api:app', host='0.0.0.0', port=8000)" >/dev/null
 last=""
 for _ in $(seq 1 60); do
-  if last="$(docker exec -w /app nexus-measure-app python -m scripts.measure_server_check 2>&1)"; then
+  if last="$(docker exec nexus-measure-app sh -c 'cd /app && python -m scripts.measure_server_check' 2>&1)"; then
     echo "server up ($mode, FOLLOWUP_DIR=$dir)"; exit 0
   fi
   sleep 2

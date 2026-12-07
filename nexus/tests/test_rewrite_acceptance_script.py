@@ -235,6 +235,38 @@ def test_resume_rejects_duplicate_and_legacy_rows(tmp_path):
             RA.existing_records(path, settings, threads, 5)
 
 
+def test_recorder_writes_nothing_when_every_call_in_a_run_fails(set_dir, monkeypatch):
+    async def generate(system, user, **kwargs):
+        raise ConnectionError("bridge unavailable")
+
+    async def gather(*coroutines):
+        return [await coro for coro in coroutines]
+
+    def passthrough(*args):
+        return args[0]
+
+    modules = {
+        "nexus.llm.dev_spend": {"require_free": lambda *args, **kwargs: None},
+        "nexus.providers.llm": {
+            "LLMService": lambda: SimpleNamespace(provider="claude-code", get_model_name=lambda: "m",
+                                                  generate_full=generate),
+            "_bridge_timeout": lambda: 150.0},
+        "nexus.search.rewrite": {"SYSTEM_PROMPT": "prompt", "build_user_prompt": passthrough,
+                                 "_clean": passthrough, "_history_block": passthrough},
+    }
+    for name, fields in modules.items():
+        module = ModuleType(name)
+        vars(module).update(fields)
+        monkeypatch.setitem(sys.modules, name, module)
+        parent, _, attribute = name.rpartition(".")
+        monkeypatch.setattr(import_module(parent), attribute, module, raising=False)
+    monkeypatch.setattr(RA.asyncio, "gather", gather)
+    screen.save_decision(decision())
+    with pytest.raises(ValueError, match="모두 실패.*ConnectionError"):
+        run_ready_coroutine(RA.record(SimpleNamespace(set="h1", runs=1)))
+    assert not (set_dir / "rewrites-h1.jsonl").exists()
+
+
 def test_resume_names_runs_beyond_the_requested_count(tmp_path):
     path = tmp_path / "rewrites-h1.jsonl"
     threads = {"q": {"id": "q", "set": "h1", "followup": "follow-up"}}

@@ -114,7 +114,7 @@ docker exec nexus-measure-app sh -c 'cd /app && python scripts/followup_measure.
 After all three arms have five complete runs, score the length experiment:
 
 ```bash
-docker exec -w /app nexus-measure-app python scripts/followup_measure.py judge --experiment rewrite-length
+docker exec nexus-measure-app sh -c 'cd /app && python scripts/followup_measure.py judge --experiment rewrite-length'
 ```
 
 Stop the measurement server:
