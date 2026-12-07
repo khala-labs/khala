@@ -31,9 +31,9 @@ SPEC units (§7):
 | `set-h1.json` | 67 threads, 10 distinct first questions | `e195af1fd32bca9b49240ab5c53f0c63c28a32431a1b21f62a6b376b72f4c308` |
 | `set-h2.json` | 34 threads | `89be4fa0ed07bc0dc5bf46c3a2cb410d7f47a10d8d5a0c9819efc9ac15630a1c` |
 
-- The owner has not yet confirmed H1 and H2.
-- The confirmation screen writes `nexus/tests/eval/local/rewrite-acceptance/sets-confirmation.json`; that file does not exist yet.
-- No rewrites are recorded yet.
+- The owner confirmed H1 and H2 on 2026-12-08 with the referent rule `any_named_part` (`sets-confirmation.json`).
+- Rewrites are recorded for all three sets, 5 runs each, with no failed calls: f34 170, h1 335, h2 170. An earlier f34 recording failed on an expired CLI login; it is kept in `nexus/tests/eval/local/rewrite-acceptance-failed-2026-12-08/` and is not used.
+- U2 labels one unit per distinct (set, thread, rewrite string): 591 units (f34 149, h1 283, h2 159). The LLM drafts the four axes through the keyless bridge, and the draft is frozen by sha256 in `label-draft-meta.json` before the screen opens. The owner confirms every unit on the label screen; the screen then writes `labels-confirmation.json`.
 - The recorder requires a confirmation whose hashes match all three sets. It binds each row to the approved sets, referent decision, model, prompt and bridge settings. A rerun fills missing rows under the same settings. Keep records from an earlier configuration in a separate local folder before starting a new recording.
 
 ## Pull request stack
@@ -97,6 +97,18 @@ Start the set confirmation screen (`http://127.0.0.1:18771`):
 cd nexus && PYTHONIOENCODING=utf-8 python scripts/rewrite_acceptance_sets_screen.py
 ```
 
+Draft the labels (inside the measurement server's container, with the keyless bridge running; a rerun fills only missing drafts):
+
+```bash
+docker exec -e NEXUS_LLM_PROVIDER=claude-code nexus-measure-app sh -c 'cd /app && python scripts/rewrite_acceptance_labels.py draft'
+```
+
+Start the label screen (`http://127.0.0.1:18772`):
+
+```bash
+cd nexus && PYTHONIOENCODING=utf-8 python scripts/rewrite_acceptance_labels_screen.py
+```
+
 Start the measurement server for end-to-end runs (mode `today` or `relaxed`; the second argument is the recording folder under `nexus/tests/eval/local/`):
 
 ```bash
@@ -138,7 +150,7 @@ PYTHONPATH=../arbiter/src python -X utf8 scripts/approve.py <artifact-id>
 Run tests (Docker image; mount the repo root when a test reads root files):
 
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-app:local -m pytest tests/test_rewrite_acceptance_script.py tests/test_followup_measure_validation.py -q
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-app:local -m pytest tests/test_rewrite_acceptance_script.py tests/test_rewrite_acceptance_labels.py tests/test_followup_measure_validation.py -q
 ```
 
 Checks before a commit:
