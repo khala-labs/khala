@@ -8,7 +8,7 @@
               cut         같은 질의, 첫 답을 앞 2 KiB 로 자른 이력(웹·슬랙 클라이언트가 보내는 모양)
               standalone  이력 없음, 질의 = 그 부분의 원래 질문(상한)
               relaxed     full 과 같은 요청. 재작성 길이 배수 규칙을 끈 서버에 보낸다
-    judge   기록을 읽어 계획 §3 의 값을 계산한다.
+    judge   --experiment baseline|rewrite-length : 계획에 등록된 5회 기록 전체를 검증하고 채점한다.
 
 **지출 0** — 서버가 키리스 브리지로 답한다. 기록은 `tests/eval/local/followup-2026-12-03/`.
 """
@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import statistics as st
 import sys
 import time
@@ -40,6 +41,8 @@ FIRST_RUNS = (0, 1, 2)
 #: `relaxed` 의 요청은 `full` 과 같다. 다른 것은 서버다 — 재작성 길이 배수 규칙을 끈 채로 띄운다
 #: (records/plans/2026-12-03-followup-rewrite-length.md).
 ARMS = ("full", "cut", "standalone", "relaxed")
+EXPERIMENTS = {"baseline": ("full", "cut", "standalone"), "rewrite-length": ("full", "relaxed", "standalone")}
+RUNS = 5
 CONCURRENCY = 3
 #: 웹·슬랙 클라이언트가 이력에 담는 어시스턴트 한 턴의 상한(`nexus/search/history.py`, #81).
 CUT_BYTES = 2 * 1024
@@ -140,15 +143,38 @@ async def record(args) -> int:
     return 0
 
 
+def load_arm(arm: str, expected: set[tuple[int, str]]) -> list[dict]:
+    path = OUT / f"record-{arm}.jsonl"
+    if not path.is_file():
+        raise ValueError(f"{arm}: 기록 파일이 없습니다.")
+    with path.open(encoding="utf-8") as handle:
+        rows = [json.loads(line) for line in handle]
+    seen = set()
+    for row in rows:
+        key = (row.get("run"), row.get("id"))
+        if type(key[0]) is not int or key not in expected or key in seen or row.get("arm") != arm:
+            raise ValueError(f"{arm}: 예상하지 않은 회차·ID, 중복 행 또는 다른 실험군의 행: {key}")
+        if row.get("status") != 200 or row.get("llm_failed") is not False or not isinstance(row.get("answer"), str):
+            raise ValueError(f"{arm}: 답변 기록이 실패했습니다: {key}")
+        seen.add(key)
+    if seen != expected:
+        raise ValueError(f"{arm}: 채점에 필요한 기록 {len(expected - seen)}건이 빠져 있습니다.")
+    return rows
+
+
 def judge(args) -> int:
-    items = {it["id"]: it for it in json.loads((OUT / "items.json").read_text(encoding="utf-8"))}
+    source = json.loads((OUT / "items.json").read_text(encoding="utf-8"))
+    items = {it["id"]: it for it in source}
+    if not source or len(items) != len(source):
+        raise ValueError("항목이 없거나 중복 ID가 있습니다.")
+    experiment = args.experiment
+    if experiment is None:
+        experiment = "rewrite-length" if (OUT / "record-relaxed.jsonl").exists() else "baseline"
+    expected = {(run, item_id) for run in range(RUNS) for item_id in items}
+    arms = {arm: load_arm(arm, expected) for arm in EXPERIMENTS[experiment]}
     n = len(items)
     report: dict = {"n_items": n, "arms": {}}
-    for arm in ARMS:
-        p = OUT / f"record-{arm}.jsonl"
-        if not p.exists():
-            continue
-        rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()]
+    for arm, rows in arms.items():
         per_run: dict[int, list[float]] = {}
         all_groups: dict[int, list[float]] = {}
         for r in rows:
@@ -200,14 +226,25 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build")
     r = sub.add_parser("record")
     r.add_argument("--arm", choices=ARMS, required=True)
-    r.add_argument("--runs", type=int, default=5)
+    r.add_argument("--runs", type=int, default=RUNS)
     r.add_argument("--base", default="http://localhost:8000")
     r.add_argument("--token", default="")
-    sub.add_parser("judge")
+    j = sub.add_parser("judge")
+    j.add_argument("--experiment", choices=tuple(EXPERIMENTS))
     args = ap.parse_args(argv)
-    if args.cmd == "record":
-        return asyncio.run(record(args))
-    return {"build": build, "judge": judge}[args.cmd](args)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", os.environ.get("FOLLOWUP_DIR", "followup-2026-12-03")):
+        ap.error("FOLLOWUP_DIR는 tests/eval/local 아래의 디렉터리 이름이어야 합니다.")
+    if OUT.resolve().parent != LOCAL.resolve():
+        ap.error("기록 경로는 tests/eval/local 바로 아래여야 합니다.")
+    try:
+        if args.cmd == "record":
+            if not 1 <= args.runs <= RUNS:
+                r.error(f"--runs는 1 이상 {RUNS} 이하여야 합니다.")
+            return asyncio.run(record(args))
+        return {"build": build, "judge": judge}[args.cmd](args)
+    except (ValueError, OSError) as exc:
+        print(f"✗ {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

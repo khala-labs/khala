@@ -17,22 +17,28 @@ set -euo pipefail
 mode="${1:?usage: measure_server.sh <today|relaxed> <recording-dir-name>}"
 dir="${2:?usage: measure_server.sh <today|relaxed> <recording-dir-name>}"
 case "$mode" in today) patch="" ;; relaxed) patch="r.MAX_GROWTH=1e9; " ;; *) echo "unknown mode: $mode" >&2; exit 2 ;; esac
+if [[ ! "$dir" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
+  echo "recording directory must be a name under tests/eval/local" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 docker rm -f nexus-measure-app >/dev/null 2>&1 || true
 NEXUS_DEV_TOKEN="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')"
 export NEXUS_DEV_TOKEN
-export NEXUS_DEV_READ_TENANTS="default,ko_eval_packa"
-docker compose run -d --rm --no-deps --service-ports --name nexus-measure-app \
+docker compose run -d --rm --no-deps -p 127.0.0.1:8000:8000 --name nexus-measure-app \
+  -e NEXUS_DEV_TOKEN -e NEXUS_LLM_PROVIDER=anthropic -e NEXUS_DEV_LLM_PROVIDER=claude-code \
+  -e NEXUS_DEV_READ_TENANTS=default,ko_eval_packa \
   -e FOLLOWUP_DIR="$dir" --entrypoint python nexus-app \
   -c "import nexus.search.rewrite as r; r.rewrite.__kwdefaults__['timeout_s']=120.0; ${patch}import uvicorn; uvicorn.run('nexus.api:app', host='0.0.0.0', port=8000)" >/dev/null
+last=""
 for _ in $(seq 1 60); do
-  if docker exec nexus-measure-app python -c "
-import urllib.error, urllib.request
-try: urllib.request.urlopen('http://localhost:8000/health')
-except urllib.error.HTTPError: pass" >/dev/null 2>&1; then
+  if last="$(docker exec -w /app nexus-measure-app python -m scripts.measure_server_check 2>&1)"; then
     echo "server up ($mode, FOLLOWUP_DIR=$dir)"; exit 0
   fi
   sleep 2
 done
-echo "server did not come up" >&2
+echo "measurement server, evaluation corpus or keyless bridge did not become ready" >&2
+# The last check names what failed (configuration, corpus or bridge); show its final lines.
+printf '%s\n' "$last" | tail -n 5 >&2
+docker rm -f nexus-measure-app >/dev/null 2>&1 || true
 exit 1

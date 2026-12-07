@@ -34,6 +34,7 @@ SPEC units (§7):
 - The owner has not yet confirmed H1 and H2.
 - The confirmation screen writes `nexus/tests/eval/local/rewrite-acceptance/sets-confirmation.json`; that file does not exist yet.
 - No rewrites are recorded yet.
+- The recorder requires a confirmation whose hashes match all three sets. It binds each row to the approved sets, referent decision, model, prompt and bridge settings. A rerun fills missing rows under the same settings. Keep records from an earlier configuration in a separate local folder before starting a new recording.
 
 ## Pull request stack
 
@@ -102,10 +103,18 @@ Start the measurement server for end-to-end runs (mode `today` or `relaxed`; the
 cd nexus && bash scripts/measure_server.sh today followup-rewrite-length
 ```
 
+The server publishes on localhost, selects the keyless bridge for `local-dev` and checks the database, embedding backend, Pack A corpus and bridge before reporting readiness. Set `NEXUS_DEV_CLEARANCE_VERIFIED` in `nexus/.env` to the date the two tenants' clearance schemes were compared, as described in `nexus/.env.example`.
+
 Clients inside the container pass the token as `"$NEXUS_DEV_TOKEN"`, for example:
 
 ```bash
 docker exec nexus-measure-app sh -c 'cd /app && python scripts/followup_measure.py record --arm full --runs 5 --base http://localhost:8000 --token "$NEXUS_DEV_TOKEN"'
+```
+
+After all three arms have five complete runs, score the length experiment:
+
+```bash
+docker exec -w /app nexus-measure-app python scripts/followup_measure.py judge --experiment rewrite-length
 ```
 
 Stop the measurement server:
@@ -129,7 +138,7 @@ PYTHONPATH=../arbiter/src python -X utf8 scripts/approve.py <artifact-id>
 Run tests (Docker image; mount the repo root when a test reads root files):
 
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-nexus-app:latest -m pytest tests/test_rewrite_acceptance_script.py -q
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-app:local -m pytest tests/test_rewrite_acceptance_script.py tests/test_followup_measure_validation.py -q
 ```
 
 Checks before a commit:
