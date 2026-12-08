@@ -148,6 +148,21 @@ def test_labels_freeze_only_after_every_item_is_confirmed(label_dir, monkeypatch
         L.save_owner_labels([{"key": drafts[0]["key"], "axes": VALID}])
 
 
+def test_unreviewed_freeze_keeps_the_draft_and_says_nobody_checked(label_dir, monkeypatch):
+    draft(monkeypatch)
+    drafts, _ = L.frozen_draft()
+    L.save_owner_labels([{"key": drafts[0]["key"], "axes": VALID}])
+    with pytest.raises(ValueError, match="owner 확인이 저장"):
+        L.freeze_draft_unreviewed()
+    (label_dir / L.LABELS).unlink()
+    record = L.freeze_draft_unreviewed()
+    assert record["decision"] == "frozen_unreviewed" and record["owner_reviewed"] == 0
+    assert record["count"] == 6 and record["changed_from_draft"] == 0
+    assert all(v["axes"] == VALID for v in L.owner_labels().values())
+    with pytest.raises(ValueError, match="이미 얼려"):
+        L.freeze_draft_unreviewed()
+
+
 def test_screen_shows_drafts_but_no_candidate_verdicts(label_dir, monkeypatch):
     draft(monkeypatch)
     page = screen.page_html(0)

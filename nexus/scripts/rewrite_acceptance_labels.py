@@ -192,14 +192,39 @@ def freeze_labels() -> dict:
         missing = [d["key"] for d in drafts if d["key"] not in labels]
         if missing or set(labels) - {d["key"] for d in drafts}:
             raise ValueError(f"확인하지 않은 항목이 {len(missing)}건 있습니다.")
-        changed = sum(labels[d["key"]]["axes"] != d["draft"] for d in drafts)
-        record = {"decision": "frozen", "count": len(labels), "changed_from_draft": changed,
-                  "labels_sha256": hashlib.sha256(RA._out(LABELS).read_bytes()).hexdigest(),
-                  "draft_sha256": meta["draft_sha256"], "recordings_sha256": meta["recordings_sha256"],
-                  "sets_sha256": meta["sets_sha256"],
-                  "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-        RA.write_atomic(RA._out(CONFIRMATION), json.dumps(record, ensure_ascii=False, indent=1))
-        return record
+        return _write_confirmation(drafts, meta, labels, "frozen")
+
+
+def freeze_draft_unreviewed() -> dict:
+    """owner 가 확인하지 않기로 한 경우: 얼린 초안을 그대로 라벨로 얼린다.
+
+    기록에 `decision: frozen_unreviewed` 와 `owner_reviewed: 0` 을 남겨, 이 라벨로 낸 결론이
+    owner 가 확인한 라벨로 읽히지 않게 한다. 확인을 일부라도 저장했다면 쓰지 않는다.
+    """
+    with RA.output_lock():
+        if RA._out(CONFIRMATION).exists():
+            raise ValueError("라벨이 이미 얼려졌습니다.")
+        if owner_labels():
+            raise ValueError("owner 확인이 저장되어 있습니다. 확인한 라벨을 버리지 않으려면 화면에서 얼려 주세요.")
+        drafts, meta = frozen_draft()
+        if any(d["draft"] is None for d in drafts):
+            raise ValueError("초안이 없는 항목이 있어 그대로 얼릴 수 없습니다.")
+        labels = {d["key"]: {"axes": d["draft"], "at": meta["at"]} for d in drafts}
+        RA.write_atomic(RA._out(LABELS), json.dumps(labels, ensure_ascii=False, indent=1, sort_keys=True))
+        return _write_confirmation(drafts, meta, labels, "frozen_unreviewed")
+
+
+def _write_confirmation(drafts: list[dict], meta: dict, labels: dict, decision: str) -> dict:
+    """호출하는 쪽이 출력 잠금을 쥐고 있어야 한다."""
+    changed = sum(labels[d["key"]]["axes"] != d["draft"] for d in drafts)
+    record = {"decision": decision, "count": len(labels), "changed_from_draft": changed,
+              "owner_reviewed": 0 if decision == "frozen_unreviewed" else len(labels),
+              "labels_sha256": hashlib.sha256(RA._out(LABELS).read_bytes()).hexdigest(),
+              "draft_sha256": meta["draft_sha256"], "recordings_sha256": meta["recordings_sha256"],
+              "sets_sha256": meta["sets_sha256"],
+              "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    RA.write_atomic(RA._out(CONFIRMATION), json.dumps(record, ensure_ascii=False, indent=1))
+    return record
 
 
 async def draft(args) -> int:
@@ -273,8 +298,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("draft")
     sub.add_parser("count")
+    sub.add_parser("freeze-draft", help="owner 확인 없이 얼린 초안을 그대로 라벨로 얼린다")
     args = ap.parse_args(argv)
     try:
+        if args.cmd == "freeze-draft":
+            record = freeze_draft_unreviewed()
+            print(f"초안 그대로 라벨 {record['count']}건을 얼렸습니다(owner 확인 0건). "
+                  f"sha256 {record['labels_sha256']}")
+            return 0
         if args.cmd == "count":
             sets_snapshot, _ = RA.approved_snapshot()
             units = load_units(recordings_snapshot(), sets_snapshot)

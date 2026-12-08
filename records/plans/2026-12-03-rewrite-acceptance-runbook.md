@@ -17,7 +17,7 @@ SPEC units (§7):
 | Unit | Scope |
 | --- | --- |
 | U1 | Recording launcher, set builds, adversarial fixtures |
-| U2 | Label screen, owner confirms, labels frozen |
+| U2 | Label draft frozen, optional owner screen, labels frozen |
 | U3 | Offline selection (§3.4), report with a winner or none |
 | U4 | Code PR with the adopted rule, the widened one-line rule and §3.5 |
 | U5 | Steps B–D of §6, report |
@@ -33,7 +33,7 @@ SPEC units (§7):
 
 - The owner confirmed H1 and H2 on 2026-12-08 with the referent rule `any_named_part` (`sets-confirmation.json`).
 - Rewrites are recorded for all three sets, 5 runs each, with no failed calls: f34 170, h1 335, h2 170. An earlier f34 recording failed on an expired CLI login; it is kept in `nexus/tests/eval/local/rewrite-acceptance-failed-2026-12-08/` and is not used.
-- U2 labels one unit per distinct (set, thread, rewrite string): 591 units (f34 149, h1 283, h2 159). The LLM drafts the four axes through the keyless bridge, and the draft is frozen by sha256 in `label-draft-meta.json` before the screen opens. The owner confirms every unit on the label screen; the screen then writes `labels-confirmation.json`.
+- U2 labels one unit per distinct (set, thread, rewrite string): 591 units (f34 149, h1 283, h2 159). The LLM drafts the four axes through the keyless bridge, and the draft is frozen by sha256 in `label-draft-meta.json` before the screen opens. On 2026-12-08 the owner chose not to review the labels, so `freeze-draft` froze the draft unchanged as the labels; `labels-confirmation.json` records `decision: frozen_unreviewed` and `owner_reviewed: 0`. This departs from SPEC §3.4 ("the owner confirms"); the approved SPEC text is unchanged because changing it needs the owner's re-approval. The U3 report must say its result rests on unreviewed labels.
 - The recorder requires a confirmation whose hashes match all three sets. It binds each row to the approved sets, referent decision, model, prompt and bridge settings. A rerun fills missing rows under the same settings. Keep records from an earlier configuration in a separate local folder before starting a new recording.
 
 ## Pull request stack
@@ -54,7 +54,7 @@ None of the PRs below are merged.
 
 1. Start the set screen. The owner confirms H1/H2, including the referent choice for the ambiguous sentence (see Known issues). The sha256 values in `sets-confirmation.json` freeze the sets.
 2. Record rewrites, 5 runs per set (`f34`, `h1`, `h2`), with the keyless bridge running.
-3. U2: build a label screen. Labels cover four axes, the screen hides candidate verdicts, the owner confirms each label, and the labels are frozen by sha256.
+3. U2: draft labels on four axes and freeze the draft by sha256. Either the owner confirms them on the label screen, which hides candidate verdicts, or `freeze-draft` freezes the draft unchanged and records that no one reviewed it.
 4. U3: offline selection over candidates `R0`, `R1`, `R3(k, n)`, `R4(r, n)` per SPEC §3.3–§3.4; `D1` is diagnostic only. Write a report.
 5. U4: code PR with tests for I1–I6 and I8 in SPEC §5.
 6. U5: steps B–D of SPEC §6 at a 120-second rewrite timeout. A paid backend needs the owner's consent first.
@@ -107,6 +107,12 @@ Start the label screen (`http://127.0.0.1:18772`):
 
 ```bash
 cd nexus && PYTHONIOENCODING=utf-8 python scripts/rewrite_acceptance_labels_screen.py
+```
+
+Or, without owner review, freeze the draft unchanged as the labels (refused if any owner label is saved):
+
+```bash
+cd nexus && PYTHONIOENCODING=utf-8 python scripts/rewrite_acceptance_labels.py freeze-draft
 ```
 
 Start the measurement server for end-to-end runs (mode `today` or `relaxed`; the second argument is the recording folder under `nexus/tests/eval/local/`):

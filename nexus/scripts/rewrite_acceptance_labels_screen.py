@@ -35,6 +35,8 @@ nav a{margin-right:.5em}.bad{color:#b00;font-weight:bold}"""
 
 def state() -> tuple[list[dict], dict, dict[str, dict], dict]:
     drafts, meta = L.frozen_draft()
+    # 초안이 무효로 보거나 초안이 없는 항목을 앞에 둔다 — 어느 범위로 확인하든 이것들은 본다.
+    drafts = sorted(drafts, key=lambda d: bool(d["draft"]) and all(d["draft"].values()))
     sets_snapshot, approval = RA.approved_snapshot()
     threads = {name: RA.check_set(name, json.loads(sets_snapshot[name])) for name in RA.SETS}
     return drafts, threads, L.owner_labels(), approval
