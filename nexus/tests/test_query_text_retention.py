@@ -328,6 +328,60 @@ async def test_export_can_skip_one_off_questions(db, tmp_path):
     assert [r["query"] for r in rows] == ["두 번 물은 질문"]
 
 
+
+async def test_export_leaves_out_rewritten_and_expired_rows(db, tmp_path):
+    """SPEC-nexus-improvement-loop U0-a — 기본은 사람이 친 질문만, 만료된 행은 빼고.
+
+    재작성 결과가 섞이면 실사용 질문의 수가 부풀고, 만료된 행은 purge 사이에도 테이블에
+    남아 있다. 깨뜨리기: 두 조건을 빼면 셋이 다 나온다.
+    """
+    import json
+    from typer.testing import CliRunner
+
+    from nexus.cli import app
+
+    await _enable(db, days=90)
+    await retain(TENANT, "사람이 친 질문", SURFACE)
+    await retain(TENANT, "재작성된 질문", SURFACE, kind="rewritten")
+    await retain(TENANT, "오래된 질문", SURFACE)
+    await db.execute(
+        "UPDATE search_query_text SET first_seen = now() - interval '91 days' "
+        "WHERE tenant = $1 AND query_text = $2", TENANT, "오래된 질문")
+
+    out = tmp_path / "q.json"
+    await db.close_pool()
+    res = await asyncio.to_thread(
+        CliRunner().invoke, app, ["query-text", "export", "--tenant", TENANT, "--out", str(out)])
+    assert res.exit_code == 0, res.output
+    rows = json.loads(out.read_text(encoding="utf-8"))
+    assert [r["query"] for r in rows] == ["사람이 친 질문"]
+    assert rows[0]["kind"] == "user"
+    assert rows[0]["expires_at"] > rows[0]["first_seen"]
+
+    every = tmp_path / "all.json"
+    res = await asyncio.to_thread(
+        CliRunner().invoke, app,
+        ["query-text", "export", "--tenant", TENANT, "--out", str(every), "--kind", "all"])
+    assert res.exit_code == 0, res.output
+    rows = json.loads(every.read_text(encoding="utf-8"))
+    assert sorted(r["query"] for r in rows) == ["사람이 친 질문", "재작성된 질문"], (
+        "--kind all 도 만료된 행은 내보내지 않는다")
+
+
+async def test_export_refuses_an_unknown_kind(db, tmp_path):
+    from typer.testing import CliRunner
+
+    from nexus.cli import app
+
+    await db.close_pool()
+    res = await asyncio.to_thread(
+        CliRunner().invoke, app,
+        ["query-text", "export", "--tenant", TENANT, "--out", str(tmp_path / "x.json"),
+         "--kind", "users"])
+    assert res.exit_code == 2
+    assert not (tmp_path / "x.json").exists()
+
+
 def test_the_label_gate_knows_where_a_query_came_from():
     """자유 문자열이면 `from_user_query` 와 `from_user_queries` 가 나란히 살 수 있고,
     그러면 "저술된 질의와 실사용 질의를 영원히 구별한다" 가 오타에 달린 약속이 된다."""
