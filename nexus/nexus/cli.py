@@ -1693,23 +1693,41 @@ def query_text_export(
     tenant: str = typer.Option(..., "--tenant", "-t"),
     out: Path = typer.Option(..., "--out", help="쓸 파일 경로 — 운영자가 이름을 준다"),
     min_count: int = typer.Option(1, "--min-count", help="이 횟수 이상 물어본 질문만"),
+    kind: str = typer.Option("user", "--kind",
+                             help="user(사람이 친 질문) · rewritten(재작성 결과) · all"),
 ) -> None:
     """보존된 질문을 파일로 내보낸다 — 라벨 저술용.
 
     **API 로는 나가지 않는다**(§3.5). 읽는 길은 이 명령 하나이고, 쓰는 곳은 운영자가 정한다.
     나온 파일은 `tests/eval/local/` 처럼 커밋하지 않는 자리에 둔다 — 조직의 질문이다.
+
+    **기본은 `kind=user` 이고 만료된 행은 내보내지 않는다**(SPEC-nexus-improvement-loop U0-a).
+    재작성 결과는 사람이 친 질문이 아니라서 라벨 후보에 섞이면 실사용 질문의 수가 부풀고,
+    만료된 행은 purge 사이에도 테이블에 남아 있을 수 있다 — 기준은 purge 와 같은
+    `first_seen + retain_days` 다. 보존 정책 행이 없는 테넌트의 행은 purge 가 나이와 무관하게
+    지우는 고아라서 여기서도 내보내지 않는다. 출력의 `expires_at` 이 각 행이 지워질 시각이고,
+    그 파일을 쓰는 쪽의 만료 기준이 된다.
     """
     import json
+
+    if kind not in ("user", "rewritten", "all"):
+        typer.echo(f"--kind 는 user · rewritten · all 중 하나다: {kind!r}", err=True)
+        raise typer.Exit(2)
 
     async def _go() -> int:
         from nexus import db
         rows = await db.fetch_all(
-            "SELECT query_text, seen_count, first_seen, last_seen "
-            "FROM search_query_text WHERE tenant = $1 AND seen_count >= $2 "
-            "ORDER BY seen_count DESC, last_seen DESC", tenant, min_count)
-        payload = [{"query": r["query_text"], "seen_count": r["seen_count"],
+            "SELECT t.query_text, t.seen_count, t.first_seen, t.last_seen, t.kind, "
+            "       t.first_seen + make_interval(days => r.retain_days) AS expires_at "
+            "FROM search_query_text t JOIN query_retention r ON r.tenant = t.tenant "
+            "WHERE t.tenant = $1 AND t.seen_count >= $2 "
+            "  AND ($3 = 'all' OR t.kind = $3) "
+            "  AND t.first_seen >= now() - make_interval(days => r.retain_days) "
+            "ORDER BY t.seen_count DESC, t.last_seen DESC", tenant, min_count, kind)
+        payload = [{"query": r["query_text"], "kind": r["kind"], "seen_count": r["seen_count"],
                     "first_seen": r["first_seen"].isoformat(),
-                    "last_seen": r["last_seen"].isoformat()} for r in rows]
+                    "last_seen": r["last_seen"].isoformat(),
+                    "expires_at": r["expires_at"].isoformat()} for r in rows]
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n",
                        encoding="utf-8")
