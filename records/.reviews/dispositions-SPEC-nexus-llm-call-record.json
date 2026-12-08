@@ -1,0 +1,13 @@
+[
+ {"issue_id":"I-001","disposition":"accepted","reason":"§3.2 now passes the raw modelUsage keys and Nexus decides: several names are recorded as llm_served_missing = several_models, a finding reported with its share, not a failure. U1 passes when each of the five rows has a served model or several_models, and at least one has a served model."},
+ {"issue_id":"I-002","disposition":"accepted","reason":"The bridge no longer applies the name rule; Nexus checks it for both backends, so rejected_name and not_reported no longer overlap, and §3.3 defines four reasons that do not overlap."},
+ {"issue_id":"I-003","disposition":"accepted","reason":"The U1 Anthropic test now uses a fake message whose model differs from the configured model and checks that served_model takes the message's value."},
+ {"issue_id":"I-004","disposition":"accepted","reason":"§6 says the branch is checked out in the main checkout the app mounts, names the migrate command, and says the runner records the file name so it is skipped after the merge."},
+ {"issue_id":"I-005","disposition":"accepted","reason":"§3.3 says a disconnect writes a row only where the stream surface does today, and such a row after the first call has provider and model set and call_failed when no usage completed."},
+ {"issue_id":"I-006","disposition":"accepted","reason":"§3.3 records that only nexus/api.py serializes usage (checked 2026-12-08) and U1 adds a test that the A2A answer's keys are unchanged."},
+ {"issue_id":"I-007","disposition":"accepted","reason":"I6 now names the cases: llm.pricing present and not a dict, or any single field raising; a bad provider already refuses startup, so /version never runs with one."},
+ {"issue_id":"I-008","disposition":"accepted","reason":"§5 counts abstentions and call_failed rows separately without retrying, asks the next question, and stops after 15 questions."},
+ {"issue_id":"I-009","disposition":"accepted","reason":"U2 names NEXUS_DEV_TOKEN as what creates the local-dev principal and tests providers_in_use with and without it."},
+ {"issue_id":"I-010","disposition":"accepted","reason":"The title is narrowed to recording the backend and model and the authenticated version endpoint; the bridge usage finding stays in §2 as evidence."},
+ {"issue_id":"I-011","disposition":"accepted","reason":"The retry sentence is replaced: retries inside a backend are not visible to Nexus and are not recorded; the served model is the one on the Usage the call returns."}
+]

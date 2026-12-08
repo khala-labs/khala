@@ -13,7 +13,7 @@
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
 
-## 🟢 승인 (73)
+## 🟢 승인 (74)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@
 | SPEC-nexus-korean-embedding-comparison | Korean embedding comparison — nomic-embed-text vs KURE-v1 on the pinned pack | LivingLikeKrillin | 2026-08-03T12:27:40Z | ADR-0008 |
 | SPEC-nexus-korean-retrieval-eval | Korean retrieval evaluation set — a tokenizer-neutral ruler on a pinned public corpus | LivingLikeKrillin | 2026-08-02T09:52:01Z | ADR-0008 |
 | SPEC-nexus-kure-embedding-swap | Swap the embedding model to KURE-v1 — dimension change, re-embed, and the ANN measurement the comparison could not make | LivingLikeKrillin | 2026-08-04T05:38:24Z | ADR-0008 |
+| SPEC-nexus-llm-call-record | LLM call record — store which backend and model answered, and add an authenticated version endpoint that lists unpriced models | LivingLikeKrillin | 2026-12-08 |  |
 | SPEC-nexus-llm-usage-capture | Capture per-call LLM token usage and cost (Unit A of cost tracking) | LivingLikeKrillin |  |  |
 | SPEC-nexus-llm-usage-persistence | Persist LLM token usage + cost to search_log and v_search_health (Unit B) | LivingLikeKrillin |  |  |
 | SPEC-nexus-multi-turn-narration | Multi-turn narration: answer the question that was asked about the conversation | LivingLikeKrillin | 2026-08-13T11:20:00Z | ADR-0002, ADR-0008 |

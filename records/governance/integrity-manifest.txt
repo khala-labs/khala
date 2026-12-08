@@ -47,6 +47,7 @@ SPEC-nexus-ko-eval-pool-sensitivity
 SPEC-nexus-korean-embedding-comparison
 SPEC-nexus-korean-retrieval-eval
 SPEC-nexus-kure-embedding-swap
+SPEC-nexus-llm-call-record
 SPEC-nexus-llm-usage-capture
 SPEC-nexus-llm-usage-persistence
 SPEC-nexus-multi-turn-narration
