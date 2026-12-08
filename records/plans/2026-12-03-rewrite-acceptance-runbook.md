@@ -1,5 +1,10 @@
 # Rewrite acceptance — handoff runbook (2026-12-03)
 
+> **Closed 2026-12-08 after U3.** No candidate survived selection step 1, so `R0` stays and nothing
+> changes in product code ([records/audit/2026-12-08-rewrite-acceptance-selection.md](../audit/2026-12-08-rewrite-acceptance-selection.md)).
+> U4 and U5 are not started; §3.5 is open as `OPEN.md` A98. The sections below are the record of how the
+> work ran.
+
 ## Where things stand
 
 - This work implements `records/specs/SPEC-nexus-rewrite-acceptance.md` (approved and stamped; on branch `docs/spec-rewrite-acceptance` until PR #88 merges).
@@ -55,9 +60,9 @@ None of the PRs below are merged.
 1. Start the set screen. The owner confirms H1/H2, including the referent choice for the ambiguous sentence (see Known issues). The sha256 values in `sets-confirmation.json` freeze the sets.
 2. Record rewrites, 5 runs per set (`f34`, `h1`, `h2`), with the keyless bridge running.
 3. U2: draft labels on four axes and freeze the draft by sha256. Either the owner confirms them on the label screen, which hides candidate verdicts, or `freeze-draft` freezes the draft unchanged and records that no one reviewed it.
-4. U3: offline selection over candidates `R0`, `R1`, `R3(k, n)`, `R4(r, n)` per SPEC §3.3–§3.4; `D1` is diagnostic only. Write a report.
-5. U4: code PR with tests for I1–I6 and I8 in SPEC §5.
-6. U5: steps B–D of SPEC §6 at a 120-second rewrite timeout. A paid backend needs the owner's consent first.
+4. U3: offline selection over candidates `R0`, `R1`, `R3(k, n)`, `R4(r, n)` per SPEC §3.3–§3.4; `D1` is diagnostic only. Write a report. **Done 2026-12-08: no winner** (plan `records/plans/2026-12-08-rewrite-acceptance-u3.md`; run `scripts/rewrite_acceptance_select.py` in `nexus-app:local`, where mecab-ko is installed).
+5. U4: code PR with tests for I1–I6 and I8 in SPEC §5. **Not started; the SPEC was closed after U3.**
+6. U5: steps B–D of SPEC §6 at a 120-second rewrite timeout. A paid backend needs the owner's consent first. **Not started.**
 
 - Before each measurement, write and commit its plan under `records/plans/` first (pre-registration); numbers are not changed after results are seen.
 
@@ -156,7 +161,7 @@ PYTHONPATH=../arbiter/src python -X utf8 scripts/approve.py <artifact-id>
 Run tests (Docker image; mount the repo root when a test reads root files):
 
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-app:local -m pytest tests/test_rewrite_acceptance_script.py tests/test_rewrite_acceptance_labels.py tests/test_followup_measure_validation.py -q
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -w /repo/nexus --entrypoint python nexus-app:local -m pytest tests/test_rewrite_acceptance_script.py tests/test_rewrite_acceptance_labels.py tests/test_rewrite_acceptance_select.py tests/test_followup_measure_validation.py -q
 ```
 
 Checks before a commit:
