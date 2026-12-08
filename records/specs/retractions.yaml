@@ -135,3 +135,19 @@
     닿는다. "하한" 은 문제를 실제보다 작게 적은 말이다. 수치는
     `records/audit/2026-11-28-abstention-gate-unit1-baseline.md`, 새 실험군 규칙은
     [[SPEC-nexus-abstention-gate-negative-arm]] §2.1. 이 문서의 status 는 바뀌지 않는다.
+
+- target: SPEC-nexus-retrieval-canary
+  retracted_by: SPEC-nexus-retrieval-canary
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-09
+  quote: >-
+    Missing `tenant` or `labels` exits 3, names the key and runs no search (I6).
+  why: >-
+    같은 문서 안에서 두 곳이 갈린다. §3.6 은 설정이 없으면 "4 for an error (missing
+    configuration, …)" 이고 불변식 I10 은 실패한 실행이 4 로 끝나며 아무것도 저장하지 않는다고
+    적었다. §5 U1 의 시험 문장 하나만 3 이다. 3 은 `baseline_mismatch` 의 코드라서, 그 문장대로
+    구현하면 설정 누락과 기준 불일치를 종료 코드로 가를 수 없다. 비평 이슈 I-010 을 처분할 때
+    §3.6 만 고치고 §5 의 이 문장을 못 고쳤다. 정본은 §3.6 과 I10 이다 — 설정 누락은 4.
+    구현(`nexus/nexus/canary.py`)과 시험(`tests/test_retrieval_canary.py`)은 처음부터 4 를 썼고,
+    이 철회로 바뀌는 코드는 없다. 철회되는 것은 숫자 하나이고 I6(키 이름을 말하고 검색을 돌리지
+    않는다)은 그대로다. 이 문서의 status 는 바뀌지 않는다.

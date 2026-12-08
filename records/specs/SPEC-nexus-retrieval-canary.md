@@ -5,6 +5,8 @@ title: Retrieval canary — ask the fixed label questions against the live index
   flag result changes no recorded version explains
 status: approved
 linked_adrs: []
+retractions:
+- SPEC-nexus-retrieval-canary
 tags:
 - nexus
 - search
