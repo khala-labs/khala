@@ -71,8 +71,16 @@ class AnswerResult:
     # 숫자 근거검증(SPEC-nexus-answer-number-verification): 답변의 유의미 숫자가 답변 근거+질의에 실재하는가.
     numbers: list[dict] = field(default_factory=list)
     unverified_numbers: int = 0
-    # LLM 토큰/비용(SPEC-nexus-llm-usage-capture): {input_tokens, output_tokens, cost_usd, model} | None.
+    # LLM 토큰/비용(SPEC-nexus-llm-usage-capture): {input_tokens, output_tokens, cost_usd, model,
+    # provider, served_model} | None. 마지막 둘은 SPEC-nexus-llm-call-record §3.3. 답변 호출이
+    # 끝나지 않았으면 None 그대로다 — 실패한 호출의 백엔드는 응답이 아니라 기록(search_log)에 있다.
     usage: dict | None = None
+    #: 답변 호출을 **시도한** 서비스 (SPEC-nexus-llm-call-record §3.3). 호출 전에 채운다 — 실패한
+    #: 호출은 `Usage` 를 돌려주지 않으므로 거기서 읽을 수 없다. 시도하지 않았으면 None.
+    llm_provider: str | None = None
+    llm_model: str | None = None
+    #: 답변 호출이 돌려준 `Usage` 그대로 (응답이 밝힌 모델·본 모델 수). 응답에는 싣지 않는다.
+    llm_usage: object | None = None
     # 근거 신선도(SPEC-nexus-answer-staleness-warning): TTL 초과 근거 개수. 스니펫별 staleness 는 evidence_snippets 에.
     n_stale: int = 0
     # 기권 — **코드가 내리는 판단**이지 답변 문장에서 읽어내는 것이 아니다.
@@ -326,14 +334,20 @@ async def generate_answer(
                                                weak_evidence=result.weak_evidence,
                                                answer_context=answer_context, profile=profile)
 
+    # 시도는 여기서 시작한다 — 호출이 실패해도 어느 백엔드에 물었는지는 남는다(§3.3).
+    result.llm_provider = getattr(llm_svc, "provider", None)
+    result.llm_model = getattr(llm_svc, "model", None)
     try:
         import time
         llm_start = time.time()
         llm_result = await llm_svc.generate_full(system_prompt, user_prompt)
         result.answer = llm_result.text
         _u = llm_result.usage
+        result.llm_usage = _u
         result.usage = {"input_tokens": _u.input_tokens, "output_tokens": _u.output_tokens,
-                        "cost_usd": _u.cost_usd, "model": _u.model}
+                        "cost_usd": _u.cost_usd, "model": _u.model,
+                        "provider": result.llm_provider,
+                        "served_model": getattr(_u, "served_model", None)}
         result.timing_ms["llm_ms"] = int((time.time() - llm_start) * 1000)
         _verify(result, packet, evidence_text, query, user_query, answer_context)
         if profile is not None:

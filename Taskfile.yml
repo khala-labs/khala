@@ -21,6 +21,11 @@ tasks:
   up:
     desc: "Nexus 기동 (db·ollama·app + DB 마이그레이션). 최초엔 'task models'로 임베딩 모델도 받으세요"
     dir: nexus
+    # 기동 커밋을 컨테이너에 넘긴다 → `GET /version` 의 `started_at_commit`
+    # (SPEC-nexus-llm-call-record §3.4). 코드가 `--reload` 로 움직여도 이 값은 기동 시점 그대로다.
+    env:
+      NEXUS_BUILD_COMMIT:
+        sh: git rev-parse --short=12 HEAD
     cmds:
       - docker compose up -d --wait
       - docker compose exec -T nexus-app python -m scripts.migrate

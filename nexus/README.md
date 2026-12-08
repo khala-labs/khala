@@ -292,6 +292,7 @@ docker exec nexus-app nexus query "하이브리드 검색은 어떻게 결합하
 | `GET` | `/visibility` | 이 principal 이 볼 수 있는 문서 수 (0건의 원인 가르기) |
 | `GET` | `/auth/dev-token` | 로컬 dev 토큰 (`NEXUS_DEV_TOKEN` 이 없으면 `null`) |
 | `GET` | `/status` | System health check |
+| `GET` | `/version` | 이 배포가 무엇으로 답하나 — 기동 커밋 · 프롬프트 버전 · 설정 모델 · 단가 없는 모델 (**토큰 필요**) |
 
 > 인증: 기본 auth 모드가 `enforced` 라 토큰 없이는 `401` 이다. 로컬 dev 에서는 `NEXUS_DEV_TOKEN` 값을
 > `Authorization: Bearer` 로 보낸다(`/auth/dev-token` 이 그 값을 돌려준다).

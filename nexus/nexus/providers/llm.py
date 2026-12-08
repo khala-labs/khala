@@ -72,6 +72,34 @@ class Usage:
     output_tokens: int | None
     cost_usd: float | None
     model: str
+    #: 응답이 **스스로 밝힌** 모델 (SPEC-nexus-llm-call-record §3.1). `model`(설정값·단가표 키)에서
+    #: 베끼지 않는다 — 백엔드가 말하지 않으면 None 이다(I1).
+    served_model: str | None = None
+    #: 브리지가 본 모델 이름 수. 둘 이상이면 어느 것이 답했는지 모르므로 `served_model` 은 None.
+    served_models_seen: int | None = None
+
+
+def _response_model(obj) -> str | None:
+    """Anthropic 응답이 밝힌 모델. 없거나 빈 값이면 None."""
+    m = getattr(obj, "model", None)
+    return m if isinstance(m, str) and m.strip() else None
+
+
+def bridge_served(body: dict) -> tuple[str | None, int | None]:
+    """브리지 200 본문의 ``models`` → (served_model, served_models_seen). 판정은 여기서 한다(§3.2).
+
+    이름 하나 → 그 이름. 둘 이상 → (None, 개수) — 어느 것이 답했는지 추측하지 않는다.
+    칸이 없거나 비었으면 (None, None).
+    """
+    names = body.get("models") if isinstance(body, dict) else None
+    if not isinstance(names, list):
+        return None, None
+    names = [n for n in names if isinstance(n, str)]
+    if len(names) == 1:
+        return names[0], 1
+    if len(names) > 1:
+        return None, len(names)
+    return None, None
 
 
 @dataclass(frozen=True)
@@ -163,7 +191,8 @@ class _AnthropicBackend:
         u = resp.usage
         return LLMResult(
             text=answer_text(resp.content),
-            usage=Usage(u.input_tokens, u.output_tokens, None, self.model),  # cost 는 service 가 채움
+            usage=Usage(u.input_tokens, u.output_tokens, None, self.model,  # cost 는 service 가 채움
+                        served_model=_response_model(resp)),
         )
 
     async def vision_extract(
@@ -206,7 +235,8 @@ class _AnthropicBackend:
             if usage_out is not None:
                 final = await stream.get_final_message()
                 fu = final.usage
-                usage_out.append(Usage(fu.input_tokens, fu.output_tokens, None, self.model))
+                usage_out.append(Usage(fu.input_tokens, fu.output_tokens, None, self.model,
+                                       served_model=_response_model(final)))
 
 
 class _ClaudeCodeBackend:
@@ -243,8 +273,13 @@ class _ClaudeCodeBackend:
             raise RuntimeError(
                 f"브리지가 system_placement={self.system_placement!r} 로 돌았다고 확인하지 않았다"
                 f" (응답: {resp.json().get('system_placement')!r}) — 브리지를 새 코드로 다시 띄워라")
-        # 브리지는 오늘 text 만 준다 → usage 미상(None). 지어내지 않는다(Unit C 에서 브리지 확장).
-        return LLMResult(text=resp.json()["text"], usage=Usage(None, None, None, self.model))
+        # 토큰·비용은 브리지가 주지 않는다 — CLI 자체 프롬프트가 입력의 대부분이라 API 수와 비교할 수
+        # 없고, 비용은 청구되지 않는 호출의 정가 추정이다(SPEC-nexus-llm-call-record §2). 그래서 None.
+        # 응답이 밝힌 모델 이름만 받는다(§3.2).
+        body = resp.json()
+        served, seen = bridge_served(body)
+        return LLMResult(text=body["text"], usage=Usage(None, None, None, self.model,
+                                                        served_model=served, served_models_seen=seen))
 
     async def vision_extract(
         self, system_prompt: str, image_b64: str, media_type: str, max_tokens: int,

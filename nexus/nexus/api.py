@@ -747,6 +747,8 @@ async def search(req: SearchRequest, principal: Principal = Depends(get_principa
             fusion_channels=len(channels or [1]),
             rewrite=rw,
             latency_ms=int((time.time() - _t0) * 1000),
+            # 재작성을 불렀다면 그 백엔드가 기록에 남는다(SPEC-nexus-llm-call-record §3.3).
+            llm=rewrite_llm,
         )
         # fire-and-forget; 답변 경로가 아니다 → not_applicable
         await record_search(sig, query_text=req.query, principal=principal.name,
@@ -965,6 +967,8 @@ async def search_answer(req: SearchAnswerRequest,
             # 검색 글도 **길이와 해시만** 남는다. `query`(곧 `query_sha256`)는 계속 질문이다.
             search_text=_search_text(req),
             search_fingerprint=packet.search_fingerprint,
+            # 재작성만 부르고 기권한 요청도 그 백엔드를 남긴다(SPEC-nexus-llm-call-record §3.3).
+            llm=llm_svc,
         )
         await record_search(sig,
             query_text=req.query, principal=principal.name,
@@ -1537,6 +1541,11 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 search_text=_search_text(req),
                 search_fingerprint=packet.search_fingerprint,
                 answer_format=stream_format,
+                # 이 경로는 `AnswerResult` 없이 기록하므로 명시로 넘긴다(SPEC-nexus-llm-call-record
+                # §3.3). `has_answer` 가 곧 답변 호출을 시도했는가다 — 근거가 있고 서비스가 설정됐다.
+                llm=llm_svc,
+                answer_called=has_answer,
+                answer_usage=_u,
             )
             await record_search(sig,
                 query_text=req.query, principal=principal.name,
@@ -1572,7 +1581,9 @@ async def search_answer_stream(req: AnswerRequest, principal: Principal = Depend
                 # 소비자만 조용히 못 본다.
                 "numbers": number_items(nreport),
                 "usage": (lambda u: {"input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
-                                     "cost_usd": u.cost_usd, "model": u.model})(usage_out[0])
+                                     "cost_usd": u.cost_usd, "model": u.model,
+                                     "provider": getattr(llm_svc, "provider", None),
+                                     "served_model": getattr(u, "served_model", None)})(usage_out[0])
                          if usage_out else None,
                 "n_stale": n_stale,
                 # 비스트리밍과 **같은 값을 같은 이름으로** 낸다. 이 경로만 빠뜨리는 것이
@@ -1953,6 +1964,19 @@ async def status() -> NexusResponse:
             pass
 
     return NexusResponse(data=data)
+
+
+@router.get("/version", response_model=NexusResponse)
+async def version(principal: Principal = Depends(get_principal)) -> NexusResponse:
+    """이 배포가 무엇으로 답하는가 (SPEC-nexus-llm-call-record §3.4).
+
+    `/status` 와 달리 **인증 뒤에 있다** — 설정 모델 · 쓰는 백엔드(유료 키 사용 여부 포함)는 배포
+    설정이고 리포는 공개다. 답변과 꼭 같은 만큼 보호된다(permissive 모드면 둘 다 열린다).
+    본문은 순수 함수가 만든다(`version_info.build_version`). DB 는 읽지 않는다.
+    """
+    from nexus.version_info import build_version
+
+    return NexusResponse(data=build_version(_load_config()))
 
 
 # ── Web UI 서빙 ──

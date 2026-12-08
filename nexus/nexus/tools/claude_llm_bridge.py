@@ -438,7 +438,28 @@ def generate_outcome(rc: int, out: str, err: str) -> tuple[int, dict]:
     text = res.get("result")
     if not isinstance(text, str):
         return 502, {"error": "claude 결과에 답 문장(result)이 없다 — 답으로 내보내지 않는다"}
-    return 200, {"text": text}
+    body: dict = {"text": text}
+    models = models_seen(res)
+    if models is not None:
+        body["models"] = models
+    return 200, body
+
+
+#: 브리지가 넘기는 모델 이름의 최대 개수. 이름을 판정하지 않고 넘기되, 끝없이 싣지는 않는다.
+MAX_MODELS = 8
+
+
+def models_seen(res: dict) -> list[str] | None:
+    """`modelUsage` 의 키(문자열만), 정렬, 최대 ``MAX_MODELS`` 개. dict 가 아니면 None.
+
+    ⚠ **판정하지 않는다** (SPEC-nexus-llm-call-record §3.2) — 이름이 하나인지 여럿인지, 이름 규칙에
+    맞는지는 Nexus 가 본다. 토큰 수와 `total_cost_usd` 는 넘기지 않는다: 입력 토큰의 대부분이 CLI
+    자체 프롬프트라 API 수와 비교할 수 없고, 비용은 청구되지 않는 호출의 정가 추정이다(§2).
+    """
+    mu = res.get("modelUsage")
+    if not isinstance(mu, dict):
+        return None
+    return sorted(k for k in mu if isinstance(k, str))[:MAX_MODELS]
 
 
 def vision_outcome(rc: int, out: str, err: str) -> tuple[int, dict]:

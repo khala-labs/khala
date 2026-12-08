@@ -172,6 +172,10 @@ services:
         required: false
     environment:
       <<: *nexus-env
+      # 컨테이너가 **뜰 때** 의 커밋 — `GET /version` 의 `started_at_commit`
+      # (SPEC-nexus-llm-call-record §3.4). `task up` 이 호스트의 `git rev-parse` 로 채운다.
+      # 손으로 띄우면 비고, 그러면 `null` 로 보고된다. `--reload` 뒤의 코드를 뜻하지 않는다.
+      NEXUS_BUILD_COMMIT: ${NEXUS_BUILD_COMMIT:-}
     volumes:
       - .:/app                    # 개발 중 코드 변경 반영 (hot reload)
       - ./docs:/app/docs:ro       # 인덱싱할 문서 폴더

@@ -594,6 +594,28 @@ class DiffSummary(BaseModel):
     conflict_count: int
 ```
 
+### 8.1 GET /version — 이 배포가 무엇으로 답하는가
+
+`/status` 와 달리 **토큰이 필요하다**(`/search` 와 같은 인증; permissive 모드면 둘 다 열린다).
+설정 모델과 쓰는 백엔드는 배포 설정이라서다. DB 를 읽지 않고, 테넌트 데이터와 principal 이름을
+싣지 않는다. 필드 하나의 계산이 실패하면 그 필드만 `null` 이 되고 이름이 `errors` 에 들어간다.
+정본은 SPEC-nexus-llm-call-record §3.4.
+
+```python
+class VersionResponse(BaseModel):
+    started_at_commit: str | None   # NEXUS_BUILD_COMMIT — 컨테이너가 **뜰 때** 의 커밋. `task up` 이 채운다.
+                                    # 손으로 띄우면 null. `--reload` 뒤의 코드를 뜻하지 않는다
+    prompt_version: str | None      # 지금 로드된 코드에서 계산 — search_log.prompt_version 과 같은 값
+    rewrite_prompt_sha: str | None
+    search_fingerprint: str | None
+    embedding_model: str | None
+    embedding_column: str | None
+    llm: dict | None                # {model, default_provider, providers_in_use}
+    llm_pricing: dict | None        # {priced: [...], unpriced: [...]} — unpriced 는 유료 백엔드가 쓰이는데
+                                    # 설정 모델의 단가가 없을 때만 찬다(그러면 cost_usd 가 null 로 남는다)
+    errors: list[str]
+```
+
 ---
 
 ## 9. POST /search/answer/stream — 스트리밍 답변 (SSE)
