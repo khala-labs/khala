@@ -23,6 +23,8 @@ PRIVILEGED = {
     "/documents/{rid}/hide", "/documents/{rid}/restore", "/documents/{rid}/unsupersede",
     "/sources/notion/roots", "/sources/notion/roots/{root_id}",
     "/sources/notion/sync", "/sources/notion/sync/{run_id}", "/sources/notion/sync/latest",
+    # 배포 설정(설정 모델 · 쓰는 백엔드)을 드러낸다 — SPEC-nexus-llm-call-record §3.4.
+    "/version",
 }
 # Discovery / static / dev-onramp — intentionally unauthenticated.
 # /auth/dev-token returns the local dev token *before* a principal exists (env-gated; null in prod).

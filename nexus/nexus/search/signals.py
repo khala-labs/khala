@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -167,6 +168,57 @@ class SearchSignals:
     format_shorten_output_tokens: int | None = None
     format_shorten_cost_usd: float | None = None
     format_shorten_ms: int | None = None
+    #: 어느 백엔드·모델이 답했나 (SPEC-nexus-llm-call-record §3.3). LLM 호출을 시도하지 않았으면
+    #: 넷 다 None 이다. `llm_served_missing` 은 답변 호출을 시도했는데 응답 모델이 비었을 때의 사유다.
+    llm_provider: str | None = None
+    llm_model: str | None = None
+    llm_model_served: str | None = None
+    llm_served_missing: str | None = None
+    rewrite_model_served: str | None = None
+
+
+#: 모델 이름으로 저장할 수 있는 모양 (§3.3). 대괄호는 `[1m]` 같은 접미사 때문에 받는다.
+_MODEL_NAME = re.compile(r"^[A-Za-z0-9._:@/\[\]-]{1,100}$")
+
+#: `llm_served_missing` 의 값 넷 (§3.3). 이 밖의 값은 쓰지 않는다(I5).
+SERVED_MISSING = ("call_failed", "several_models", "not_reported", "rejected_name")
+
+
+def model_name(value) -> str | None:
+    """이름 규칙을 통과한 모델 이름, 아니면 None. 고치거나 자르지 않는다."""
+    return value if isinstance(value, str) and _MODEL_NAME.match(value) else None
+
+
+def llm_call_record(*, llm, answer_called: bool, answer_usage, rewrite) -> dict:
+    """백엔드·모델 다섯 칸 (§3.3). 순수.
+
+    ``llm`` 은 요청의 `LLMService`(또는 provider·model 을 가진 것), ``answer_usage`` 는 답변 호출이
+    돌려준 `Usage`(실패면 None). 재작성 호출과 답변 호출은 **같은 서비스**를 쓴다(§3.3).
+    """
+    rewrite_called = bool(rewrite is not None and getattr(rewrite, "called", False))
+    out = dict(llm_provider=None, llm_model=None, llm_model_served=None,
+               llm_served_missing=None, rewrite_model_served=None)
+    if not (answer_called or rewrite_called) or llm is None:
+        return out
+    out["llm_provider"] = getattr(llm, "provider", None)
+    out["llm_model"] = model_name(getattr(llm, "model", None))
+    if rewrite_called:
+        out["rewrite_model_served"] = model_name(
+            getattr(getattr(rewrite, "usage", None), "served_model", None))
+    if answer_called:
+        if answer_usage is None:
+            out["llm_served_missing"] = "call_failed"
+        else:
+            served = getattr(answer_usage, "served_model", None)
+            seen = getattr(answer_usage, "served_models_seen", None)
+            if served is None:
+                out["llm_served_missing"] = ("several_models" if isinstance(seen, int) and seen > 1
+                                             else "not_reported")
+            elif model_name(served) is None:
+                out["llm_served_missing"] = "rejected_name"
+            else:
+                out["llm_model_served"] = served
+    return out
 
 
 def extract_signals(
@@ -196,6 +248,9 @@ def extract_signals(
     search_text: str | None = None,
     answer_format: dict | None = None,
     shorten_ms: int | None = None,
+    llm=None,
+    answer_called: bool | None = None,
+    answer_usage=None,
 ) -> SearchSignals:
     """SearchResult(+선택 AnswerResult)와 진입점 스칼라에서 신호를 조립. 순수.
 
@@ -231,6 +286,16 @@ def extract_signals(
     s_ms = shorten_ms if shorten_ms is not None else (
         getattr(answer, "shorten_ms", None) if answer is not None else None)
     s_use = (fmt or {}).get("shorten_usage") or {}
+    # 백엔드·모델 (§3.3). 명시가 우선 — 스트림은 `AnswerResult` 없이 기록한다. 없으면 답이 실은 값:
+    # 답변 호출을 시도했으면 `generate_answer` 가 호출 전에 provider·model 을 적어 둔다.
+    _called = answer_called if answer_called is not None else bool(
+        answer is not None and getattr(answer, "llm_provider", None) is not None)
+    _svc = llm
+    if _svc is None and _called and answer is not None:
+        _svc = _Svc(answer.llm_provider, getattr(answer, "llm_model", None))
+    _au = answer_usage if answer_called is not None else (
+        getattr(answer, "llm_usage", None) if answer is not None else None)
+    call = llm_call_record(llm=_svc, answer_called=_called, answer_usage=_au, rewrite=rewrite)
     return SearchSignals(
         read_scope=(",".join(read_scope)
                     if read_scope and not isinstance(read_scope, str) else read_scope),
@@ -303,7 +368,15 @@ def extract_signals(
         format_shorten_output_tokens=s_use.get("output_tokens"),
         format_shorten_cost_usd=s_use.get("cost_usd"),
         format_shorten_ms=s_ms if fmt else None,
+        **call,
     )
+
+
+@dataclass(frozen=True)
+class _Svc:
+    """답이 적어 둔 provider·model 을 서비스 자리에 세운다."""
+    provider: str | None
+    model: str | None
 
 
 def _degraded_of(result) -> tuple[str, ...] | None:
@@ -380,12 +453,18 @@ async def _insert(sig: SearchSignals) -> int | None:
             format_shorten_input_tokens,
             format_shorten_output_tokens,
             format_shorten_cost_usd,
-            format_shorten_ms
+            format_shorten_ms,
+            llm_provider,
+            llm_model,
+            llm_model_served,
+            llm_served_missing,
+            rewrite_model_served
         ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
             $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30,
             $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41, $42, $43,
-            $44, $45, $46, $47, $48, $49, $50, $51, $52, $53
+            $44, $45, $46, $47, $48, $49, $50, $51, $52, $53,
+            $54, $55, $56, $57, $58
         )
         RETURNING id
         """,
@@ -404,6 +483,8 @@ async def _insert(sig: SearchSignals) -> int | None:
         sig.answer_profile, sig.format_cap, sig.visible_chars, sig.visible_chars_before,
         sig.over_cap, sig.shortened, sig.format_shorten_input_tokens,
         sig.format_shorten_output_tokens, sig.format_shorten_cost_usd, sig.format_shorten_ms,
+        sig.llm_provider, sig.llm_model, sig.llm_model_served, sig.llm_served_missing,
+        sig.rewrite_model_served,
     )
 
 
