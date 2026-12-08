@@ -40,7 +40,7 @@ class _Pool:
         return self._con
 
 
-def _wire(monkeypatch, con, deleted=None, raises=False, span_deleted=0):
+def _wire(monkeypatch, con, deleted=None, raises=False, span_deleted=0, pointers_cleared=0):
     """반환은 `(tenant_purge_calls, span_purge_calls)`.
 
     span 후보 만료도 같은 틱에서 돈다(purge_schedule.run_once). 실제 asyncpg 호출을 태우지
@@ -74,6 +74,16 @@ def _wire(monkeypatch, con, deleted=None, raises=False, span_deleted=0):
 
     import nexus.search.span_store as SS
     monkeypatch.setattr(SS, "purge_candidates", purge_candidates)
+
+    pointer_calls = []
+
+    async def purge_pointers():
+        pointer_calls.append(True)
+        return pointers_cleared
+
+    import nexus.feedback.store as FS
+    monkeypatch.setattr(FS, "purge_pointers", purge_pointers)
+    _wire.pointer_calls = pointer_calls
     return calls, span_calls
 
 
@@ -109,6 +119,31 @@ async def test_span_candidate_purge_folds_into_the_returned_dict(monkeypatch):
     con = _Con()
     calls, span_calls = _wire(monkeypatch, con, deleted={"default": 3}, span_deleted=5)
     assert await P.run_once() == {"default": 3, "span_candidates": 5}
+
+
+async def test_feedback_pointer_expiry_runs_in_the_same_tick(monkeypatch):
+    """SPEC-nexus-improvement-loop U0-b — `purge_pointers` 를 부르는 곳이 테스트뿐이었다.
+
+    깨뜨리기: run_once 에서 그 호출을 빼면 `pointer_calls` 가 비고 반환에 키가 없다.
+    """
+    con = _Con()
+    _wire(monkeypatch, con, deleted={"default": 3}, pointers_cleared=2)
+    assert await P.run_once() == {"default": 3, "feedback_pointers": 2}
+    assert _wire.pointer_calls == [True]
+
+
+async def test_feedback_pointer_expiry_is_omitted_when_nothing_expired(monkeypatch):
+    con = _Con()
+    _wire(monkeypatch, con, deleted={}, pointers_cleared=0)
+    assert await P.run_once() == {}
+    assert _wire.pointer_calls == [True], "지울 게 없어도 불러야 한다"
+
+
+async def test_no_pointer_expiry_without_the_lock(monkeypatch):
+    con = _Con(lock_granted=False)
+    _wire(monkeypatch, con, pointers_cleared=2)
+    assert await P.run_once() == {}
+    assert _wire.pointer_calls == []
 
 
 async def test_span_candidate_purge_is_omitted_when_nothing_expired(monkeypatch):

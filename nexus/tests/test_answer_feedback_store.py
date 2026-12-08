@@ -324,6 +324,30 @@ async def test_pointers_expire_but_the_counts_survive(clean_db):
     assert counts["offered"] == 1 and counts["answers_with_votes"] == 1, "집계가 같이 죽었다"
 
 
+@pytest.mark.asyncio
+async def test_the_purge_schedule_expires_pointers(clean_db):
+    """SPEC-nexus-improvement-loop U0-b — 기동 때 시작하는 정리 주기가 포인터도 지운다.
+
+    `purge_pointers` 를 직접 부르지 않고 `purge_schedule.run_once` 를 탄다. 깨뜨리기: run_once 에서
+    그 호출을 빼면 포인터가 그대로다.
+    """
+    from nexus import db
+    from nexus.search import purge_schedule
+
+    key = F.issue_key()
+    await F.record_offer(tenant=_T, answer_key=key, channel_id=_CH, message_ts=_TS)
+    await db.execute(
+        "UPDATE answer_offered SET offered_at = $1 WHERE tenant = $2 AND answer_key = $3",
+        datetime.now(timezone.utc) - timedelta(days=91), _T, key)
+
+    out = await purge_schedule.run_once()
+    assert out.get("feedback_pointers") == 1, out
+    off = await db.fetch_one(
+        "SELECT channel_id, message_ts FROM answer_offered WHERE tenant=$1 AND answer_key=$2",
+        _T, key)
+    assert off["channel_id"] is None and off["message_ts"] is None
+
+
 # ── 조회 (SPEC §3.7, 2026-08-14 개정 — 푸시 대신 당김) ────────────────────────
 
 @pytest.mark.asyncio

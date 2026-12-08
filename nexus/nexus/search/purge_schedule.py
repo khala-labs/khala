@@ -89,6 +89,14 @@ async def run_once() -> dict[str, int]:
                 n_spans = await purge_candidates(span_candidate_retain_days())
                 if n_spans:
                     deleted["span_candidates"] = n_spans
+                # 슬랙 피드백 포인터(채널 · 메시지 ts)의 90일 만료도 같은 틱이다
+                # (SPEC-nexus-improvement-loop U0-b). `purge_pointers` 는 만들어져
+                # 있었고 부르는 곳이 테스트뿐이었다 — 이 파일 머리말이 말하는 실패 그대로다.
+                from nexus.feedback.store import purge_pointers
+
+                n_pointers = await purge_pointers()
+                if n_pointers:
+                    deleted["feedback_pointers"] = n_pointers
                 # 지운 게 없으면 조용히 — 상시 로그는 진짜 신호를 묻는다.
                 if deleted:
                     logger.info("purge_ran", deleted=deleted)
