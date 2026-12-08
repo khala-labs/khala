@@ -29,6 +29,10 @@ tasks:
     cmds:
       - docker compose up -d --wait
       - docker compose exec -T nexus-app python -m scripts.migrate
+      # 검색 canary (SPEC-nexus-retrieval-canary §3.6) — 고정 질문의 결과가 기준과 같은가를 한 줄로
+      # 찍는다. 종료 코드가 기동을 실패시키지 않는다: 경보는 읽으라고 있는 것이지 막으라고 있는 게 아니다.
+      - cmd: docker compose exec -T nexus-app python -m nexus.cli canary run
+        ignore_error: true
       - 'echo "Nexus → http://localhost:8000  (최초 1회: task models)"'
 
   models:

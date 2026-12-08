@@ -164,6 +164,20 @@ spans:
   # 입력 순위로 자르면 정확히 그것을 버린다.
   max_candidates_per_span: 100
 
+# 검색 canary (SPEC-nexus-retrieval-canary §3.1) — 고정 라벨 질문의 검색 결과가 사람이 받아들인
+# 기준과 같은가. `tenant`·`labels` 는 기본값이 없다: 지우면 `nexus canary run` 은 거부하고
+# `nexus status` 는 `canary: not configured` 를 찍는다. 테넌트는 얼린 평가 코퍼스여야 한다 —
+# 문서가 일부러 바뀌는 코퍼스에서는 모든 실행이 '바뀜' 이 된다.
+# `clearance`·`top_k` 를 바꾸면 다음 실행은 `baseline_mismatch` 다(다른 질문을 던진 셈이다).
+canary:
+  tenant: ko_eval_packa
+  labels: tests/eval/ko/labels.yaml      # nexus/ 기준 경로
+  clearance: INTERNAL                    # 평가 러너의 기본값
+  top_k: 10
+  ready_timeout_seconds: 300
+  stale_after_days: 7
+  on_reingest: false                     # 재적재 회차마다 돌릴지. 켜지 않으면 task up 과 손으로만 돈다
+
 # LLM 단가 — 비용 추적(SPEC-nexus-llm-usage-capture). USD per 1M tokens, 운영자 관리.
 # 키는 NEXUS_LLM_MODEL 값과 일치해야 함(없거나 불완전하면 cost=None, 지어내지 않음).
 llm:
