@@ -42,6 +42,7 @@ SPEC-nexus-embedding-cutover-seam
 SPEC-nexus-embedding-provenance-grain
 SPEC-nexus-generation-of-record
 SPEC-nexus-graph-scope-filter
+SPEC-nexus-improvement-loop
 SPEC-nexus-index-completeness
 SPEC-nexus-ko-eval-pool-sensitivity
 SPEC-nexus-korean-embedding-comparison

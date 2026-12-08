@@ -3,7 +3,7 @@ id: SPEC-nexus-improvement-loop
 type: spec
 title: Improvement loop — a production question becomes a label, a change becomes
   a version, and the two halves are compared by version
-status: in_review
+status: approved
 date: '2026-11-02T16:01:49Z'
 linked_adrs:
 - ADR-0002
@@ -15,6 +15,9 @@ tags:
 - evaluation
 - observability
 - llmops
+approved_by: LivingLikeKrillin
+reviewed_at: '2026-12-08T19:21:16Z'
+content_hash: sha256:9c0b329d2149a38dad3020110355a45946c5622b796e34d12edc7a9f19a4bf6f
 ---
 
 # Improvement loop — a production question becomes a label, a change becomes a version, and the two halves are compared by version

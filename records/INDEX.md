@@ -6,15 +6,14 @@
 |---|---|---|---|---|
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 
-## 🟡 검토중 (3)
+## 🟡 검토중 (2)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
-| SPEC-nexus-improvement-loop | Improvement loop — a production question becomes a label, a change becomes a version, and the two halves are compared by version |  | 2026-11-02T16:01:49Z | ADR-0002, ADR-0003, ADR-0004, ADR-0006 |
 
-## 🟢 승인 (75)
+## 🟢 승인 (76)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -47,6 +46,7 @@
 | SPEC-nexus-embedding-provenance-grain | The generation label is on the wrong grain: one row, two vectors, one lie | LivingLikeKrillin | 2026-08-14T13:00:00Z | ADR-0008, ADR-0009 |
 | SPEC-nexus-generation-of-record | Which generation is this corpus on — declare it in the database, because two processes reading the same config disagreed and nothing noticed | LivingLikeKrillin |  | ADR-0006, ADR-0008, ADR-0009 |
 | SPEC-nexus-graph-scope-filter | The graph channel must obey base_filter — stop cross-tenant / over-clearance / quarantined leakage | LivingLikeKrillin |  | ADR-0004, ADR-0006 |
+| SPEC-nexus-improvement-loop | Improvement loop — a production question becomes a label, a change becomes a version, and the two halves are compared by version | LivingLikeKrillin | 2026-11-02T16:01:49Z | ADR-0002, ADR-0003, ADR-0004, ADR-0006 |
 | SPEC-nexus-index-completeness | Surface the coverage signal where someone reads it — the gap was measured, logged, and buried under an alarm that is always on | LivingLikeKrillin |  | ADR-0006, ADR-0008, ADR-0009 |
 | SPEC-nexus-ko-eval-pool-sensitivity | A record of measurements already taken — how far the deferred pool adjudication could move the KURE verdict | LivingLikeKrillin | 2026-08-05 | ADR-0009, ADR-0008 |
 | SPEC-nexus-korean-embedding-comparison | Korean embedding comparison — nomic-embed-text vs KURE-v1 on the pinned pack | LivingLikeKrillin | 2026-08-03T12:27:40Z | ADR-0008 |
