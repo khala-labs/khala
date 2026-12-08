@@ -367,6 +367,13 @@ nexus claim-seed claims.yaml                # 도메인 claim 적재 (소유자 
 nexus claim-value Basic                     # 개념의 현재 값을 코드에서 조회
 nexus grade-authority                       # 등급 계층 권한 도출
 
+# ── 검색 canary — 고정 질문의 결과가 받아들인 기준과 같은가 (config.yaml `canary:`) ──
+nexus canary run                            # 라벨 질문을 묻고 기준과 비교·저장 (검색만, LLM 0회)
+                                            #   0 same·explained·no_baseline · 1 unexplained · 2 degraded·unsettled
+                                            #   3 baseline_mismatch · 4 오류 · 5 다른 실행 중 — task up 이 매번 돌린다
+nexus canary accept --run <id> --by <who>   # 그 실행을 기준으로 삼는다. degraded·unsettled 는 거부
+# 판정 한 줄은 `nexus status` 끝에 나온다. 정본: records/specs/SPEC-nexus-retrieval-canary.md
+
 # ── 운영 ──
 nexus otel-aggregate                        # OTel trace 집계 (--profile observability 필요)
 nexus auth gen-token                        # bearer 토큰 발급

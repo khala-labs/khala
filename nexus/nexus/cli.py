@@ -7,6 +7,7 @@ Agent/개발자가 직접 호출하는 인터페이스.
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -847,6 +848,14 @@ def status() -> None:
                 typer.echo(line)
         except Exception:
             typer.echo("답변 피드백: 없음")   # 구버전 DB(테이블 부재) 우아한 격하
+
+        # 검색 canary 한 줄 (SPEC-nexus-retrieval-canary §3.6). 결과가 마지막으로 받아들인 기준과
+        # 같은가, 다르면 기록된 변화가 설명하는가. 표가 없으면(마이그레이션 전) 그 사실을 말한다.
+        try:
+            from nexus.canary import status_line
+            typer.echo(await status_line(_load_config(), await db.get_pool()))
+        except Exception as e:  # noqa: BLE001 — 진단 한 줄이 status 를 죽이지 않는다
+            typer.echo(f"canary: unreadable ({type(e).__name__})")
 
         await db.close_pool()
 
@@ -1981,6 +1990,95 @@ def code_drift(
         return 0
 
     raise typer.Exit(_run(_with_pool_closed(_go)) or 0)
+
+
+# ── 검색 canary (SPEC-nexus-retrieval-canary) ──
+canary_app = typer.Typer(help="고정 라벨 질문의 검색 결과가 기준과 같은가 (SPEC-nexus-retrieval-canary)",
+                         no_args_is_help=True)
+app.add_typer(canary_app, name="canary")
+
+
+@canary_app.command("run")
+def canary_run(
+    after_reingest: str = typer.Option(
+        "", "--after-reingest",
+        help="재적재 루프가 부를 때 그 테넌트. `canary.on_reingest` 가 꺼져 있거나 같은 테넌트면 건너뛴다"),
+) -> None:
+    """질문을 묻고 기준과 비교해 저장한다. 종료 코드: 0 same·explained·no_baseline · 1 unexplained ·
+    2 degraded·unsettled · 3 baseline_mismatch · 4 오류(저장 안 함) · 5 다른 실행 중(저장 안 함)."""
+    from nexus import canary
+
+    async def _go() -> int:
+        from nexus import db
+        try:
+            config = _load_config()
+            conf = canary.load_canary_config(config)
+            if after_reingest:
+                if not conf.on_reingest:
+                    typer.echo("canary: skipped after re-ingest (canary.on_reingest is false)")
+                    return 0
+                if after_reingest.strip() == conf.tenant:
+                    typer.echo(f"canary: skipped — the re-ingest loop just changed {conf.tenant}, "
+                               "the canary's frozen tenant")
+                    return 0
+            pool = await db.get_pool()
+            run_id, verdict, detail = await canary.run_canary(
+                conf, config, pool, canary.default_deps(config))
+            async with pool.acquire() as con:
+                run = await canary.fetch_run(con, run_id)
+                found = await canary.fetch_baseline(con, run["tenant"])
+            typer.echo(f"run {run_id}: " + canary.verdict_line(
+                run["tenant"], run, found[0] if found else None,
+                now=run["finished_at"], stale_after_days=conf.stale_after_days))
+            if detail:
+                typer.echo("  " + json.dumps(detail, ensure_ascii=False)[:2000])
+            return canary.exit_code(verdict)
+        except canary.CanaryBusy as e:
+            typer.echo(f"canary: {e}", err=True)
+            return canary.EXIT_BUSY
+        except Exception as e:  # noqa: BLE001 — 오류는 판정이 아니다(I10): 1(경보)로 새지 않게 4 로
+            typer.echo(f"canary: error — {type(e).__name__}: {e}", err=True)
+            return canary.EXIT_ERROR
+
+    raise typer.Exit(_run(_with_pool_closed(_go)))
+
+
+@canary_app.command("accept")
+def canary_accept(
+    run: int = typer.Option(..., "--run", help="받아들일 실행 id — 기본값 없음(§3.4)"),
+    by: str = typer.Option(..., "--by", help="누가 받아들이는가 (감사 필드)"),
+    note: str = typer.Option("", "--note"),
+) -> None:
+    """저장된 실행 하나를 그 테넌트의 기준으로 삼는다. `degraded`·`unsettled` 는 거부한다."""
+    from nexus import canary
+
+    async def _go() -> int:
+        from nexus import db
+        try:
+            config = _load_config()
+            conf = canary.load_canary_config(config)
+            pool = await db.get_pool()
+            async with pool.acquire() as con:
+                stored = await canary.fetch_run(con, run)
+                if stored is None:
+                    typer.echo(f"거부: 실행 {run} 이 없다", err=True)
+                    return 2
+                found = await canary.fetch_baseline(con, stored["tenant"])
+                # 기록하기 전에 무엇을 받아들이는지 보여 준다 (§3.4).
+                typer.echo(f"run {run}: " + canary.verdict_line(
+                    stored["tenant"], stored, found[0] if found else None,
+                    now=stored["finished_at"], stale_after_days=conf.stale_after_days))
+                await canary.accept(con, run, by, note or None)
+            typer.echo(f"baseline [{stored['tenant']}] = run {run} (by {by.strip()})")
+            return 0
+        except canary.CanaryRefused as e:
+            typer.echo(f"거부: {e}", err=True)
+            return 2
+        except Exception as e:  # noqa: BLE001
+            typer.echo(f"canary: error — {type(e).__name__}: {e}", err=True)
+            return canary.EXIT_ERROR
+
+    raise typer.Exit(_run(_with_pool_closed(_go)))
 
 
 if __name__ == "__main__":
