@@ -6,15 +6,14 @@
 |---|---|---|---|---|
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 
-## 🟡 검토중 (3)
+## 🟡 검토중 (2)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
 | SPEC-nexus-code-semantic-cards | Generate a natural-language card from code and prove the generator repeats itself — matching is a later SPEC |  |  | ADR-0008 |
 | SPEC-nexus-doc-code-anchors | A document that describes code should hold a typed reference into it, so "is this doc stale" is a join and not a judgement |  |  | ADR-0008 |
-| SPEC-nexus-retrieval-canary | Retrieval canary — ask the fixed label questions against the live index and flag result changes no recorded version explains |  | 2026-12-08 |  |
 
-## 🟢 승인 (74)
+## 🟢 승인 (75)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
@@ -64,6 +63,7 @@
 | SPEC-nexus-query-text-retention | Keep the question, so the eval set can stop being written by the documents it grades | LivingLikeKrillin | 2026-08-12T00:00:00Z | ADR-0002, ADR-0009 |
 | SPEC-nexus-ranking-precision | Ranking precision — cover-density lexical scoring and per-document diversity | LivingLikeKrillin |  | ADR-0004 |
 | SPEC-nexus-retrieval-backstop-detector | Run the hash check unattended — one small job, and the findings from two detector designs that failed | LivingLikeKrillin | 2026-08-05 | ADR-0009, ADR-0008, ADR-0002 |
+| SPEC-nexus-retrieval-canary | Retrieval canary — ask the fixed label questions against the live index and flag result changes no recorded version explains | LivingLikeKrillin | 2026-12-08 |  |
 | SPEC-nexus-rewrite-acceptance | Rewrite acceptance — replace the query rewriter's length multiple with a rule chosen offline on recorded rewrites, and stop rewrites from vouching for numbers | LivingLikeKrillin | 2026-12-03 | ADR-0002, ADR-0008 |
 | SPEC-nexus-screenshot-text-extraction | Read the policy that lives inside screenshots — khala absorbs the friction, the organisation does not retype its documents | LivingLikeKrillin |  | ADR-0002, ADR-0004, ADR-0006, ADR-0010 |
 | SPEC-nexus-search-recall | BM25 recall — the keyword leg answers nothing, and `route` answers nobody | LivingLikeKrillin | 2026-07-10 | ADR-0004 |

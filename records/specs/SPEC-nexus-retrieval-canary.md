@@ -3,13 +3,16 @@ id: SPEC-nexus-retrieval-canary
 type: spec
 title: Retrieval canary — ask the fixed label questions against the live index and
   flag result changes no recorded version explains
-status: in_review
+status: approved
 linked_adrs: []
 tags:
 - nexus
 - search
 - llmops
 date: '2026-12-08'
+approved_by: LivingLikeKrillin
+reviewed_at: '2026-12-08T15:51:43Z'
+content_hash: sha256:961e68a78d945d7385a6027f5e5d23b065c0c7a01179b53443513ed738ada006
 ---
 # Retrieval canary — ask the fixed label questions against the live index and flag result changes no recorded version explains
 
