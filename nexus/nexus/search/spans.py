@@ -14,6 +14,9 @@ from dataclasses import dataclass, field
 #: 경로 이름이 아니라 **지표** 이름이다. ts_rank_cd 는 유사도(클수록 좋음),
 #: cosine_distance 는 거리(작을수록 좋음) — 극성이 반대라 span 을 넘어 비교하면 안 된다.
 SCORE_KIND = {"bm25": "ts_rank_cd", "vector": "cosine_distance"}
+#: 저장 제약(`span_score_kind_known`)이 받는 지표 전부. `bm25` 는 Okapi BM25(클수록 좋음) —
+#: `search.keyword_scoring: bm25` 일 때 키워드 경로가 쓴다 (migration 056).
+SCORE_KINDS = ("ts_rank_cd", "bm25", "cosine_distance", "rrf")
 
 _SCALAR = (str, int, float, bool, type(None))
 
@@ -86,9 +89,14 @@ class SpanSet:
         return span
 
     def add_leg(self, *, channel: str, leg: str, candidates: list[Candidate],
-                fired: bool = True) -> StageSpan:
+                fired: bool = True, score_kind: str | None = None) -> StageSpan:
+        # `score_kind` 를 주면 그것을 쓴다 — 키워드 경로는 설정에 따라 `ts_rank_cd` 또는 `bm25`
+        # (SPEC-nexus-bm25-okapi-scoring §3.5). 주지 않으면 경로의 기본 지표다.
+        if score_kind is not None and score_kind not in SCORE_KINDS:
+            raise ValueError(f"unknown score_kind: {score_kind!r}")
         return self._add("leg", candidates, channel=channel, leg=leg, fired=fired,
-                         n_in=None, n_out=len(candidates), score_kind=SCORE_KIND[leg],
+                         n_in=None, n_out=len(candidates),
+                         score_kind=score_kind or SCORE_KIND[leg],
                          detail={"pool_size": len(candidates)})
 
     def add_fusion(self, *, candidates: list[Candidate], rrf_k: int,
