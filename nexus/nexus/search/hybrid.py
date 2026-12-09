@@ -166,6 +166,30 @@ class SearchResult:
 #: 결정의 개정이고, 근거는 `SPEC-nexus-bm25-length-normalization` 에 있다.
 BM25_LENGTH_NORMALIZATION = 1
 
+#: 키워드 경로의 정렬 점수 (`SPEC-nexus-bm25-okapi-scoring`). 설정 `search.keyword_scoring`.
+#:
+#: `ts_rank_cd` 는 커버 밀도라 **IDF 가 없다** — 흔한 토큰과 드문 토큰이 같은 무게다. 2026-12-09
+#: 분해 측정에서 khala 가 지는 원인이 이것 하나였다(같은 mecab 토큰으로 BM25 만 바꾸면 MRR@5
+#: 0.783 → 0.847, 26승 9패). 근거는 그 SPEC §2.
+#:
+#: ⛔ **키가 없으면 `ts_rank_cd` 다.** Unit 1 은 `config.yaml` 에 키를 넣지 않는다 — 넣으면
+#: 기본값이어도 `search_fingerprint` 가 바뀌어 카나리가 변화를 본다(SPEC §3.4).
+KEYWORD_SCORING_DEFAULT = "ts_rank_cd"
+KEYWORD_SCORINGS = ("ts_rank_cd", "bm25")
+#: Okapi BM25 의 두 값. **측정에 쓴 값 그대로이고 조율하지 않는다** — 변경을 판정하는 세트에서
+#: 조율하면 스스로를 채점한다(SPEC §3.1).
+BM25_K1 = 1.2
+BM25_B = 0.75
+
+
+def keyword_scoring(search_cfg: dict | None) -> str:
+    """`search.keyword_scoring` 을 읽는다. 모르는 값은 **조용히 기본값으로 바꾸지 않고** 거부한다."""
+    value = (search_cfg or {}).get("keyword_scoring", KEYWORD_SCORING_DEFAULT)
+    if value not in KEYWORD_SCORINGS:
+        raise ValueError(
+            f"unknown search.keyword_scoring: {value!r}. 가능한 값: {', '.join(KEYWORD_SCORINGS)}")
+    return value
+
 #: 식별자 채널의 가중 (사전 등록 T2). **원문보다 낮다.**
 #:
 #: 이 채널은 정밀도가 높고 재현율이 낮다 — 식별자를 가진 문서만 낸다. 1.0 을 주면 그 몇
@@ -203,8 +227,14 @@ async def _bm25_search(
     top_k: int = 20,
     window: OriginWindow = OriginWindow(),
     exclude_doc_types: Sequence[str] = (),
+    scoring: str = KEYWORD_SCORING_DEFAULT,
 ) -> tuple[list[LegHit], float | None]:
     """BM25 검색. `(LegHit 목록, 1위 원점수)`.
+
+    **`scoring` 은 정렬만 바꾼다** (`SPEC-nexus-bm25-okapi-scoring`). `"bm25"` 면 `LegHit.score`
+    와 순서가 Okapi BM25 로 바뀐다. 일치하는 행(`WHERE`)과 **둘째 반환값은 바뀌지 않는다** —
+    둘째 값은 신뢰도 신호(`search/confidence.py`)의 입력이고, 그 임계값은 `ts_rank_cd` 척도에서
+    측정됐다. 그래서 두 모드 모두 일치한 행 중 `ts_rank_cd` 최댓값을 돌려준다.
 
     **원점수를 같이 돌려주는 이유**: 융합(RRF)은 순위만 쓰므로 "얼마나 잘 맞았는가" 가
     사라진다. 그 크기는 여기서 이미 계산해 정렬에까지 썼는데 버려지고 있었다
@@ -238,6 +268,11 @@ async def _bm25_search(
     # 번호를 손으로 적으면 범위를 안 물은 요청에서만 어긋나고, 그 경우가 대부분이라 조용하다.
     type_pred, type_vals = doc_type_exclusion_predicate(
         "d.doc_type", 6 + len(win_vals), exclude_doc_types)
+    if scoring == "bm25":
+        return await _bm25_okapi_rows(tsquery, tokens, tenant_pred, tenant_val, clearance, top_k,
+                                      win_pred, win_vals, type_pred, type_vals)
+    if scoring != KEYWORD_SCORING_DEFAULT:
+        raise ValueError(f"unknown keyword scoring: {scoring!r}")
     rows = await db.fetch_all(
         f"""
         SELECT c.rid, c.doc_rid,
@@ -266,6 +301,108 @@ async def _bm25_search(
     return ([LegHit(rid=r["rid"], rank=i + 1, doc_rid=r["doc_rid"], score=float(r["rank_score"]))
              for i, r in enumerate(rows)],
             float(rows[0]["rank_score"]) if rows else 0.0)
+
+
+async def _bm25_okapi_rows(
+    tsquery: str,
+    tokens: list[str],
+    tenant_pred: str,
+    tenant_val,
+    clearance: str,
+    top_k: int,
+    win_pred: str,
+    win_vals: list,
+    type_pred: str,
+    type_vals: list,
+) -> tuple[list[LegHit], float]:
+    """키워드 경로를 Okapi BM25 로 정렬한다 (`SPEC-nexus-bm25-okapi-scoring` §3.1–3.3).
+
+    ⛔ **통계(`N`·평균 길이·`df`)는 호출자가 볼 수 있는 행에서만 센다.** 테넌트 · clearance ·
+    격리 · 활성 상태 · 활성 문서 — `WHERE` 의 접근 조건과 같다. 보안 등급 밖의 청크를 세면
+    읽을 수 없는 문서의 어휘가 보이는 결과의 순서를 바꾼다(§3.2). 시각 범위와 종류 제외는 접근
+    통제가 아니므로 통계에 넣지 않고, 돌려줄 행만 거른다 — 같은 청크는 필터가 달라도 같은 점수다.
+
+    `tf` 는 `tsvector_ko` 에 기록된 그 어휘소의 위치 수(위치 없이 저장된 어휘소는 1), 청크 길이는
+    모든 어휘소의 `tf` 합이다. 평가 하니스와 같은 정의다. 질의어는 토큰을 이어 `to_tsvector('simple', …)`
+    에 넣어 얻은 어휘소다 — `index_chunk_bm25` 가 `tsvector_ko` 를 쓰는 함수와 같아서 정규화가 같다.
+
+    일치 조건은 기본 모드와 **글자 그대로 같고**, 동점은 `c.rid` 로 깬다
+    (SPEC-nexus-deterministic-retrieval-order). 둘째 반환값은 기본 모드와 같은 값 — 일치한
+    행 중 `ts_rank_cd`(정규화 `BM25_LENGTH_NORMALIZATION`) 최댓값이다.
+    """
+    n = 6 + len(win_vals) + len(type_vals)
+    token_str, k1, b = f"${n}", f"${n + 1}", f"${n + 2}"
+    rows = await db.fetch_all(
+        f"""
+        WITH vis AS MATERIALIZED (
+            SELECT c.rid, c.tsvector_ko
+            FROM chunks c
+            WHERE {tenant_pred}
+              AND c.classification <= $3::classification_level
+              AND c.is_quarantined = false
+              AND c.status = 'active'
+              AND EXISTS (SELECT 1 FROM documents d
+                          WHERE d.rid = c.doc_rid AND d.status = 'active')
+        ),
+        lex AS MATERIALIZED (
+            SELECT v.rid, u.lexeme, COALESCE(array_length(u.positions, 1), 1)::float8 AS tf
+            FROM vis v CROSS JOIN LATERAL unnest(v.tsvector_ko) u
+        ),
+        terms AS (
+            SELECT DISTINCT u.lexeme FROM unnest(to_tsvector('simple', {token_str})) u
+        ),
+        stats AS (
+            SELECT (SELECT count(*) FROM vis)::float8 AS n,
+                   (SELECT COALESCE(sum(tf), 0) FROM lex)::float8
+                       / NULLIF((SELECT count(*) FROM vis), 0)::float8 AS avglen
+        ),
+        lens AS (SELECT rid, sum(tf) AS len FROM lex GROUP BY rid),
+        df AS (
+            SELECT l.lexeme, count(*)::float8 AS df
+            FROM lex l JOIN terms t ON t.lexeme = l.lexeme
+            GROUP BY l.lexeme
+        ),
+        matched AS (
+            SELECT c.rid, c.doc_rid,
+                   ts_rank_cd(c.tsvector_ko, to_tsquery('simple', $1), $5) AS cd_score
+            FROM chunks c
+            WHERE c.tsvector_ko @@ to_tsquery('simple', $1)
+              AND {tenant_pred}
+              AND c.classification <= $3::classification_level
+              AND c.is_quarantined = false
+              AND c.status = 'active'
+              AND EXISTS (SELECT 1 FROM documents d
+                          WHERE d.rid = c.doc_rid AND d.status = 'active'
+                          {win_pred} {type_pred})
+        ),
+        scored AS (
+            SELECT l.rid,
+                   sum(ln(1 + (s.n - d.df + 0.5) / (d.df + 0.5))
+                       * l.tf * ({k1}::float8 + 1)
+                       / (l.tf + {k1}::float8 * (1 - {b}::float8
+                                                 + {b}::float8 * ln_.len / s.avglen))) AS bm25
+            FROM lex l
+            JOIN df d ON d.lexeme = l.lexeme
+            JOIN lens ln_ ON ln_.rid = l.rid
+            CROSS JOIN stats s
+            WHERE l.rid IN (SELECT rid FROM matched)
+            GROUP BY l.rid
+        )
+        SELECT c.rid, c.doc_rid,
+               COALESCE(sc.bm25, 0)::float8 AS rank_score,
+               max(c.cd_score) OVER () AS cd_top
+        FROM matched c
+        LEFT JOIN scored sc ON sc.rid = c.rid
+        ORDER BY rank_score DESC, c.rid ASC
+        LIMIT $4
+        """,
+        tsquery, tenant_val, clearance, top_k, BM25_LENGTH_NORMALIZATION,
+        *win_vals, *type_vals, " ".join(tokens), BM25_K1, BM25_B,
+    )
+    # 매칭 0건은 **측정해서 0점**이다 — 기본 모드와 같은 약속(`_bm25_search` 머리말).
+    return ([LegHit(rid=r["rid"], rank=i + 1, doc_rid=r["doc_rid"], score=float(r["rank_score"]))
+             for i, r in enumerate(rows)],
+            float(rows[0]["cd_top"]) if rows else 0.0)
 
 
 async def _vector_search(
@@ -814,6 +951,10 @@ async def hybrid_search(
     bm25_top_k = search_cfg.get("bm25_top_k", 20)
     vector_top_k = search_cfg.get("vector_top_k", 20)
     rrf_k = search_cfg.get("rrf_k", 60)
+    scoring = keyword_scoring(search_cfg)
+    # 기본값일 때는 인자를 **넘기지 않는다** — 기본 경로의 호출이 오늘과 글자 그대로 같게
+    # (SPEC-nexus-bm25-okapi-scoring §5 Unit 1).
+    scoring_kw = {} if scoring == KEYWORD_SCORING_DEFAULT else {"scoring": scoring}
     # ⛔ **한 번만 정규화한다.** 두 다리가 각자 정규화하면 목록이 갈릴 수 있고, 그러면 한
     # 다리만 거른 후보가 융합에 들어온다 — 이 리포가 정규화 사본으로 이미 데인 모양이다.
     excluded_types = normalize_doc_types(exclude_doc_types)
@@ -870,7 +1011,7 @@ async def hybrid_search(
         if use_bm25:
             tasks[(i, "bm25")] = asyncio.create_task(
                 _bm25_search(text, tenant, clearance, bm25_top_k, window=window,
-                             exclude_doc_types=excluded_types))
+                             exclude_doc_types=excluded_types, **scoring_kw))
         # embedding_svc 가 없으면 벡터 경로는 못 돈다. 그렇다고 BM25 로 슬그머니 바꿔치기하고
         # route_used='vector_only' 라 보고하지는 않는다 — 빈 결과가 정직하다.
         if use_vector and embedding_svc:
@@ -932,7 +1073,10 @@ async def hybrid_search(
                 Candidate(rank=h.rank, doc_rid=h.doc_rid, chunk_rid=h.rid, raw_score=h.score)
                 for h in hits
             ]
-            spans.add_leg(channel=channel_label, leg=leg, candidates=cands, fired=fired)
+            # 키워드 경로의 점수 척도는 설정을 따른다 — span 행이 자기 척도를 들고 간다
+            # (SPEC-nexus-bm25-okapi-scoring §3.5). 기본값이면 오늘과 같은 호출이다.
+            kind = {"score_kind": scoring} if leg == "bm25" and scoring_kw else {}
+            spans.add_leg(channel=channel_label, leg=leg, candidates=cands, fired=fired, **kind)
 
         # `fused` 는 컷오프 전 **전체 병합 리스트**다.
         fusion_cands = [
