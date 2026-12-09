@@ -315,90 +315,117 @@ async def _bm25_okapi_rows(
     type_pred: str,
     type_vals: list,
 ) -> tuple[list[LegHit], float]:
-    """키워드 경로를 Okapi BM25 로 정렬한다 (`SPEC-nexus-bm25-okapi-scoring` §3.1–3.3).
+    """키워드 경로를 Okapi BM25 로 정렬한다 (`SPEC-nexus-bm25-okapi-scoring` §3.1–3.3,
+    통계를 얻는 방법은 `SPEC-nexus-bm25-stored-length` §3).
 
     ⛔ **통계(`N`·평균 길이·`df`)는 호출자가 볼 수 있는 행에서만 센다.** 테넌트 · clearance ·
     격리 · 활성 상태 · 활성 문서 — `WHERE` 의 접근 조건과 같다. 보안 등급 밖의 청크를 세면
-    읽을 수 없는 문서의 어휘가 보이는 결과의 순서를 바꾼다(§3.2). 시각 범위와 종류 제외는 접근
-    통제가 아니므로 통계에 넣지 않고, 돌려줄 행만 거른다 — 같은 청크는 필터가 달라도 같은 점수다.
+    읽을 수 없는 문서의 어휘가 보이는 결과의 순서를 바꾼다. 시각 범위와 종류 제외는 접근 통제가
+    아니므로 통계에 넣지 않고, 돌려줄 행만 거른다 — 같은 청크는 필터가 달라도 같은 점수다.
+
+    통계는 **모든 tsvector 를 풀지 않고** 얻는다(요청마다 풀면 라이브에서 p95 +149~189 ms 였다):
+
+    - `N`·평균 길이 — 볼 수 있는 행의 `count(*)` 와 저장된 `tsv_len`(마이그레이션 057, 트리거가
+      `tsvector_ko` 에서 계산한다)의 합. 정수 나눗셈이 되지 않게 float8 로 나눈다.
+    - `df` — 질의의 tsquery 는 토큰의 OR 이라, 토큰 하나가 그대로 어휘소 하나가 되는 경우("포괄")
+      그 어휘소를 가진 볼 수 있는 행은 모두 일치한다. 그래서 일치한 행(시각·종류 필터 전)만 풀어
+      센다. ⚠ 파서가 토큰을 여러 어휘소로 가르면(`'foo-bar'` → `'foo-bar' <-> 'foo' <-> 'bar'`)
+      그 조각은 구(phrase)로만 일치하므로, 포괄되지 않은 어휘소는 GIN 으로 볼 수 있는 행 전체에서
+      따로 센다. 빌더 모양은 테스트가 고정한다(`tokens_to_tsquery`).
 
     `tf` 는 `tsvector_ko` 에 기록된 그 어휘소의 위치 수(위치 없이 저장된 어휘소는 1), 청크 길이는
-    모든 어휘소의 `tf` 합이다. 평가 하니스와 같은 정의다. 질의어는 토큰을 이어 `to_tsvector('simple', …)`
-    에 넣어 얻은 어휘소다 — `index_chunk_bm25` 가 `tsvector_ko` 를 쓰는 함수와 같아서 정규화가 같다.
+    모든 어휘소의 `tf` 합 — 평가 하니스와 같은 정의다. 질의어는 토큰을 이어 `to_tsvector('simple', …)`
+    에 넣어 얻은 어휘소다.
 
-    일치 조건은 기본 모드와 **글자 그대로 같고**, 동점은 `c.rid` 로 깬다
-    (SPEC-nexus-deterministic-retrieval-order). 둘째 반환값은 기본 모드와 같은 값 — 일치한
-    행 중 `ts_rank_cd`(정규화 `BM25_LENGTH_NORMALIZATION`) 최댓값이다.
+    일치 조건은 기본 모드와 같고, 동점은 `c.rid` 로 깬다(SPEC-nexus-deterministic-retrieval-order).
+    둘째 반환값은 기본 모드와 같은 값 — 반환 대상 행 중 `ts_rank_cd`(정규화
+    `BM25_LENGTH_NORMALIZATION`) 최댓값이다.
+
+    ⛔ 문장은 `plan_cache_mode = force_custom_plan` 으로 돈다(트랜잭션 안 `SET LOCAL`). asyncpg 는
+    문장을 prepare 하고, 반복 실행 뒤 PostgreSQL 이 일반 계획으로 바꾸면 이 문장은 573청크
+    코퍼스에서 p95 4.7초까지 느려졌다(맞춤 계획 6.7 ms, SPEC-nexus-bm25-stored-length §3.4).
     """
     n = 6 + len(win_vals) + len(type_vals)
-    token_str, k1, b = f"${n}", f"${n + 1}", f"${n + 2}"
-    rows = await db.fetch_all(
-        f"""
-        WITH vis AS MATERIALIZED (
-            SELECT c.rid, c.tsvector_ko
-            FROM chunks c
-            WHERE {tenant_pred}
+    token_str, token_arr, k1, b = f"${n}", f"${n + 1}", f"${n + 2}", f"${n + 3}"
+    visible = f"""{tenant_pred}
               AND c.classification <= $3::classification_level
               AND c.is_quarantined = false
               AND c.status = 'active'
               AND EXISTS (SELECT 1 FROM documents d
-                          WHERE d.rid = c.doc_rid AND d.status = 'active')
+                          WHERE d.rid = c.doc_rid AND d.status = 'active')"""
+    sql = f"""
+        WITH hit AS MATERIALIZED (
+            SELECT c.rid, c.doc_rid, c.tsvector_ko, c.tsv_len,
+                   ts_rank_cd(c.tsvector_ko, to_tsquery('simple', $1), $5) AS cd_score,
+                   EXISTS (SELECT 1 FROM documents d
+                           WHERE d.rid = c.doc_rid AND d.status = 'active'
+                           {win_pred} {type_pred}) AS keep
+            FROM chunks c
+            WHERE c.tsvector_ko @@ to_tsquery('simple', $1)
+              AND {visible}
         ),
-        lex AS MATERIALIZED (
-            SELECT v.rid, u.lexeme, COALESCE(array_length(u.positions, 1), 1)::float8 AS tf
-            FROM vis v CROSS JOIN LATERAL unnest(v.tsvector_ko) u
+        stats AS (
+            SELECT count(*)::float8 AS n,
+                   COALESCE(sum(c.tsv_len), 0)::float8 / NULLIF(count(*), 0)::float8 AS avglen
+            FROM chunks c
+            WHERE {visible}
         ),
         terms AS (
             SELECT DISTINCT u.lexeme FROM unnest(to_tsvector('simple', {token_str})) u
         ),
-        stats AS (
-            SELECT (SELECT count(*) FROM vis)::float8 AS n,
-                   (SELECT COALESCE(sum(tf), 0) FROM lex)::float8
-                       / NULLIF((SELECT count(*) FROM vis), 0)::float8 AS avglen
+        covered AS (
+            SELECT DISTINCT a[1] AS lexeme
+            FROM (SELECT tsvector_to_array(to_tsvector('simple', t)) AS a
+                  FROM unnest({token_arr}::text[]) t) x
+            WHERE cardinality(a) = 1
         ),
-        lens AS (SELECT rid, sum(tf) AS len FROM lex GROUP BY rid),
+        lex AS MATERIALIZED (
+            SELECT h.rid, u.lexeme, COALESCE(array_length(u.positions, 1), 1)::float8 AS tf
+            FROM hit h
+            CROSS JOIN LATERAL unnest(h.tsvector_ko) u
+            JOIN terms t ON t.lexeme = u.lexeme
+        ),
         df AS (
             SELECT l.lexeme, count(*)::float8 AS df
-            FROM lex l JOIN terms t ON t.lexeme = l.lexeme
+            FROM lex l JOIN covered cv ON cv.lexeme = l.lexeme
             GROUP BY l.lexeme
-        ),
-        matched AS (
-            SELECT c.rid, c.doc_rid,
-                   ts_rank_cd(c.tsvector_ko, to_tsquery('simple', $1), $5) AS cd_score
-            FROM chunks c
-            WHERE c.tsvector_ko @@ to_tsquery('simple', $1)
-              AND {tenant_pred}
-              AND c.classification <= $3::classification_level
-              AND c.is_quarantined = false
-              AND c.status = 'active'
-              AND EXISTS (SELECT 1 FROM documents d
-                          WHERE d.rid = c.doc_rid AND d.status = 'active'
-                          {win_pred} {type_pred})
+            UNION ALL
+            SELECT t.lexeme,
+                   (SELECT count(*) FROM chunks c
+                    WHERE c.tsvector_ko @@ quote_literal(t.lexeme)::tsquery
+                      AND {visible})::float8 AS df
+            FROM terms t
+            WHERE t.lexeme NOT IN (SELECT lexeme FROM covered)
         ),
         scored AS (
             SELECT l.rid,
                    sum(ln(1 + (s.n - d.df + 0.5) / (d.df + 0.5))
                        * l.tf * ({k1}::float8 + 1)
                        / (l.tf + {k1}::float8 * (1 - {b}::float8
-                                                 + {b}::float8 * ln_.len / s.avglen))) AS bm25
+                                                 + {b}::float8 * h.tsv_len / s.avglen))) AS bm25
             FROM lex l
             JOIN df d ON d.lexeme = l.lexeme
-            JOIN lens ln_ ON ln_.rid = l.rid
+            JOIN hit h ON h.rid = l.rid AND h.keep
             CROSS JOIN stats s
-            WHERE l.rid IN (SELECT rid FROM matched)
             GROUP BY l.rid
         )
         SELECT c.rid, c.doc_rid,
                COALESCE(sc.bm25, 0)::float8 AS rank_score,
-               max(c.cd_score) OVER () AS cd_top
-        FROM matched c
+               max(c.cd_score) OVER () AS cd_top,
+               current_setting('plan_cache_mode') AS plan_mode
+        FROM hit c
         LEFT JOIN scored sc ON sc.rid = c.rid
+        WHERE c.keep
         ORDER BY rank_score DESC, c.rid ASC
         LIMIT $4
-        """,
-        tsquery, tenant_val, clearance, top_k, BM25_LENGTH_NORMALIZATION,
-        *win_vals, *type_vals, " ".join(tokens), BM25_K1, BM25_B,
-    )
+        """
+    args = (tsquery, tenant_val, clearance, top_k, BM25_LENGTH_NORMALIZATION,
+            *win_vals, *type_vals, " ".join(tokens), list(tokens), BM25_K1, BM25_B)
+    pool = await db.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            await conn.execute("SET LOCAL plan_cache_mode = force_custom_plan")
+            rows = await conn.fetch(sql, *args)
     # 매칭 0건은 **측정해서 0점**이다 — 기본 모드와 같은 약속(`_bm25_search` 머리말).
     return ([LegHit(rid=r["rid"], rank=i + 1, doc_rid=r["doc_rid"], score=float(r["rank_score"]))
              for i, r in enumerate(rows)],
