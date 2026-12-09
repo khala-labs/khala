@@ -18,7 +18,7 @@ tags:
 - amendment
 approved_by: LivingLikeKrillin
 reviewed_at: '2026-12-09T18:14:34Z'
-content_hash: sha256:b6cec164ade3f054906febb16d02b39c773a847fafc2da177f2ee17c1389be93
+content_hash: sha256:f21a123fcd2668336973b837fe6cae4610afad4887336ddac5b5002a0494f4f2
 ---
 
 # Keep BM25 statistics cheap — store chunk length and count df from matched rows, an amendment to SPEC-nexus-bm25-okapi-scoring §3.2
@@ -178,3 +178,24 @@ avglen = sum(tsv_len)::float8 / NULLIF(count(*), 0)
 
 - 본 개정 문서의 승인 여부.
 - 상위 문서의 미결 결정(§9)은 그대로 유지되며, 본 개정이 추가하는 항목은 없다.
+
+## 10. Backstop record
+
+본문에 둔다. 승인 해시는 본문만 덮으므로(`Artifact.recompute_hash()`), 머리말에 둔 판정은 승인 뒤 고쳐져도 드러나지 않는다.
+
+```yaml
+backstop:
+- row: adr-0008-retrieval-stack
+  reread: performed 2026-12-10 — ADR-0008 §5 와 재개 조건 표를 이 기록을 쓰면서 읽었다. 작업이
+    끝난 뒤의 재독이며, 재개 조건 (a)(b)(c) 는 다시 확인하지 않았다.
+  clause: none
+  ruling: does-not-fire
+  declared_by: LivingLikeKrillin
+  declared_at: '2026-12-10'
+  reason: >-
+    기존 키워드 경로의 점수 함수를 설정 뒤에서 바꿀 뿐이다. 새 검색 경로, 두 번째 색인 백엔드,
+    토크나이저·임베딩 모델 교체, 새 커넥터 중 어느 것도 아니며 기본값은 꺼져 있다. 저장 길이
+    열(마이그레이션 057)은 Unit 2 중단과 함께 058 로 되돌렸다.
+```
+
+판정은 2026-12-10 대화에서 소유자가 내렸다. 이 칸들은 그 판정을 옮겨 적은 것이며, 판정이 있었다는 사실을 증명하지는 않는다. 해시도 머리말에 있어서, 본문을 고치고 해시를 다시 계산하면 커밋 하나로 끝나고 이를 감지할 장치가 없다.

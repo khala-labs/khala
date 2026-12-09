@@ -16,7 +16,7 @@ tags:
 - amendment
 approved_by: LivingLikeKrillin
 reviewed_at: '2026-12-09T13:36:11Z'
-content_hash: sha256:1ac695479b3c578aabb34251b51fa51ee4e3e66dc1ac07173aa1d1c21fa4eda9
+content_hash: sha256:94b4de2c2e44b2b8213540f7133b4378c1548f1d01c88dbaebe6955717f81ac8
 ---
 
 # Score the keyword leg with BM25 — ts_rank_cd has no IDF, an amendment to the cover-density choice
@@ -219,3 +219,24 @@ Unit 1에는 아래 테스트를 포함한다.
 - **벡터 단독 우세 현상의 후속 문서화 시점**: 벡터 경로 단독 점수가 하이브리드보다 높게 나온 관찰 결과를 지금 별도 문서로 열지, Unit 2 완료 이후로 미룰지 결정한다.
 - **ADR-0008 재검토 시점**: ADR-0008을 지금 다시 읽을지 결정한다(§2.1).
 - **ADR-0002의 게이트**: 이 방향의 게이트가 발동했다고 선언하는 것은 소유자의 몫이다. 선언하면 이 SPEC에 날짜와 함께 기록한다.
+
+## 10. Backstop record
+
+본문에 둔다. 승인 해시는 본문만 덮으므로(`Artifact.recompute_hash()`), 머리말에 둔 판정은 승인 뒤 고쳐져도 드러나지 않는다.
+
+```yaml
+backstop:
+- row: adr-0008-retrieval-stack
+  reread: performed 2026-12-10 — ADR-0008 §5 와 재개 조건 표를 이 기록을 쓰면서 읽었다. 작업이
+    끝난 뒤의 재독이며, 재개 조건 (a)(b)(c) 는 다시 확인하지 않았다.
+  clause: none
+  ruling: does-not-fire
+  declared_by: LivingLikeKrillin
+  declared_at: '2026-12-10'
+  reason: >-
+    기존 키워드 경로의 점수 함수를 설정 뒤에서 바꿀 뿐이다. 새 검색 경로, 두 번째 색인 백엔드,
+    토크나이저·임베딩 모델 교체, 새 커넥터 중 어느 것도 아니며 기본값은 꺼져 있다. 저장 길이
+    열(마이그레이션 057)은 Unit 2 중단과 함께 058 로 되돌렸다.
+```
+
+판정은 2026-12-10 대화에서 소유자가 내렸다. 이 칸들은 그 판정을 옮겨 적은 것이며, 판정이 있었다는 사실을 증명하지는 않는다. 해시도 머리말에 있어서, 본문을 고치고 해시를 다시 계산하면 커밋 하나로 끝나고 이를 감지할 장치가 없다.
