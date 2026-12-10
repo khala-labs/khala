@@ -1,11 +1,12 @@
 # Arbiter Index
 
-## 🔴 미검토 (2)
+## 🔴 미검토 (3)
 
 | id | title | approved_by | date | linked_adrs |
 |---|---|---|---|---|
 | SPEC-specledger-a2a-publish-phase3 | Phase 3 — specledger publish to Nexus as an A2A task |  | 2026-06-18 | ADR-0001 |
 | ADR-0013 | Stop building Nexus's own keyword engine; move the work to enhancing Onyx |  | 2026-12-10 | ADR-0002, ADR-0004, ADR-0008, ADR-0009 |
+| ADR-0014 | Structure for building on Onyx while absorbing upstream changes |  | 2026-12-10 | ADR-0008, ADR-0013 |
 
 ## 🟡 검토중 (2)
 
