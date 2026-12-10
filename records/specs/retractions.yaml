@@ -151,3 +151,123 @@
     구현(`nexus/nexus/canary.py`)과 시험(`tests/test_retrieval_canary.py`)은 처음부터 4 를 썼고,
     이 철회로 바뀌는 코드는 없다. 철회되는 것은 숫자 하나이고 I6(키 이름을 말하고 검색을 돌리지
     않는다)은 그대로다. 이 문서의 status 는 바뀌지 않는다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    이 구조에서는 빈도가 높은 토큰이 수많은 청크와 일치하고, 그 일치가 드문 핵심 용어의 일치와
+    같은 무게로 취급된다.
+  why: >-
+    문장 자체는 `ts_rank_cd` 의 성질로서 맞다. 철회하는 것은 이 문장이 §2 에서 하는 일, 즉
+    "IDF 가 없어서 진다" 는 원인 귀속이다. 분해는 IDF 를 따로 떼어 본 적이 없다.
+    같은 export 와 초안 qrels 로 IDF 만 뺀 BM25(idf = 1)를 다시 계산했다(2026-12-10, 사후 분석).
+    키워드 경로 단독은 `ts_rank_cd` 0.512 → IDF 없는 BM25 0.738 → BM25 0.761 이다. 단독
+    경로의 향상은 대부분 tf 포화와 길이 정규화에서 나오고, IDF 는 0.023 을 더한다.
+    하이브리드는 H0 0.783 → IDF 없는 BM25 0.813 → H1 0.847 이다. 여기서는 대략 반반이다.
+    확인된 것은 "키워드 점수 함수를 BM25 로 바꾸면 이 코퍼스에서 좋아진다" 까지다. 어느
+    성분이 원인인지는 사전 등록한 분해로 다시 확인해야 한다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    토크나이저 변경(mecab 대 nori), 융합 방식 변경(RRF 대 min-max), 후보 수 확장, 청킹 방식,
+    그리고 `Onyx`의 제목·구문 가중치 등은 이 평가에서 측정 가능한 차이를 만들지 못했다.
+  why: >-
+    세 군데가 틀렸다. (1) 융합 방식은 차이를 만들었다. `ts_rank_cd` 를 유지한 채 RRF 를
+    min-max 로 바꾸면 0.693 으로 나빠진다(H3 대 H0 8승 35패, 같은 후보 깊이 H0d 대비로도
+    7승 35패). 차이가 없었던 것은 BM25 를 쓸 때(H5 대 H1)뿐이다. (2) 청킹, 제목, 구문
+    가중치는 따로 분리한 실험군이 없다. 있는 것은 묶음 잔차(H4 대 Onyx 12승 18패, p 0.36)
+    하나다. "효과 없음" 이 아니라 "분리하지 않았고 묶음 차이를 검출하지 못함" 이다.
+    (3) 토크나이저와 후보 수에 대해서도 비유의는 동등의 증거가 아니다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    즉 현재 키워드 경로는 융합 순위를 끌어내리고 있다.
+  why: >-
+    확정형으로 쓸 근거가 없다. 벡터 단독 대 H0 는 사전 등록 비교가 아니고, 26승 16패
+    p = 0.164 다. 분쟁 69건을 문항별로 가장 불리하게 배정하면 26승 22패까지 간다. 말할 수
+    있는 것은 "현재 `ts_rank_cd` 경로가 동일 가중 RRF 에서 벡터 경로에 이득을 준다는
+    증거가 없다" 까지다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    위 분해 표의 결론은 이견 69건을 모두 관련으로 세든 모두 무관으로 세든 같다.
+  why: >-
+    두 경계는 불확실성을 다 덮지 못한다. "모두 무관" 은 낮은 등급을 채택하는 초안과
+    사실상 같다. 분쟁을 문항별로 가장 불리하게 배정하면 H1 대 H0 는 26승 13패,
+    p = 0.0533 으로 사전 등록 임계(0.05/6)를 넘지 못한다(2026-12-10 재계산). 평균 차이의
+    방향은 모든 배정에서 H1 쪽이다. 또 분쟁 69건 중 65건은 한 판정자가 다른 판정자보다
+    높게 준 것이다. 병합이 낮은 등급을 채택하므로, 등급 2 는 사실상 한 판정자의 기준이다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    외부 모델이 문서를 보지 않은 상태에서 하위 주제 목록만 보고 240개 질의를 작성했다. …
+    총 6,684쌍을 판정했으며 완전 일치율은 0.887이었다.
+  why: >-
+    두 문장 모두 수치는 맞지만, 읽는 사람이 실제보다 강한 근거로 받아들이게 쓰였다.
+    (1) 하위 주제 목록은 코퍼스에서 뽑아 쓴 것이다(PREREG). 그래서 질의가 코퍼스와
+    어휘를 더 많이 공유하고, 이는 키워드 경로 쪽으로 기운다. (2) 병합 등급의 92.6% 가
+    0 이다. 일치율 0.887 은 대부분 두 판정자가 함께 0 을 준 쌍에서 나온 값이라, 등급 1 과
+    2 사이 판정이 믿을 만하다는 근거가 되지 못한다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    BM25는 최상위 품질을 해치지 않으면서 부분 관련 문서를 더 많이 찾아낸다.
+  why: >-
+    Pack A 는 응답 가능 질의 40개이고, 두 방식 모두 상한(약 0.92) 근처에 있다. 새 2점
+    기준 승패는 6승 5패였고, 비열등 한계를 미리 정한 적이 없다. 이 자료로는 "해치지
+    않는다" 와 "차이를 볼 수 없다" 를 구별할 수 없다. 관측값만 적는다: MRR@5 0.921 대
+    0.925. 1점 이상 기준의 14승 3패는 Recall@5 를 먼저 비교하는 사후 규칙에서 나온 값이고,
+    판정도 모델 판정자의 60건이다.
+
+- target: SPEC-nexus-bm25-okapi-scoring
+  retracted_by: SPEC-nexus-bm25-okapi-scoring
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    긴 질의는 `OR` 항이 수백 개가 되어 비용이 가장 크다.
+  why: >-
+    측정된 "가장 긴 10개" 질의는 29–44자였다(2026-12-09 지연 측정 기록의 질의 길이).
+    `OR` 항이 수백 개가 되는 질의는 라벨 세트에 없다. 이 세트는 긴 질의를 대표할 뿐,
+    비용이 가장 큰 경우를 대표하지 않는다.
+
+- target: SPEC-nexus-bm25-stored-length
+  retracted_by: SPEC-nexus-bm25-stored-length
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    저장소 레이블 세트의 전체 170개 쿼리 텍스트에서는 모든 토큰이 한글, 라틴 문자, 숫자로만
+    이루어져 포괄되지 않는 어휘소가 없었으므로 두 번째 경로는 드물다.
+  why: >-
+    170 이라는 수가 틀렸다. 커밋된 라벨 세트의 실제 질의 텍스트는 65개다(Pack A `query`
+    45개, `latency_queries.yaml` 20개). Unit 1 테스트와 커밋 메시지가 말한 "276개" 는
+    라벨 파일 안의 모든 문자열을 센 수다. 여기에는 `must_contain` 사실 문자열 131개와 gold
+    문서 경로 63개 등이 섞여 있다. 결론(갈리는 토큰 0개)은 65개에서도, 276개 전체에서도
+    같다.
+
+- target: SPEC-nexus-bm25-stored-length
+  retracted_by: SPEC-nexus-bm25-stored-length
+  signed_by: LivingLikeKrillin
+  signed_at: 2026-12-10
+  quote: >-
+    병목은 BM25 산술이 아니라 **요청마다 모든 가시 행의 `tsvector_ko`를 읽는 비용**이었다.
+  why: >-
+    확인된 것은 그 비용이 58.8 ms 라는 것까지다. 관측된 p95 증가는 149–189 ms 였다. 나머지
+    몫(집계, 정렬, 왕복, 실행 계획)을 단계별로 나눈 측정은 없다. "가장 큰 확인된 비용 하나"
+    로 읽어야 하고, "병목" 이라는 단정은 근거보다 강하다.

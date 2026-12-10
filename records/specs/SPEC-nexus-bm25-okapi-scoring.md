@@ -5,6 +5,8 @@ title: Score the keyword leg with BM25 — ts_rank_cd has no IDF, an amendment t
   cover-density choice
 status: approved
 date: '2026-12-09'
+retractions:
+- SPEC-nexus-bm25-okapi-scoring
 linked_adrs:
 - ADR-0004
 - ADR-0006
