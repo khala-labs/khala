@@ -168,9 +168,10 @@ BM25_LENGTH_NORMALIZATION = 1
 
 #: 키워드 경로의 정렬 점수 (`SPEC-nexus-bm25-okapi-scoring`). 설정 `search.keyword_scoring`.
 #:
-#: `ts_rank_cd` 는 커버 밀도라 **IDF 가 없다** — 흔한 토큰과 드문 토큰이 같은 무게다. 2026-12-09
-#: 분해 측정에서 khala 가 지는 원인이 이것 하나였다(같은 mecab 토큰으로 BM25 만 바꾸면 MRR@5
-#: 0.783 → 0.847, 26승 9패). 근거는 그 SPEC §2.
+#: `ts_rank_cd` 는 커버 밀도라 IDF 도, tf 포화도 없다. 2026-12-09 분해 측정에서 같은 mecab
+#: 토큰으로 점수 함수만 BM25 로 바꾸면 MRR@5 0.783 → 0.847(26승 9패)이었다. 근거는 그 SPEC §2.
+#: ⚠ 어느 성분이 효과를 냈는지는 분리하지 않았다. 사후 계산으로는 IDF 를 빼도 0.813 이다.
+#: 철회 기록은 `records/specs/retractions.yaml`.
 #:
 #: ⛔ **키가 없으면 `ts_rank_cd` 다.** Unit 1 은 `config.yaml` 에 키를 넣지 않는다 — 넣으면
 #: 기본값이어도 `search_fingerprint` 가 바뀌어 카나리가 변화를 본다(SPEC §3.4).

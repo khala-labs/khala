@@ -5,6 +5,8 @@ title: Keep BM25 statistics cheap — store chunk length and count df from match
   an amendment to SPEC-nexus-bm25-okapi-scoring §3.2
 status: approved
 date: '2026-12-10'
+retractions:
+- SPEC-nexus-bm25-stored-length
 linked_adrs:
 - ADR-0004
 - ADR-0006

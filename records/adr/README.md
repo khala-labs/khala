@@ -23,6 +23,10 @@ human disposition → `approve`).
 | [ADR-0010](ADR-0010-machine-read-text-is-evidence-of-a-lower-tier.md) | Machine-read text from images is evidence, of a lower tier — and the tier must travel with it | Accepted | 2026-08-09 |
 | [ADR-0011](ADR-0011-the-technical-debt-legs-two-tools-are-retired-and-the-co.md) | The technical-debt leg's two tools are retired, and the cognitive-debt leg stays open without its tool | Accepted | 2026-11-08 |
 | [ADR-0012](ADR-0012-the-sufficiency-signal-is-reversed-on-its-review-date-mi.md) | The sufficiency signal is reversed on its review date: migration 012 undone, no consumer gate declared | Accepted | 2026-11-10 |
+| [ADR-0013](ADR-0013-pivot-to-enhancing-onyx.md) | Stop building Nexus's own keyword engine; move the work to enhancing Onyx | Proposed | 2026-12-10 |
+| [ADR-0014](ADR-0014-structure-for-building-on-onyx.md) | Structure for building on Onyx while absorbing upstream changes | Proposed | 2026-12-10 |
+
+> **Note on ADR-0008 and ADR-0013 (2026-12-10):** ADR-0013 is a proposed record of the owner's decision to stop building Nexus's own keyword engine and to turn the work toward enhancing Onyx. It is ADR-0008's backstop re-read ("a second index backend"). It does not resolve ADR-0008 §2.1–§2.3 (Enterprise-only hook execution, the Enterprise licence, supersession through an ingestion hook); those stay open in ADR-0013. ADR-0008 is immutable, so this index is the pointer.
 
 > **Note on ADR-0011:** ADR-0011 marks ADR-0004's rows for Observer, Probe, and Adept as historical. In ADR-0003, the clause "vouched via ken" reads as unimplemented from ADR-0011 onward (not retracted). The path mappings in ADR-0005 §3 and ADR-0007 describe directories that left this repository on 2026-11-08 for archived organization repositories. Those ADRs remain accepted and unedited; this index is the pointer to current state.
 
