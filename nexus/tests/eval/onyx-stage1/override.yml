@@ -1,0 +1,25 @@
+# Stage 1 stack: EE-stripped images, nori-enabled OpenSearch, API published on localhost only.
+services:
+  api_server:
+    image: khala-onyx-backend:7a1c248
+    ports: ["127.0.0.1:18080:8080"]
+    environment:
+      - OPENSEARCH_TEXT_ANALYZER=${OPENSEARCH_TEXT_ANALYZER}
+      - USER_AUTH_SECRET=${USER_AUTH_SECRET}
+      - DISABLE_TELEMETRY=true
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - OPENSEARCH_ADMIN_PASSWORD=${OPENSEARCH_ADMIN_PASSWORD}
+  background:
+    image: khala-onyx-backend:7a1c248
+    environment:
+      - OPENSEARCH_TEXT_ANALYZER=${OPENSEARCH_TEXT_ANALYZER}
+      - USER_AUTH_SECRET=${USER_AUTH_SECRET}
+      - DISABLE_TELEMETRY=true
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - OPENSEARCH_ADMIN_PASSWORD=${OPENSEARCH_ADMIN_PASSWORD}
+  inference_model_server:
+    image: khala-onyx-model-server:7a1c248
+  indexing_model_server:
+    image: khala-onyx-model-server:7a1c248
+  opensearch:
+    image: onyx-os-nori:3.10.1

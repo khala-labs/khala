@@ -1,0 +1,2914 @@
+{
+ "onyx_sha": "7a1c248259b29059751c4be0b6bd869d51809a34",
+ "opensearch": "3.10.1 + analysis-nori",
+ "pack": "ko-k8s-2026-08-01",
+ "labels_revision": 2,
+ "n_queries": 40,
+ "n_docs": 265,
+ "n_chunks": 1295,
+ "chunk_chars": 1500,
+ "gold_missing_from_corpus": [],
+ "summary": {
+  "english": {
+   "MRR@5": 0.518,
+   "R@5": 0.671,
+   "hit@1": 0.35,
+   "zero_result": 0,
+   "by_stratum_MRR@5": {
+    "compound": 0.729,
+    "loanword": 0.354,
+    "mixed": 0.729,
+    "particle": 0.542,
+    "spacing": 0.237
+   }
+  },
+  "standard": {
+   "MRR@5": 0.518,
+   "R@5": 0.671,
+   "hit@1": 0.35,
+   "zero_result": 0,
+   "by_stratum_MRR@5": {
+    "compound": 0.729,
+    "loanword": 0.354,
+    "mixed": 0.729,
+    "particle": 0.542,
+    "spacing": 0.237
+   },
+   "vs_english": {
+    "wins": 0,
+    "losses": 0,
+    "ties": 40,
+    "sign_p": 1.0
+   }
+  },
+  "cjk": {
+   "MRR@5": 0.677,
+   "R@5": 0.798,
+   "hit@1": 0.55,
+   "zero_result": 0,
+   "by_stratum_MRR@5": {
+    "compound": 0.854,
+    "loanword": 0.463,
+    "mixed": 0.65,
+    "particle": 0.483,
+    "spacing": 0.938
+   },
+   "vs_english": {
+    "wins": 16,
+    "losses": 8,
+    "ties": 16,
+    "sign_p": 0.1516
+   }
+  },
+  "nori": {
+   "MRR@5": 0.719,
+   "R@5": 0.887,
+   "hit@1": 0.6,
+   "zero_result": 0,
+   "by_stratum_MRR@5": {
+    "compound": 0.854,
+    "loanword": 0.442,
+    "mixed": 0.838,
+    "particle": 0.608,
+    "spacing": 0.854
+   },
+   "vs_english": {
+    "wins": 19,
+    "losses": 4,
+    "ties": 17,
+    "sign_p": 0.0026
+   }
+  },
+  "nori_mixed": {
+   "MRR@5": 0.69,
+   "R@5": 0.875,
+   "hit@1": 0.55,
+   "zero_result": 0,
+   "by_stratum_MRR@5": {
+    "compound": 0.792,
+    "loanword": 0.429,
+    "mixed": 0.775,
+    "particle": 0.608,
+    "spacing": 0.844
+   },
+   "vs_english": {
+    "wins": 19,
+    "losses": 5,
+    "ties": 16,
+    "sign_p": 0.0066
+   }
+  }
+ },
+ "per_query": {
+  "english": {
+   "q001": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/workloads/autoscaling.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md"
+    ]
+   },
+   "q002": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/containers/images.md",
+     "concepts/cluster-administration/system-metrics.md",
+     "concepts/policy/pid-limiting.md"
+    ]
+   },
+   "q003": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 43,
+    "top5": [
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "concepts/windows/intro.md",
+     "concepts/cluster-administration/networking.md",
+     "tutorials/services/connect-applications-service.md",
+     "concepts/workloads/controllers/replicationcontroller.md"
+    ]
+   },
+   "q004": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 37,
+    "top5": [
+     "tasks/job/automated-tasks-with-cron-jobs.md",
+     "concepts/workloads/controllers/cron-jobs.md",
+     "concepts/architecture/nodes.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q005": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/services-networking/topology-aware-hints.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "tutorials/services/connect-applications-service.md",
+     "tutorials/services/pods-and-endpoint-termination-flow.md",
+     "concepts/architecture/garbage-collection.md"
+    ]
+   },
+   "q006": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 0.6666666666666666,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/tls/certificate-rotation.md",
+     "tasks/administer-cluster/certificates.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "tasks/tls/managing-tls-in-a-cluster.md",
+     "setup/best-practices/certificates.md"
+    ]
+   },
+   "q007": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/services-networking/network-policies.md",
+     "concepts/architecture/controller.md"
+    ]
+   },
+   "q008": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/overview/working-with-objects/finalizers.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/storage/windows-storage.md"
+    ]
+   },
+   "q009": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 38,
+    "top5": [
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/assign-pods-nodes.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "tasks/run-application/run-single-instance-stateful-application.md"
+    ]
+   },
+   "q010": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "tasks/run-application/scale-stateful-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/cluster-administration/manage-deployment.md",
+     "concepts/workloads/autoscaling.md"
+    ]
+   },
+   "q011": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/workloads/controllers/replicationcontroller.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/run-application/run-single-instance-stateful-application.md"
+    ]
+   },
+   "q012": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "concepts/services-networking/network-policies.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/administer-cluster/declare-network-policy.md",
+     "concepts/services-networking/service-topology.md"
+    ]
+   },
+   "q013": {
+    "stratum": "compound",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "setup/production-environment/tools/kubeadm/install-kubeadm.md",
+     "tutorials/security/cluster-level-pss.md",
+     "tutorials/security/ns-level-pss.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tutorials/configuration/pod-sidecar-containers.md"
+    ]
+   },
+   "q014": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/cluster-administration/system-metrics.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q015": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/scheduling-eviction/node-declared-features.md",
+     "tasks/administer-cluster/sysctl-cluster.md"
+    ]
+   },
+   "q016": {
+    "stratum": "compound",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 27,
+    "top5": [
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/configure-pod-container/configure-volume-storage.md",
+     "tasks/manage-kubernetes-objects/kustomization.md"
+    ]
+   },
+   "q017": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/storage/storage-capacity.md",
+     "tasks/administer-cluster/kubelet-credential-provider.md"
+    ]
+   },
+   "q018": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/configure-pod-container/assign-memory-resource.md",
+     "tasks/configure-pod-container/resize-container-resources.md",
+     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md"
+    ]
+   },
+   "q019": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.6666666666666666,
+    "hit1": 1.0,
+    "n_docs": 39,
+    "top5": [
+     "tasks/inject-data-application/define-environment-variable-container.md",
+     "tasks/inject-data-application/define-interdependent-environment-variables.md",
+     "tasks/inject-data-application/environment-variable-expose-pod-information.md",
+     "tasks/inject-data-application/distribute-credentials-secure.md",
+     "tasks/access-application-cluster/configure-access-multiple-clusters.md"
+    ]
+   },
+   "q020": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/containers/images.md",
+     "tasks/job/coarse-parallel-processing-work-queue.md",
+     "tasks/job/fine-parallel-processing-work-queue.md",
+     "tasks/job/parallel-processing-expansion.md",
+     "tasks/job/indexed-parallel-processing-static.md"
+    ]
+   },
+   "q021": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/cluster-administration/proxies.md",
+     "concepts/scheduling-eviction/api-eviction.md",
+     "concepts/windows/user-guide.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "tasks/configure-pod-container/configure-pod-initialization.md"
+    ]
+   },
+   "q022": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/security/multi-tenancy.md",
+     "concepts/policy/resource-quotas.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/services-networking/ingress.md",
+     "setup/best-practices/cluster-large.md"
+    ]
+   },
+   "q023": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 26,
+    "top5": [
+     "concepts/windows/user-guide.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "concepts/cluster-administration/system-logs.md",
+     "setup/best-practices/multiple-zones.md",
+     "concepts/architecture/leases.md"
+    ]
+   },
+   "q024": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 6,
+    "top5": [
+     "concepts/storage/volume-snapshots.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/workloads/controllers/statefulset.md"
+    ]
+   },
+   "q025": {
+    "stratum": "mixed",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/workloads/pods/disruptions.md"
+    ]
+   },
+   "q026": {
+    "stratum": "mixed",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/configure-pod-container/pull-image-private-registry.md",
+     "concepts/windows/user-guide.md",
+     "tasks/configmap-secret/managing-secret-using-kustomize.md",
+     "concepts/containers/images.md"
+    ]
+   },
+   "q027": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
+     "tasks/administer-cluster/coredns.md",
+     "setup/production-environment/tools/kubeadm/ha-topology.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md"
+    ]
+   },
+   "q028": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/containers/container-lifecycle-hooks.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "concepts/scheduling-eviction/pod-overhead.md"
+    ]
+   },
+   "q029": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/administer-cluster/coredns.md",
+     "tasks/administer-cluster/dns-custom-nameservers.md",
+     "setup/production-environment/tools/kubeadm/troubleshooting-kubeadm.md",
+     "tutorials/services/connect-applications-service.md",
+     "tasks/network/reconfigure-default-service-ip-ranges.md"
+    ]
+   },
+   "q030": {
+    "stratum": "mixed",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 40,
+    "top5": [
+     "concepts/workloads/pods/init-containers.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "concepts/workloads/pods/ephemeral-containers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q031": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 30,
+    "top5": [
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/storage/storage-classes.md"
+    ]
+   },
+   "q032": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 34,
+    "top5": [
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/container-runtimes.md",
+     "concepts/security/pod-security-standards.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q033": {
+    "stratum": "spacing",
+    "rr5": 0.2,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 33,
+    "top5": [
+     "concepts/overview/working-with-objects/finalizers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "tasks/run-application/scale-stateful-set.md",
+     "concepts/security/pod-security-admission.md",
+     "tasks/run-application/force-delete-stateful-set-pod.md"
+    ]
+   },
+   "q034": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "concepts/extend-kubernetes/compute-storage-net/device-plugins.md",
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/pods-some-nodes.md",
+     "concepts/scheduling-eviction/taint-and-toleration.md"
+    ]
+   },
+   "q035": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 40,
+    "top5": [
+     "tasks/manage-kubernetes-objects/declarative-config.md",
+     "tasks/access-application-cluster/web-ui-dashboard.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md"
+    ]
+   },
+   "q036": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 30,
+    "top5": [
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/job/indexed-parallel-processing-static.md",
+     "concepts/storage/volume-snapshots.md",
+     "concepts/overview/working-with-objects/finalizers.md"
+    ]
+   },
+   "q037": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tutorials/stateful-application/cassandra.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q038": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/debug/debug-application/determine-reason-pod-failure.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "concepts/configuration/manage-resources-containers.md",
+     "tasks/manage-kubernetes-objects/imperative-command.md"
+    ]
+   },
+   "q039": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 40,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "tasks/administer-cluster/kubelet-config-file.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/extend-kubernetes/api-extension/custom-resources.md",
+     "concepts/workloads/controllers/cron-jobs.md"
+    ]
+   },
+   "q040": {
+    "stratum": "spacing",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 27,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/overview/working-with-objects/labels.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/workloads/controllers/replicationcontroller.md",
+     "concepts/cluster-administration/node-autoscaling.md"
+    ]
+   }
+  },
+  "standard": {
+   "q001": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/workloads/autoscaling.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md"
+    ]
+   },
+   "q002": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/containers/images.md",
+     "concepts/cluster-administration/system-metrics.md",
+     "concepts/policy/pid-limiting.md"
+    ]
+   },
+   "q003": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 43,
+    "top5": [
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "concepts/windows/intro.md",
+     "concepts/cluster-administration/networking.md",
+     "tutorials/services/connect-applications-service.md",
+     "concepts/workloads/controllers/replicationcontroller.md"
+    ]
+   },
+   "q004": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 37,
+    "top5": [
+     "tasks/job/automated-tasks-with-cron-jobs.md",
+     "concepts/workloads/controllers/cron-jobs.md",
+     "concepts/architecture/nodes.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q005": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/services-networking/topology-aware-hints.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "tutorials/services/connect-applications-service.md",
+     "concepts/architecture/garbage-collection.md",
+     "concepts/architecture/cloud-controller.md"
+    ]
+   },
+   "q006": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 0.6666666666666666,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/tls/certificate-rotation.md",
+     "tasks/administer-cluster/certificates.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "tasks/tls/managing-tls-in-a-cluster.md",
+     "setup/best-practices/certificates.md"
+    ]
+   },
+   "q007": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/services-networking/network-policies.md",
+     "concepts/architecture/controller.md"
+    ]
+   },
+   "q008": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/overview/working-with-objects/finalizers.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/storage/windows-storage.md"
+    ]
+   },
+   "q009": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 38,
+    "top5": [
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/assign-pods-nodes.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "tasks/run-application/run-single-instance-stateful-application.md"
+    ]
+   },
+   "q010": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "tasks/run-application/scale-stateful-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/cluster-administration/manage-deployment.md",
+     "concepts/workloads/autoscaling.md"
+    ]
+   },
+   "q011": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/workloads/controllers/replicationcontroller.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/run-application/run-single-instance-stateful-application.md"
+    ]
+   },
+   "q012": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "concepts/services-networking/network-policies.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/administer-cluster/declare-network-policy.md",
+     "concepts/services-networking/service-topology.md"
+    ]
+   },
+   "q013": {
+    "stratum": "compound",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 39,
+    "top5": [
+     "setup/production-environment/tools/kubeadm/install-kubeadm.md",
+     "tutorials/security/cluster-level-pss.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tutorials/security/ns-level-pss.md",
+     "tutorials/configuration/pod-sidecar-containers.md"
+    ]
+   },
+   "q014": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/cluster-administration/system-metrics.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q015": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/scheduling-eviction/node-declared-features.md",
+     "tasks/administer-cluster/sysctl-cluster.md"
+    ]
+   },
+   "q016": {
+    "stratum": "compound",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 27,
+    "top5": [
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/configure-pod-container/configure-volume-storage.md",
+     "tasks/manage-kubernetes-objects/kustomization.md"
+    ]
+   },
+   "q017": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/storage/storage-capacity.md",
+     "tasks/administer-cluster/kubelet-credential-provider.md"
+    ]
+   },
+   "q018": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/configure-pod-container/assign-memory-resource.md",
+     "tasks/configure-pod-container/resize-container-resources.md",
+     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md"
+    ]
+   },
+   "q019": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.6666666666666666,
+    "hit1": 1.0,
+    "n_docs": 39,
+    "top5": [
+     "tasks/inject-data-application/define-environment-variable-container.md",
+     "tasks/inject-data-application/define-interdependent-environment-variables.md",
+     "tasks/inject-data-application/environment-variable-expose-pod-information.md",
+     "tasks/inject-data-application/distribute-credentials-secure.md",
+     "tasks/access-application-cluster/configure-access-multiple-clusters.md"
+    ]
+   },
+   "q020": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/containers/images.md",
+     "tasks/job/coarse-parallel-processing-work-queue.md",
+     "tasks/job/fine-parallel-processing-work-queue.md",
+     "tasks/job/parallel-processing-expansion.md",
+     "tasks/job/indexed-parallel-processing-static.md"
+    ]
+   },
+   "q021": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/cluster-administration/proxies.md",
+     "concepts/scheduling-eviction/api-eviction.md",
+     "concepts/windows/user-guide.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "tasks/configure-pod-container/configure-pod-initialization.md"
+    ]
+   },
+   "q022": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/security/multi-tenancy.md",
+     "concepts/policy/resource-quotas.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/services-networking/ingress.md",
+     "setup/best-practices/cluster-large.md"
+    ]
+   },
+   "q023": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 26,
+    "top5": [
+     "concepts/windows/user-guide.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "concepts/cluster-administration/system-logs.md",
+     "setup/best-practices/multiple-zones.md",
+     "concepts/architecture/leases.md"
+    ]
+   },
+   "q024": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 6,
+    "top5": [
+     "concepts/storage/volume-snapshots.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/workloads/controllers/statefulset.md"
+    ]
+   },
+   "q025": {
+    "stratum": "mixed",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/workloads/pods/disruptions.md"
+    ]
+   },
+   "q026": {
+    "stratum": "mixed",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/configure-pod-container/pull-image-private-registry.md",
+     "concepts/windows/user-guide.md",
+     "tasks/configmap-secret/managing-secret-using-kustomize.md",
+     "concepts/containers/images.md"
+    ]
+   },
+   "q027": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
+     "tasks/administer-cluster/coredns.md",
+     "setup/production-environment/tools/kubeadm/ha-topology.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md"
+    ]
+   },
+   "q028": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/containers/container-lifecycle-hooks.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "concepts/scheduling-eviction/pod-overhead.md"
+    ]
+   },
+   "q029": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/administer-cluster/coredns.md",
+     "tasks/administer-cluster/dns-custom-nameservers.md",
+     "setup/production-environment/tools/kubeadm/troubleshooting-kubeadm.md",
+     "tutorials/services/connect-applications-service.md",
+     "tasks/network/reconfigure-default-service-ip-ranges.md"
+    ]
+   },
+   "q030": {
+    "stratum": "mixed",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 40,
+    "top5": [
+     "concepts/workloads/pods/init-containers.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "concepts/workloads/pods/ephemeral-containers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q031": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/storage/storage-classes.md"
+    ]
+   },
+   "q032": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 33,
+    "top5": [
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/container-runtimes.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/configuration/manage-resources-containers.md",
+     "tasks/configure-pod-container/assign-memory-resource.md"
+    ]
+   },
+   "q033": {
+    "stratum": "spacing",
+    "rr5": 0.2,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 33,
+    "top5": [
+     "concepts/overview/working-with-objects/finalizers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "tasks/run-application/scale-stateful-set.md",
+     "concepts/security/pod-security-admission.md",
+     "tasks/run-application/force-delete-stateful-set-pod.md"
+    ]
+   },
+   "q034": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "concepts/extend-kubernetes/compute-storage-net/device-plugins.md",
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/pods-some-nodes.md",
+     "concepts/scheduling-eviction/taint-and-toleration.md"
+    ]
+   },
+   "q035": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 40,
+    "top5": [
+     "tasks/manage-kubernetes-objects/declarative-config.md",
+     "tasks/access-application-cluster/web-ui-dashboard.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md"
+    ]
+   },
+   "q036": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 30,
+    "top5": [
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/job/indexed-parallel-processing-static.md",
+     "concepts/storage/volume-snapshots.md",
+     "concepts/overview/working-with-objects/finalizers.md"
+    ]
+   },
+   "q037": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tutorials/stateful-application/cassandra.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q038": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 39,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/debug/debug-application/determine-reason-pod-failure.md",
+     "tasks/inject-data-application/define-command-argument-container.md",
+     "concepts/configuration/manage-resources-containers.md",
+     "tasks/manage-kubernetes-objects/imperative-command.md"
+    ]
+   },
+   "q039": {
+    "stratum": "spacing",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 41,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "tasks/administer-cluster/kubelet-config-file.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/extend-kubernetes/api-extension/custom-resources.md",
+     "concepts/workloads/controllers/cron-jobs.md"
+    ]
+   },
+   "q040": {
+    "stratum": "spacing",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 27,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/overview/working-with-objects/labels.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/workloads/controllers/replicationcontroller.md",
+     "concepts/cluster-administration/node-autoscaling.md"
+    ]
+   }
+  },
+  "cjk": {
+   "q001": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 15,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/workloads/autoscaling.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q002": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "tutorials/security/apparmor.md",
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+     "concepts/architecture/cgroups.md",
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q003": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 39,
+    "top5": [
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "tasks/network/validate-dual-stack.md",
+     "tasks/configure-pod-container/quality-service-pod.md",
+     "tasks/access-application-cluster/service-access-application-cluster.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md"
+    ]
+   },
+   "q004": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "tasks/manage-hugepages/scheduling-hugepages.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/job/automated-tasks-with-cron-jobs.md",
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "concepts/workloads/controllers/cron-jobs.md"
+    ]
+   },
+   "q005": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 30,
+    "top5": [
+     "concepts/services-networking/topology-aware-hints.md",
+     "tutorials/services/pods-and-endpoint-termination-flow.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "tutorials/services/connect-applications-service.md",
+     "tutorials/services/source-ip.md"
+    ]
+   },
+   "q006": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 0.6666666666666666,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "tasks/tls/certificate-issue-client-csr.md",
+     "tasks/tls/certificate-rotation.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "concepts/security/controlling-access.md",
+     "tasks/administer-cluster/certificates.md"
+    ]
+   },
+   "q007": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 17,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/services-networking/network-policies.md",
+     "tasks/configure-pod-container/translate-compose-kubernetes.md"
+    ]
+   },
+   "q008": {
+    "stratum": "loanword",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "concepts/security/rbac-good-practices.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md"
+    ]
+   },
+   "q009": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 23,
+    "top5": [
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/run-application/run-single-instance-stateful-application.md",
+     "tasks/administer-cluster/quota-api-object.md"
+    ]
+   },
+   "q010": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 21,
+    "top5": [
+     "tasks/run-application/scale-stateful-set.md",
+     "tutorials/stateful-application/cassandra.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q011": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/manage-daemon/create-daemon-set.md"
+    ]
+   },
+   "q012": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "concepts/services-networking/network-policies.md",
+     "tasks/administer-cluster/declare-network-policy.md",
+     "tasks/administer-cluster/network-policy-provider/cilium-network-policy.md",
+     "tasks/administer-cluster/network-policy-provider/weave-network-policy.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q013": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "setup/best-practices/enforcing-pod-security-standards.md",
+     "concepts/security/pod-security-admission.md",
+     "tutorials/security/cluster-level-pss.md",
+     "tutorials/security/ns-level-pss.md",
+     "concepts/security/pod-security-standards.md"
+    ]
+   },
+   "q014": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "tasks/administer-cluster/limit-storage-consumption.md",
+     "concepts/policy/limit-range.md",
+     "tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md"
+    ]
+   },
+   "q015": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md",
+     "concepts/scheduling-eviction/pod-priority-preemption.md",
+     "concepts/workloads/controllers/daemonset.md"
+    ]
+   },
+   "q016": {
+    "stratum": "compound",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 21,
+    "top5": [
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q017": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/configure-pod-container/user-namespaces.md"
+    ]
+   },
+   "q018": {
+    "stratum": "particle",
+    "rr5": 0.5,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 24,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+     "tasks/configure-pod-container/assign-memory-resource.md",
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md"
+    ]
+   },
+   "q019": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 33,
+    "top5": [
+     "tasks/inject-data-application/environment-variable-expose-pod-information.md",
+     "concepts/workloads/pods/downward-api.md",
+     "tasks/inject-data-application/define-environment-variable-container.md",
+     "tasks/inject-data-application/define-interdependent-environment-variables.md",
+     "concepts/containers/container-environment.md"
+    ]
+   },
+   "q020": {
+    "stratum": "particle",
+    "rr5": 0.2,
+    "r5": 0.25,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "tasks/job/automated-tasks-with-cron-jobs.md",
+     "tasks/network/extend-service-ip-ranges.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "tasks/job/parallel-processing-expansion.md"
+    ]
+   },
+   "q021": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/cluster-administration/proxies.md",
+     "concepts/scheduling-eviction/api-eviction.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/security/controlling-access.md"
+    ]
+   },
+   "q022": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 30,
+    "top5": [
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
+     "concepts/services-networking/ingress.md",
+     "concepts/security/multi-tenancy.md",
+     "concepts/policy/resource-quotas.md",
+     "concepts/overview/working-with-objects/namespaces.md"
+    ]
+   },
+   "q023": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "concepts/cluster-administration/system-logs.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "setup/production-environment/tools/kubeadm/control-plane-flags.md",
+     "setup/best-practices/multiple-zones.md",
+     "concepts/overview/components.md"
+    ]
+   },
+   "q024": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 30,
+    "top5": [
+     "concepts/storage/volume-snapshots.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "concepts/storage/storage-classes.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/ephemeral-volumes.md"
+    ]
+   },
+   "q025": {
+    "stratum": "mixed",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/architecture/nodes.md"
+    ]
+   },
+   "q026": {
+    "stratum": "mixed",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-kustomize.md",
+     "tasks/configure-pod-container/pull-image-private-registry.md",
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "concepts/security/secrets-good-practices.md",
+     "tasks/configmap-secret/managing-secret-using-kubectl.md"
+    ]
+   },
+   "q027": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "tasks/administer-cluster/cluster-upgrade.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "tasks/administer-cluster/coredns.md",
+     "tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md",
+     "tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md"
+    ]
+   },
+   "q028": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 20,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/workloads/controllers/replicaset.md"
+    ]
+   },
+   "q029": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 36,
+    "top5": [
+     "tasks/administer-cluster/coredns.md",
+     "tasks/network/reconfigure-default-service-ip-ranges.md",
+     "concepts/services-networking/dns-pod-service.md",
+     "concepts/security/service-accounts.md",
+     "concepts/extend-kubernetes/api-extension/apiserver-aggregation.md"
+    ]
+   },
+   "q030": {
+    "stratum": "mixed",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 43,
+    "top5": [
+     "concepts/workloads/pods/init-containers.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+     "concepts/services-networking/topology-aware-hints.md",
+     "concepts/windows/intro.md",
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md"
+    ]
+   },
+   "q031": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md"
+    ]
+   },
+   "q032": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "concepts/configuration/manage-resources-containers.md",
+     "concepts/policy/pid-limiting.md",
+     "tasks/debug/debug-cluster/resource-metrics-pipeline.md",
+     "concepts/policy/resource-quotas.md"
+    ]
+   },
+   "q033": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "tasks/run-application/force-delete-stateful-set-pod.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/manage-kubernetes-objects/declarative-config.md",
+     "tasks/run-application/delete-stateful-set.md",
+     "concepts/workloads/pods/pod-lifecycle.md"
+    ]
+   },
+   "q034": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md",
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/scheduling-eviction/assign-pod-node.md"
+    ]
+   },
+   "q035": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md"
+    ]
+   },
+   "q036": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/storage-classes.md",
+     "tasks/run-application/run-single-instance-stateful-application.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md"
+    ]
+   },
+   "q037": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/cluster-administration/manage-deployment.md",
+     "concepts/architecture/self-healing.md"
+    ]
+   },
+   "q038": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "tutorials/configuration/pod-sidecar-containers.md",
+     "concepts/workloads/pods/sidecar-containers.md",
+     "concepts/cluster-administration/logging.md",
+     "concepts/workloads/pods/init-containers.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md"
+    ]
+   },
+   "q039": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 21,
+    "top5": [
+     "concepts/services-networking/ingress.md",
+     "concepts/services-networking/ingress-controllers.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/services-networking/network-policies.md",
+     "tasks/configure-pod-container/translate-compose-kubernetes.md"
+    ]
+   },
+   "q040": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 20,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/architecture/self-healing.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md"
+    ]
+   }
+  },
+  "nori": {
+   "q001": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "concepts/workloads/autoscaling.md",
+     "concepts/cluster-administration/node-autoscaling.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md",
+     "concepts/workloads/controllers/replicaset.md"
+    ]
+   },
+   "q002": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+     "concepts/workloads/pods/init-containers.md",
+     "concepts/architecture/cgroups.md",
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "setup/production-environment/container-runtimes.md"
+    ]
+   },
+   "q003": {
+    "stratum": "loanword",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 32,
+    "top5": [
+     "concepts/storage/projected-volumes.md",
+     "tasks/configure-pod-container/configure-projected-volume-storage.md",
+     "concepts/security/service-accounts.md",
+     "concepts/security/cloud-native-security.md",
+     "tasks/extend-kubernetes/setup-konnectivity.md"
+    ]
+   },
+   "q004": {
+    "stratum": "loanword",
+    "rr5": 0.25,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "tasks/manage-hugepages/scheduling-hugepages.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "tasks/job/automated-tasks-with-cron-jobs.md",
+     "concepts/workloads/controllers/cron-jobs.md"
+    ]
+   },
+   "q005": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 33,
+    "top5": [
+     "concepts/services-networking/topology-aware-hints.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "tutorials/services/pods-and-endpoint-termination-flow.md",
+     "concepts/services-networking/gateway.md",
+     "tutorials/services/connect-applications-service.md"
+    ]
+   },
+   "q006": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 20,
+    "top5": [
+     "tasks/tls/managing-tls-in-a-cluster.md",
+     "tasks/tls/certificate-rotation.md",
+     "tasks/tls/certificate-issue-client-csr.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "tasks/administer-cluster/certificates.md"
+    ]
+   },
+   "q007": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/architecture/controller.md",
+     "tasks/administer-cluster/migrating-from-dockershim/migrate-dockershim-dockerd.md"
+    ]
+   },
+   "q008": {
+    "stratum": "loanword",
+    "rr5": 0.25,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 26,
+    "top5": [
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/administer-cluster/limit-storage-consumption.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+     "concepts/storage/storage-classes.md"
+    ]
+   },
+   "q009": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 24,
+    "top5": [
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "concepts/storage/volume-snapshots.md"
+    ]
+   },
+   "q010": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "tasks/run-application/scale-stateful-set.md",
+     "tutorials/stateful-application/cassandra.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q011": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/manage-daemon/create-daemon-set.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/rollback-daemon-set.md"
+    ]
+   },
+   "q012": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "concepts/services-networking/network-policies.md",
+     "tasks/administer-cluster/network-policy-provider/cilium-network-policy.md",
+     "tasks/administer-cluster/declare-network-policy.md",
+     "tasks/administer-cluster/network-policy-provider/weave-network-policy.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q013": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 30,
+    "top5": [
+     "concepts/security/pod-security-admission.md",
+     "setup/best-practices/enforcing-pod-security-standards.md",
+     "tutorials/security/cluster-level-pss.md",
+     "tutorials/security/ns-level-pss.md",
+     "concepts/storage/projected-volumes.md"
+    ]
+   },
+   "q014": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "tasks/administer-cluster/limit-storage-consumption.md",
+     "concepts/policy/limit-range.md",
+     "tasks/administer-cluster/namespaces.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q015": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+     "concepts/scheduling-eviction/pod-priority-preemption.md",
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/policy/resource-quotas.md"
+    ]
+   },
+   "q016": {
+    "stratum": "compound",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 24,
+    "top5": [
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q017": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "setup/production-environment/container-runtimes.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/architecture/cgroups.md",
+     "tasks/debug/debug-application/debug-pods.md"
+    ]
+   },
+   "q018": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 22,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
+     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+     "tasks/configure-pod-container/assign-memory-resource.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md"
+    ]
+   },
+   "q019": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/workloads/pods/downward-api.md",
+     "tasks/inject-data-application/environment-variable-expose-pod-information.md",
+     "tasks/inject-data-application/define-interdependent-environment-variables.md",
+     "tasks/inject-data-application/define-environment-variable-container.md",
+     "concepts/containers/container-environment.md"
+    ]
+   },
+   "q020": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/job/parallel-processing-expansion.md",
+     "tasks/job/coarse-parallel-processing-work-queue.md",
+     "tasks/job/fine-parallel-processing-work-queue.md",
+     "concepts/containers/images.md",
+     "tasks/job/indexed-parallel-processing-static.md"
+    ]
+   },
+   "q021": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "concepts/scheduling-eviction/api-eviction.md",
+     "tasks/administer-cluster/extended-resource-node.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/access-application-cluster/connecting-frontend-backend.md"
+    ]
+   },
+   "q022": {
+    "stratum": "particle",
+    "rr5": 0.2,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "concepts/policy/resource-quotas.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/configuration/manage-resources-containers.md",
+     "concepts/overview/working-with-objects/namespaces.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q023": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/debug/debug-cluster/audit.md",
+     "concepts/architecture/control-plane-node-communication.md",
+     "concepts/cluster-administration/logging.md",
+     "setup/production-environment/tools/kubeadm/control-plane-flags.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md"
+    ]
+   },
+   "q024": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "concepts/storage/volume-snapshots.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/storage/volume-pvc-datasource.md"
+    ]
+   },
+   "q025": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "concepts/configuration/windows-resource-management.md",
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md"
+    ]
+   },
+   "q026": {
+    "stratum": "mixed",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 32,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-kustomize.md",
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/configure-pod-container/pull-image-private-registry.md",
+     "tasks/inject-data-application/distribute-credentials-secure.md",
+     "tasks/configmap-secret/managing-secret-using-kubectl.md"
+    ]
+   },
+   "q027": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 16,
+    "top5": [
+     "tasks/administer-cluster/cluster-upgrade.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
+     "tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md",
+     "tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md"
+    ]
+   },
+   "q028": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 21,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/workloads/autoscaling.md",
+     "tasks/debug/debug-cluster/resource-metrics-pipeline.md"
+    ]
+   },
+   "q029": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 33,
+    "top5": [
+     "tasks/administer-cluster/coredns.md",
+     "tasks/administer-cluster/dns-custom-nameservers.md",
+     "tutorials/services/connect-applications-service.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q030": {
+    "stratum": "mixed",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 39,
+    "top5": [
+     "concepts/workloads/pods/init-containers.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "concepts/workloads/pods/ephemeral-containers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q031": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/storage/volume-snapshot-classes.md"
+    ]
+   },
+   "q032": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 36,
+    "top5": [
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/container-runtimes.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/security/pod-security-standards.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q033": {
+    "stratum": "spacing",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/cluster-administration/node-shutdown.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/force-delete-stateful-set-pod.md",
+     "tasks/manage-kubernetes-objects/declarative-config.md",
+     "tasks/run-application/delete-stateful-set.md"
+    ]
+   },
+   "q034": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md"
+    ]
+   },
+   "q035": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 23,
+    "top5": [
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q036": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q037": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 27,
+    "top5": [
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/configuration/overview.md",
+     "concepts/architecture/self-healing.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q038": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/workloads/pods/sidecar-containers.md",
+     "tutorials/configuration/pod-sidecar-containers.md",
+     "concepts/cluster-administration/logging.md",
+     "concepts/workloads/pods/init-containers.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md"
+    ]
+   },
+   "q039": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "concepts/services-networking/network-policies.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "tasks/configure-pod-container/translate-compose-kubernetes.md"
+    ]
+   },
+   "q040": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 27,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/architecture/self-healing.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/architecture/nodes.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md"
+    ]
+   }
+  },
+  "nori_mixed": {
+   "q001": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 23,
+    "top5": [
+     "concepts/workloads/autoscaling.md",
+     "concepts/cluster-administration/node-autoscaling.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md",
+     "concepts/workloads/controllers/replicaset.md"
+    ]
+   },
+   "q002": {
+    "stratum": "loanword",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 33,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+     "concepts/workloads/pods/init-containers.md",
+     "concepts/architecture/cgroups.md",
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "setup/production-environment/container-runtimes.md"
+    ]
+   },
+   "q003": {
+    "stratum": "loanword",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 32,
+    "top5": [
+     "concepts/storage/projected-volumes.md",
+     "tasks/configure-pod-container/configure-projected-volume-storage.md",
+     "concepts/security/service-accounts.md",
+     "concepts/security/cloud-native-security.md",
+     "tasks/extend-kubernetes/setup-konnectivity.md"
+    ]
+   },
+   "q004": {
+    "stratum": "loanword",
+    "rr5": 0.2,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 37,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "tasks/manage-hugepages/scheduling-hugepages.md",
+     "concepts/services-networking/cluster-ip-allocation.md",
+     "concepts/services-networking/network-policies.md",
+     "tasks/job/automated-tasks-with-cron-jobs.md"
+    ]
+   },
+   "q005": {
+    "stratum": "loanword",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/services-networking/topology-aware-hints.md",
+     "concepts/services-networking/endpoint-slices.md",
+     "tutorials/services/pods-and-endpoint-termination-flow.md",
+     "concepts/services-networking/gateway.md",
+     "tutorials/services/connect-applications-service.md"
+    ]
+   },
+   "q006": {
+    "stratum": "loanword",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 19,
+    "top5": [
+     "tasks/tls/managing-tls-in-a-cluster.md",
+     "tasks/tls/certificate-rotation.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "tasks/tls/certificate-issue-client-csr.md",
+     "tasks/administer-cluster/certificates.md"
+    ]
+   },
+   "q007": {
+    "stratum": "loanword",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/architecture/controller.md",
+     "concepts/workloads/controllers/statefulset.md"
+    ]
+   },
+   "q008": {
+    "stratum": "loanword",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/administer-cluster/limit-storage-consumption.md",
+     "concepts/storage/storage-classes.md",
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md"
+    ]
+   },
+   "q009": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 24,
+    "top5": [
+     "tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "concepts/storage/volume-snapshots.md"
+    ]
+   },
+   "q010": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 22,
+    "top5": [
+     "tasks/run-application/scale-stateful-set.md",
+     "tutorials/stateful-application/cassandra.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q011": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 26,
+    "top5": [
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/manage-daemon/create-daemon-set.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/rollback-daemon-set.md"
+    ]
+   },
+   "q012": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "concepts/services-networking/network-policies.md",
+     "tasks/administer-cluster/network-policy-provider/cilium-network-policy.md",
+     "tasks/administer-cluster/declare-network-policy.md",
+     "tasks/administer-cluster/network-policy-provider/weave-network-policy.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q013": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 30,
+    "top5": [
+     "setup/best-practices/enforcing-pod-security-standards.md",
+     "concepts/security/pod-security-admission.md",
+     "tutorials/security/cluster-level-pss.md",
+     "tutorials/security/ns-level-pss.md",
+     "concepts/storage/projected-volumes.md"
+    ]
+   },
+   "q014": {
+    "stratum": "compound",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/administer-cluster/limit-storage-consumption.md",
+     "concepts/policy/resource-quotas.md",
+     "concepts/policy/limit-range.md",
+     "tasks/administer-cluster/namespaces.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q015": {
+    "stratum": "compound",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+     "concepts/scheduling-eviction/pod-priority-preemption.md",
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/policy/resource-quotas.md"
+    ]
+   },
+   "q016": {
+    "stratum": "compound",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 24,
+    "top5": [
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q017": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "concepts/scheduling-eviction/node-pressure-eviction.md",
+     "setup/production-environment/container-runtimes.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/architecture/cgroups.md",
+     "tasks/debug/debug-application/debug-pods.md"
+    ]
+   },
+   "q018": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 0.5,
+    "hit1": 1.0,
+    "n_docs": 22,
+    "top5": [
+     "tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+     "tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
+     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+     "tasks/configure-pod-container/assign-memory-resource.md",
+     "tasks/administer-cluster/manage-resources/cpu-default-namespace.md"
+    ]
+   },
+   "q019": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 34,
+    "top5": [
+     "concepts/workloads/pods/downward-api.md",
+     "tasks/inject-data-application/environment-variable-expose-pod-information.md",
+     "tasks/inject-data-application/define-interdependent-environment-variables.md",
+     "tasks/inject-data-application/define-environment-variable-container.md",
+     "concepts/containers/container-environment.md"
+    ]
+   },
+   "q020": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/job/parallel-processing-expansion.md",
+     "tasks/job/coarse-parallel-processing-work-queue.md",
+     "tasks/job/fine-parallel-processing-work-queue.md",
+     "concepts/containers/images.md",
+     "tasks/job/indexed-parallel-processing-static.md"
+    ]
+   },
+   "q021": {
+    "stratum": "particle",
+    "rr5": 0.0,
+    "r5": 0.0,
+    "hit1": 0.0,
+    "n_docs": 36,
+    "top5": [
+     "concepts/scheduling-eviction/api-eviction.md",
+     "tasks/administer-cluster/extended-resource-node.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/containers/container-lifecycle-hooks.md"
+    ]
+   },
+   "q022": {
+    "stratum": "particle",
+    "rr5": 0.2,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 38,
+    "top5": [
+     "concepts/configuration/manage-resources-containers.md",
+     "concepts/policy/resource-quotas.md",
+     "concepts/workloads/pods/disruptions.md",
+     "concepts/overview/working-with-objects/namespaces.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q023": {
+    "stratum": "particle",
+    "rr5": 0.3333333333333333,
+    "r5": 0.5,
+    "hit1": 0.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/debug/debug-cluster/audit.md",
+     "concepts/architecture/control-plane-node-communication.md",
+     "concepts/cluster-administration/logging.md",
+     "setup/production-environment/tools/kubeadm/control-plane-flags.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md"
+    ]
+   },
+   "q024": {
+    "stratum": "particle",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 28,
+    "top5": [
+     "concepts/storage/volume-snapshots.md",
+     "concepts/storage/volume-snapshot-classes.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/storage/ephemeral-volumes.md",
+     "concepts/storage/volume-pvc-datasource.md"
+    ]
+   },
+   "q025": {
+    "stratum": "mixed",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 26,
+    "top5": [
+     "concepts/configuration/windows-resource-management.md",
+     "concepts/scheduling-eviction/taint-and-toleration.md",
+     "concepts/scheduling-eviction/assign-pod-node.md",
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md"
+    ]
+   },
+   "q026": {
+    "stratum": "mixed",
+    "rr5": 0.2,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 31,
+    "top5": [
+     "tasks/configmap-secret/managing-secret-using-kustomize.md",
+     "tasks/configmap-secret/managing-secret-using-config-file.md",
+     "tasks/configure-pod-container/pull-image-private-registry.md",
+     "tasks/inject-data-application/distribute-credentials-secure.md",
+     "tasks/configmap-secret/managing-secret-using-kubectl.md"
+    ]
+   },
+   "q027": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 16,
+    "top5": [
+     "tasks/administer-cluster/cluster-upgrade.md",
+     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+     "setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
+     "tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md",
+     "tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md"
+    ]
+   },
+   "q028": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 21,
+    "top5": [
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/workloads/autoscaling.md",
+     "tasks/debug/debug-cluster/resource-metrics-pipeline.md"
+    ]
+   },
+   "q029": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 33,
+    "top5": [
+     "tasks/administer-cluster/coredns.md",
+     "tutorials/services/connect-applications-service.md",
+     "tasks/administer-cluster/dns-custom-nameservers.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q030": {
+    "stratum": "mixed",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 39,
+    "top5": [
+     "concepts/workloads/pods/init-containers.md",
+     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+     "concepts/workloads/pods/ephemeral-containers.md",
+     "concepts/workloads/pods/pod-lifecycle.md",
+     "concepts/windows/intro.md"
+    ]
+   },
+   "q031": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 29,
+    "top5": [
+     "tasks/administer-cluster/change-pv-reclaim-policy.md",
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/storage/volume-snapshot-classes.md"
+    ]
+   },
+   "q032": {
+    "stratum": "mixed",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 36,
+    "top5": [
+     "tasks/administer-cluster/sysctl-cluster.md",
+     "setup/production-environment/container-runtimes.md",
+     "tasks/run-application/horizontal-pod-autoscale.md",
+     "concepts/security/pod-security-standards.md",
+     "concepts/configuration/manage-resources-containers.md"
+    ]
+   },
+   "q033": {
+    "stratum": "spacing",
+    "rr5": 0.25,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 22,
+    "top5": [
+     "concepts/cluster-administration/node-shutdown.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "tasks/manage-kubernetes-objects/declarative-config.md",
+     "tasks/run-application/force-delete-stateful-set-pod.md",
+     "tasks/run-application/delete-stateful-set.md"
+    ]
+   },
+   "q034": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 25,
+    "top5": [
+     "tasks/manage-daemon/rollback-daemon-set.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/workloads/controllers/daemonset.md",
+     "tasks/manage-daemon/update-daemon-set.md",
+     "concepts/scheduling-eviction/topology-spread-constraints.md"
+    ]
+   },
+   "q035": {
+    "stratum": "spacing",
+    "rr5": 0.5,
+    "r5": 1.0,
+    "hit1": 0.0,
+    "n_docs": 23,
+    "top5": [
+     "tutorials/configuration/configure-redis-using-configmap.md",
+     "concepts/configuration/configmap.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md",
+     "tasks/manage-kubernetes-objects/kustomization.md",
+     "tasks/run-application/run-replicated-stateful-application.md"
+    ]
+   },
+   "q036": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 24,
+    "top5": [
+     "tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+     "tasks/configure-pod-container/configure-persistent-volume-storage.md",
+     "concepts/storage/storage-classes.md",
+     "concepts/workloads/controllers/statefulset.md",
+     "concepts/security/multi-tenancy.md"
+    ]
+   },
+   "q037": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 27,
+    "top5": [
+     "concepts/workloads/controllers/replicaset.md",
+     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+     "concepts/configuration/overview.md",
+     "concepts/architecture/self-healing.md",
+     "tasks/run-application/horizontal-pod-autoscale.md"
+    ]
+   },
+   "q038": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 35,
+    "top5": [
+     "concepts/workloads/pods/sidecar-containers.md",
+     "tutorials/configuration/pod-sidecar-containers.md",
+     "concepts/cluster-administration/logging.md",
+     "concepts/workloads/pods/init-containers.md",
+     "tutorials/configuration/updating-configuration-via-a-configmap.md"
+    ]
+   },
+   "q039": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 26,
+    "top5": [
+     "concepts/services-networking/ingress-controllers.md",
+     "concepts/services-networking/ingress.md",
+     "tasks/access-application-cluster/ingress-minikube.md",
+     "concepts/services-networking/network-policies.md",
+     "concepts/scheduling-eviction/node-pressure-eviction.md"
+    ]
+   },
+   "q040": {
+    "stratum": "spacing",
+    "rr5": 1.0,
+    "r5": 1.0,
+    "hit1": 1.0,
+    "n_docs": 27,
+    "top5": [
+     "concepts/cluster-administration/node-autoscaling.md",
+     "concepts/architecture/self-healing.md",
+     "concepts/workloads/autoscaling.md",
+     "concepts/architecture/nodes.md",
+     "tasks/administer-cluster/dns-horizontal-autoscaling.md"
+    ]
+   }
+  }
+ }
+}
