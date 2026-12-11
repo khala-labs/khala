@@ -1,0 +1,625 @@
+{
+ "summary": {
+  "questions": 10,
+  "ok": 10,
+  "exact_match": 10,
+  "with_search_docs": 10,
+  "with_top_documents": 10
+ },
+ "rows": [
+  {
+   "id": "q001",
+   "stratum": "loanword",
+   "status": 200,
+   "secs": 1.9,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    4543
+   ],
+   "len_model": [
+    4543
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fautoscaling.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fcluster-administration%2Fnode-autoscaling.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Freplicaset.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Freplicationcontroller.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fadminister-cluster%2Fdns-horizontal-autoscaling.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q002",
+   "stratum": "loanword",
+   "status": 200,
+   "secs": 1.8,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    2414
+   ],
+   "len_model": [
+    2414
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Fmanage-resources-containers.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Flimit-range.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fscheduling-eviction%2Fnode-pressure-eviction.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Fcontainer-runtimes.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fassign-memory-resource.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fapparmor.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q009",
+   "stratum": "compound",
+   "status": 200,
+   "secs": 1.7,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    4330
+   ],
+   "len_model": [
+    4330
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fdynamic-provisioning.md",
+    "concepts%2Fstorage%2Fephemeral-volumes.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fstorage%2Fvolume-snapshots.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fchange-pv-access-mode-readwriteoncepod.md",
+    "tasks%2Fadminister-cluster%2Fchange-pv-reclaim-policy.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fconfigure-persistent-volume-storage.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-replicated-stateful-application.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md",
+    "tutorials%2Fstateful-application%2Fmysql-wordpress-persistent-volume.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q010",
+   "stratum": "compound",
+   "status": 200,
+   "secs": 1.8,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    878
+   ],
+   "len_model": [
+    878
+   ],
+   "response_search_docs": [
+    "concepts%2Fstorage%2Fstorage-classes.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Freplicaset.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fdelete-stateful-set.md",
+    "tasks%2Frun-application%2Fforce-delete-stateful-set-pod.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale.md",
+    "tasks%2Frun-application%2Frun-replicated-stateful-application.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tasks%2Frun-application%2Fscale-stateful-set.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md",
+    "tutorials%2Fstateful-application%2Fcassandra.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q017",
+   "stratum": "particle",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    2414
+   ],
+   "len_model": [
+    2414
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Farchitecture%2Fnodes.md",
+    "concepts%2Fcluster-administration%2Fnode-shutdown.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fconfiguration%2Fwindows-resource-management.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fscheduling-eviction%2Fnode-pressure-eviction.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "concepts%2Fworkloads%2Fpods%2Fpod-lifecycle.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-pods.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q018",
+   "stratum": "particle",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    2414
+   ],
+   "len_model": [
+    2414
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fadminister-cluster%2Fmanage-resources%2Fcpu-constraint-namespace.md",
+    "tasks%2Fadminister-cluster%2Fmanage-resources%2Fcpu-default-namespace.md",
+    "tasks%2Fadminister-cluster%2Fmanage-resources%2Fmemory-constraint-namespace.md",
+    "tasks%2Fadminister-cluster%2Fmanage-resources%2Fmemory-default-namespace.md",
+    "tasks%2Fadminister-cluster%2Fmanage-resources%2Fquota-memory-cpu-namespace.md",
+    "tasks%2Fconfigure-pod-container%2Fassign-memory-resource.md",
+    "tasks%2Fconfigure-pod-container%2Fresize-container-resources.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q025",
+   "stratum": "mixed",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    878
+   ],
+   "len_model": [
+    878
+   ],
+   "response_search_docs": [
+    "concepts%2Fstorage%2Fstorage-classes.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Farchitecture%2Fnodes.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fscheduling-eviction%2Ftaint-and-toleration.md",
+    "concepts%2Fscheduling-eviction%2Ftopology-spread-constraints.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Fdisruptions.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Fcreate-cluster-kubeadm.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q026",
+   "stratum": "mixed",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    2414
+   ],
+   "len_model": [
+    2414
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fcontainers%2Fimages.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigmap-secret%2Fmanaging-secret-using-config-file.md",
+    "tasks%2Fconfigmap-secret%2Fmanaging-secret-using-kubectl.md",
+    "tasks%2Fconfigmap-secret%2Fmanaging-secret-using-kustomize.md",
+    "tasks%2Fconfigure-pod-container%2Fpull-image-private-registry.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Finject-data-application%2Fdistribute-credentials-secure.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fkustomization.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q033",
+   "stratum": "spacing",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    878
+   ],
+   "len_model": [
+    878
+   ],
+   "response_search_docs": [
+    "concepts%2Fstorage%2Fstorage-classes.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fcluster-administration%2Fnode-shutdown.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "concepts%2Fworkloads%2Fpods%2Fpod-lifecycle.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fdelete-stateful-set.md",
+    "tasks%2Frun-application%2Fforce-delete-stateful-set-pod.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-replicated-stateful-application.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tasks%2Frun-application%2Fscale-stateful-set.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md",
+    "tutorials%2Fstateful-application%2Fcassandra.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  },
+  {
+   "id": "q034",
+   "stratum": "spacing",
+   "status": 200,
+   "secs": 1.6,
+   "model_requests": 8,
+   "tool_calls": [
+    "execute_code"
+   ],
+   "exact_match": true,
+   "len_response": [
+    2414
+   ],
+   "len_model": [
+    2414
+   ],
+   "response_search_docs": [
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md"
+   ],
+   "top_documents": [
+    "concepts%2Farchitecture%2Fcontrol-plane-node-communication.md",
+    "concepts%2Fconfiguration%2Foverview.md",
+    "concepts%2Fcontainers%2Fcontainer-lifecycle-hooks.md",
+    "concepts%2Fextend-kubernetes%2Fcompute-storage-net%2Fnetwork-plugins.md",
+    "concepts%2Foverview%2Fworking-with-objects%2Flabels.md",
+    "concepts%2Fpolicy%2Fpid-limiting.md",
+    "concepts%2Fpolicy%2Fresource-quotas.md",
+    "concepts%2Fscheduling-eviction%2Fassign-pod-node.md",
+    "concepts%2Fsecurity%2Fpod-security-standards.md",
+    "concepts%2Fservices-networking%2Fdns-pod-service.md",
+    "concepts%2Fservices-networking%2Fservice-traffic-policy.md",
+    "concepts%2Fservices-networking%2Fwindows-networking.md",
+    "concepts%2Fstorage%2Fstorage-classes.md",
+    "concepts%2Fworkloads%2Fautoscaling.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fdaemonset.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Freplicaset.md",
+    "concepts%2Fworkloads%2Fcontrollers%2Fstatefulset.md",
+    "concepts%2Fworkloads%2Fpods%2Finit-containers.md",
+    "setup%2Fproduction-environment%2Ftools%2Fkubeadm%2Ftroubleshooting-kubeadm.md",
+    "tasks%2Faccess-application-cluster%2Fcreate-external-load-balancer.md",
+    "tasks%2Fadminister-cluster%2Fcertificates.md",
+    "tasks%2Fadminister-cluster%2Fchange-pv-access-mode-readwriteoncepod.md",
+    "tasks%2Fadminister-cluster%2Fdns-custom-nameservers.md",
+    "tasks%2Fconfigure-pod-container%2Fstatic-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-running-pod.md",
+    "tasks%2Fdebug%2Fdebug-application%2Fdebug-service.md",
+    "tasks%2Fextend-kubectl%2Fkubectl-plugins.md",
+    "tasks%2Fjob%2Fjob-with-pod-to-pod-communication.md",
+    "tasks%2Fmanage-daemon%2Fcreate-daemon-set.md",
+    "tasks%2Fmanage-daemon%2Frollback-daemon-set.md",
+    "tasks%2Fmanage-daemon%2Fupdate-daemon-set.md",
+    "tasks%2Fmanage-kubernetes-objects%2Fdeclarative-config.md",
+    "tasks%2Frun-application%2Fhorizontal-pod-autoscale-walkthrough.md",
+    "tasks%2Frun-application%2Frun-single-instance-stateful-application.md",
+    "tutorials%2Fconfiguration%2Fconfigure-redis-using-configmap.md",
+    "tutorials%2Fsecurity%2Fcluster-level-pss.md",
+    "tutorials%2Fservices%2Fsource-ip.md"
+   ],
+   "titles_in_model_text": 1,
+   "error": null
+  }
+ ]
+}
